@@ -452,7 +452,7 @@ function step(){
   }else{
     let sel=null;
     shell(`<p class="kicker">${L.mode==="review"?"Review":"Quiz"} · ${esc(L.m.title)}</p><h2>${s.q.q}</h2><div class="opts">${s.ord.map(j=>`<button class="opt" data-j="${j}">${s.q.o[j]}</button>`).join("")}</div>`,`<span class="note">Pick an answer</span><button class="btn" id="chk" disabled>Check</button>`);
-    say(s.q.q+" Options: "+s.ord.map(j=>s.q.o[j]).join(". Or, ")+".");
+    say(s.q.q);
     const opts=[...document.querySelectorAll(".opt")],chk=document.getElementById("chk");
     opts.forEach(b=>b.onclick=()=>{if(sel==="locked")return;opts.forEach(o=>o.classList.remove("sel"));b.classList.add("sel");sel=+b.dataset.j;chk.disabled=false});
     chk.onclick=()=>{
