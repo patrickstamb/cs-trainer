@@ -96,6 +96,17 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gd);outline-offset:
 .model ul{margin:0;padding-left:20px}
 .tip{border-left:4px solid var(--coral);padding:4px 0 4px 12px;margin:14px 0 0;font-size:15px}
 .end{text-align:center;padding-top:30px}
+.set{display:grid;gap:14px}
+.row{background:var(--mist);border-radius:16px;padding:14px 16px;display:grid;gap:8px}
+.row label,.row .h{font-weight:600}
+.row .sub{color:var(--soft);font-size:14px;margin:0}
+.row select{font:inherit;font-size:16px;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;width:100%}
+.row input[type=range]{width:100%;height:44px;accent-color:var(--g)}
+.rg{display:flex;justify-content:space-between;font-size:14px;color:var(--soft)}
+.val{font:700 18px "Space Grotesk",sans-serif;color:var(--gd);white-space:nowrap}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.tg{border:2px solid var(--line);background:var(--card);border-radius:999px;min-width:84px;min-height:44px;font-weight:600}
+.tg[aria-pressed=true]{background:var(--g);border-color:var(--gd);color:#fff}
 .big{font:700 clamp(56px,14vw,88px)/1 "Space Grotesk",sans-serif;color:var(--g)}
 .src{text-align:left;margin-top:26px;font-size:14px}
 .src a{color:var(--gd)}
@@ -308,13 +319,19 @@ const plain=h=>String(h).replace(/<br>/g,". ").replace(/<[^>]+>/g,"").replace(/�
 const pickVoice=()=>{try{const v=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang));VOICE=v.find(x=>/Google|Natural|Neural/i.test(x.name)&&/en-(US|GB)/i.test(x.lang))||v.find(x=>/en-(US|GB)/i.test(x.lang))||v[0]||null}catch(e){}};
 try{if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}}catch(e){}
 const hush=()=>{try{TTS&&TTS.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}};
+const RATE=()=>S.rate??.9,PITCH=()=>S.pitch??.8;
+const devVoices=()=>{try{return speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang))}catch(e){return[]}};
+const CV=["rounded","buttery","airy","glassy"];
+const useClaude=()=>TTS&&(!S.voice||String(S.voice).startsWith("claude:"));
+let inSet=false;
+try{if(window.speechSynthesis)speechSynthesis.addEventListener("voiceschanged",()=>{if(inSet)settings()})}catch(e){}
 const say=(txt,force)=>{
   if(L)L.said=txt;
   if(S.narr===false&&!force)return;
   const t=plain(txt);if(!t)return;
   hush();
-  if(TTS){TTS.speak(t,{language:"en",rate:S.rate||1}).catch(()=>{});return}
-  try{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang=VOICE?VOICE.lang:"en-US";if(VOICE)u.voice=VOICE;u.rate=S.rate||1;speechSynthesis.speak(u)}catch(e){}
+  if(useClaude()){TTS.speak(t,{language:"en",rate:Math.min(1.5,Math.max(.7,RATE())),voice:String(S.voice||"claude:rounded").slice(7)}).catch(()=>{});return}
+  try{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);const cv=devVoices().find(x=>x.name===S.voice)||VOICE;u.lang=cv?cv.lang:"en-US";if(cv)u.voice=cv;u.rate=RATE();u.pitch=PITCH();speechSynthesis.speak(u)}catch(e){}
 };
 const qid=(m,i)=>m.id+":"+i;
 const findQ=id=>{const[mid,i]=id.split(":");const m=M.find(x=>x.id===mid);return m&&m.qs[+i]?{m,i:+i,q:m.qs[+i]}:null};
@@ -323,7 +340,7 @@ const shuffle=a=>{const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.f
 let L=null;
 let ro=null;
 function home(){
-  L=null;hush();
+  L=null;inSet=false;hush();
   const lvl=Math.floor(S.xp/100)+1,into=S.xp%100,st=streakNow(),tx=todayXp();
   const nextIdx=M.findIndex(m=>!S.done[m.id]);
   app.innerHTML=`<header class="band top"><div class="in">
@@ -338,9 +355,7 @@ function home(){
   <section class="band"><div class="wrap">
   <div class="actions">
    <button class="btn" id="go">${nextIdx<0?"Practise a random lesson":"Continue: "+M[nextIdx].title}</button>
-   <button class="btn ghost" id="snd" aria-pressed="${!S.mute}">Sound: ${S.mute?"off":"on"}</button>
-   <button class="btn ghost" id="nar" aria-pressed="${S.narr!==false}">Narrator: ${S.narr===false?"off":"on"}</button>
-   <button class="btn ghost" id="spd">Speed: ${(S.rate||1)===1?"normal":(S.rate<1?"slow":"fast")}</button>
+   <button class="btn ghost" id="set">Settings</button>
    <button class="btn ghost" id="rev" ${S.wrong.length?"":"disabled"}>Review mistakes (${S.wrong.length})</button>
   </div>
   <p class="note">Tap any station to open it. Progress is saved on this device.</p>
@@ -364,11 +379,39 @@ function home(){
   stops.forEach(b=>b.onclick=()=>start(M[+b.dataset.i]));
   document.getElementById("go").onclick=()=>start(nextIdx<0?M[Math.floor(Math.random()*M.length)]:M[nextIdx]);
   document.getElementById("rev").onclick=()=>review();
-  document.getElementById("nar").onclick=()=>{S.narr=S.narr===false;persist();home();if(S.narr)say("Narrator on. I will read each lesson and question to you.")};
-  document.getElementById("spd").onclick=()=>{const r=[1,1.2,0.85],i=(r.indexOf(S.rate||1)+1)%3;S.rate=r[i];persist();home();say("This is the new reading speed.",true)};
-  document.getElementById("snd").onclick=()=>{S.mute=!S.mute;persist();home();snd("ok")};
+  document.getElementById("set").onclick=settings;
 }
 
+const SAMPLE="Every customer has a story. Your job is to help them reach the result they came for, and to be there when it matters.";
+function settings(){
+  if(ro){ro.disconnect();ro=null}
+  inSet=true;L=null;
+  const dv=devVoices(),cl=!!TTS,cur=S.voice||(cl?"claude:rounded":"");
+  const opts=(cl?`<optgroup label="Claude voices">${CV.map(v=>`<option value="claude:${v}" ${cur==="claude:"+v?"selected":""}>Claude: ${v}</option>`).join("")}</optgroup>`:"")
+   +(dv.length?`<optgroup label="Voices on this device">${dv.map(v=>`<option value="${esc(v.name)}" ${cur===v.name?"selected":""}>${esc(v.name)} (${esc(v.lang)})</option>`).join("")}</optgroup>`:`<option value="">Default English voice</option>`);
+  const pOn=!useClaude();
+  app.innerHTML=`<div class="lesson"><div class="lhead"><button class="x" id="quit" aria-label="Back">×</button><h2 style="margin:0">Settings</h2></div>
+  <div class="set">
+   <div class="row"><div class="sw"><span class="h">Narrator</span><button class="tg" id="nar" aria-pressed="${S.narr!==false}">${S.narr===false?"Off":"On"}</button></div><p class="sub">Reads lessons, questions and feedback aloud.</p></div>
+   <div class="row"><label for="vsel">Voice</label><select id="vsel">${opts}</select><p class="sub">Pick a male voice from the list if your device has one.</p></div>
+   <div class="row"><div class="sw"><label for="rate">Speed</label><span class="val" id="rv">${RATE().toFixed(2)}×</span></div><input type="range" id="rate" min="0.6" max="1.5" step="0.05" value="${RATE()}"><div class="rg"><span>Slower</span><span>Faster</span></div></div>
+   <div class="row"><div class="sw"><label for="pitch">Voice depth</label><span class="val" id="pv">${PITCH().toFixed(2)}</span></div><input type="range" id="pitch" min="0.5" max="1.5" step="0.05" value="${PITCH()}" ${pOn?"":"disabled"}><div class="rg"><span>Deeper</span><span>Higher</span></div><p class="sub">${pOn?"Lower values give a deeper, calmer voice.":"Depth works with the device voices, not with Claude voices."}</p></div>
+   <button class="btn" id="test">Test the voice</button>
+   <div class="row"><div class="sw"><span class="h">Sound effects</span><button class="tg" id="snd" aria-pressed="${!S.mute}">${S.mute?"Off":"On"}</button></div></div>
+   <div class="row"><span class="h">Want a different voice on Android?</span><p class="sub">Phone settings → System → Languages → Text-to-speech output → Google engine → settings → Install voice data → English. Some English voices there are male; choose one, then reopen the app.</p></div>
+  </div></div>`;
+  const g=id=>document.getElementById(id);
+  g("quit").onclick=home;
+  g("nar").onclick=()=>{S.narr=S.narr===false;persist();settings()};
+  g("snd").onclick=()=>{S.mute=!S.mute;persist();settings();snd("ok")};
+  g("vsel").onchange=e=>{S.voice=e.target.value;persist();settings();say(SAMPLE,true)};
+  g("rate").oninput=e=>{S.rate=+e.target.value;g("rv").textContent=S.rate.toFixed(2)+"×"};
+  g("rate").onchange=()=>{persist();say(SAMPLE,true)};
+  g("pitch").oninput=e=>{S.pitch=+e.target.value;g("pv").textContent=S.pitch.toFixed(2)};
+  g("pitch").onchange=()=>{persist();say(SAMPLE,true)};
+  g("test").onclick=()=>say(SAMPLE,true);
+  window.scrollTo(0,0);
+}
 function start(m){
   if(ro){ro.disconnect();ro=null}
   const steps=m.cards.map(c=>({k:"card",c})).concat(m.qs.map((q,i)=>({k:m.drill?"drill":"q",q,id:qid(m,i),ord:m.drill?null:shuffle(q.o.map((_,j)=>j))})));
