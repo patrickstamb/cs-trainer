@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Customer Success trainer</title>
-<meta name="description" content="A gamified, Duolingo-style trainer for learning Customer Success Management. Work through short lessons on retention metrics, onboarding, health scores, churn, stakeholders, renewals and scale, answer quizzes for XP, keep a daily streak, review mistakes and practise CSM interview answers. A winding learning path of stations on a white and green page.">
+<meta name="description" content="A gamified, Duolingo-style trainer for learning Customer Success Management. Work through short lessons on retention metrics, onboarding, health scores, churn, stakeholders, renewals, scale and CS tools (CRM, Gainsight, ChurnZero, usage data, automated playbooks), answer quizzes for XP with success sounds, keep a daily streak, review mistakes and practise CSM interview answers. A winding learning path of stations on a white and green page.">
 <meta name="theme-color" content="#00a862">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -57,7 +57,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gd);outline-offset:
 @keyframes pulse{from{transform:scale(.9);opacity:.6}to{transform:scale(1.15);opacity:0}}
 @media(prefers-reduced-motion:reduce){.stop.next .dot::after{animation:none}.bar i{transition:none}}
 .dot svg{width:34px;height:34px}
-.lab{margin-top:12px;text-align:center;max-width:170px}
+.lab{margin-top:12px;text-align:center;max-width:170px;position:relative;background:var(--bg);border-radius:10px;padding:2px 8px}
 .lab small{display:block;color:var(--soft);font-size:13px}
 .lab b{font-weight:600;font-size:15px;line-height:1.25;display:block}
 .tag{position:absolute;top:-6px;right:-10px;background:var(--coral);color:#fff;font:600 12px Inter,sans-serif;border-radius:9px;padding:2px 7px;white-space:nowrap}
@@ -198,6 +198,67 @@ qs:[
 {q:"Your team lead experience points most directly to…",o:["A CS Team Lead or CS Manager role","Tech-touch automation only","Finance","IT admin"],a:0,e:"Leading 16–25 people is rare among CSM candidates. Use it."},
 {q:"Large enterprise accounts usually get…",o:["A high-touch, named CSM","Only automated emails","No contact","A chatbot only"],a:0,e:"High value and complexity justify 1:1 attention."}],
 src:[["GitLab handbook: CSM executive relationships","https://handbook.gitlab.com/handbook/customer-success/csm/executive-relationships"]]},
+{id:"t1",stage:"Tools 1",title:"Your CS tool stack",ico:"wrench",cards:[
+{h:"Five tool families",p:["<b>CRM</b> (Salesforce, HubSpot): the record of accounts, contacts, contracts and renewals.","<b>CS platform</b> (Gainsight, ChurnZero, Totango, Vitally, Planhat): health scores, tasks and playbooks.","<b>Support desk</b> (Zendesk, Intercom, Freshdesk): tickets.","<b>Product analytics</b> (Pendo, Mixpanel, Amplitude): how customers use the product.","<b>Communication</b>: email, Slack, video calls."]},
+{h:"How they connect",p:["The CS platform usually pulls data from the CRM, the support desk and product analytics, so the CSM sees one view of each customer: contract, tickets, usage and health together."]},
+{h:"You already know half of this",p:["You work with a support desk and KPI dashboards every day. The new pieces are the CRM's commercial data and the CS platform that turns signals into tasks."]}],
+qs:[
+{q:"Where would you check a customer's renewal date?",o:["The CRM","The support desk","Product analytics","Slack"],a:0,e:"Contracts, renewal dates and opportunities live in the CRM."},
+{q:"Where does data on which features customers use come from?",o:["Product analytics (e.g. Pendo, Mixpanel, Amplitude)","The CRM","The support desk","Email"],a:0,e:"Product analytics tracks behaviour inside the product."},
+{q:"Zendesk is mainly…",o:["A support desk for tickets","A CS platform","A CRM","A product analytics tool"],a:0,e:"It handles tickets and support conversations."},
+{q:"The main job of a CS platform is to…",o:["Combine customer data into health scores, tasks and playbooks","Replace the CRM for billing","Record calls","Host the product"],a:0,e:"It turns many signals into a clear list of what to do next."},
+{q:"Which of these is NOT a CS platform?",o:["Mixpanel","Gainsight","ChurnZero","Vitally"],a:0,e:"Mixpanel is product analytics."}],
+src:[["Gainsight: CS features overview","https://support.gainsight.com/gainsight_nxt/Getting_Started_for_Admins_and_End_Users/Gainsight_CS_Features_Overview"]]},
+{id:"t2",stage:"Tools 2",title:"CRM for CSMs",ico:"db",cards:[
+{h:"The core records",p:["<b>Account</b>: the customer company. <b>Contact</b>: a person there, with a role (champion, economic buyer, admin).","<b>Opportunity</b>: a deal: new business, renewal or upsell, with a value, stage and close date.","<b>Activity</b>: calls, emails and meetings logged against the account."]},
+{h:"Data hygiene",p:["Log every meaningful conversation. Keep contacts and their roles current. Update the renewal opportunity's stage and close date.","A common rule in CS teams: if it isn't in the CRM, it didn't happen. It is how your manager forecasts and how a colleague can cover for you."]},
+{h:"Reports you'll actually use",p:["Renewals due in the next 90 days. Accounts with no activity in 30 days. Open expansion opportunities. Accounts by health and ARR.","Same skill as your KPI reports in support, pointed at revenue."]}],
+qs:[
+{q:"Your champion leaves the customer. What do you update in the CRM?",o:["Mark their contact as gone, add the new contact with their role, log what happened","Nothing until renewal","Delete the account","Close the renewal opportunity"],a:0,e:"Roles drive risk. Keep them current and leave a trail."},
+{q:"A renewal is usually tracked in the CRM as…",o:["An opportunity with a value, stage and close date","A support ticket","A contact","A note in your calendar"],a:0,e:"That's how renewals enter the forecast."},
+{q:"Which report finds neglected accounts?",o:["Accounts whose last activity was more than 30 days ago","Accounts sorted alphabetically","Closed-won deals this year","All contacts by country"],a:0,e:"Last activity date is the classic neglect check."},
+{q:"Why log calls and meetings?",o:["Shared history, smooth handovers and accurate forecasts","It's only for your manager to check hours","To fill the database","It's legally required"],a:0,e:"The CRM is the team's memory of the customer."},
+{q:"In a QBR the customer mentions needing 20 more seats. Next step?",o:["Create or update an upsell opportunity and involve the Account Manager if that's the process","Wait for them to email Sales","Tell them to buy online","Note it in your notebook only"],a:0,e:"Capture it where the team can see and act on it."}],
+src:[["GitLab handbook: using Gainsight as a CSM","https://handbook.gitlab.com/handbook/customer-success/csm/gainsight/"]]},
+{id:"t3",stage:"Tools 3",title:"CS platforms in practice",ico:"grid",cards:[
+{h:"Gainsight's Cockpit and CTAs",p:["The <b>Cockpit</b> is the CSM's home base. Work arrives as <b>CTAs</b> (Calls to Action), and each CTA can carry a <b>playbook</b> of recommended tasks.","CTAs can open automatically from rules (a health drop, a renewal date), be created by hand, or come from a Timeline entry. You can snooze one until a later date."]},
+{h:"Timeline and Journey Orchestrator",p:["<b>Timeline</b>: where you log calls, meetings, emails and notes for each account.","<b>Journey Orchestrator</b>: automated, personalised emails triggered by health score, usage, survey results or lifecycle stage."]},
+{h:"Other platforms, same ideas",p:["ChurnZero calls its health score <b>ChurnScore</b> and its automations <b>Plays</b>: multi-step workflows triggered by customer behaviour.","Names change between tools; the concepts don't: health score, tasks, playbooks, timeline, automated journeys."]},
+{h:"Saying it in an interview",p:["If you haven't used their tool, say so, then show you know the concepts: \"I haven't used Gainsight yet, but I know how CTAs, playbooks and health scores work, and I've learned every operations tool I've been given quickly.\""]}],
+qs:[
+{q:"In Gainsight, a CTA is…",o:["A call to action: a task or alert for the CSM, often with a playbook","A type of contract","A customer survey","A billing report"],a:0,e:"CTAs are how work reaches the CSM in Cockpit."},
+{q:"Where do you log your meeting notes in Gainsight?",o:["Timeline","Journey Orchestrator","The health score","The billing system"],a:0,e:"Timeline is the activity log per account."},
+{q:"You want an automated email to every customer whose health turns red. Which Gainsight feature?",o:["Journey Orchestrator","Timeline","Cockpit snooze","Data export"],a:0,e:"It sends personalised emails based on signals like health and usage."},
+{q:"ChurnScore is…",o:["ChurnZero's health scoring","A Gainsight report","A Salesforce field","An NPS survey"],a:0,e:"ChurnZero's health engine; Plays are its automations."},
+{q:"An interviewer asks: \"Have you used Gainsight?\" You haven't. Best answer?",o:["Be honest, then explain the concepts you know and how you learn tools","Say yes and hope","Say tools don't matter","Change the subject"],a:0,e:"Honesty plus concept knowledge beats a bluff that falls apart in the next question."},
+{q:"A CTA keeps reappearing for an account you're already handling. You…",o:["Snooze it until your follow-up date","Delete the account","Ignore Cockpit","Turn off all rules"],a:0,e:"Snoozing hides it until the date you choose and avoids duplicates."}],
+src:[["Gainsight: CTAs, tasks and playbooks","https://support.gainsight.com/Gainsight_NXT/04Cockpit_and_Playbooks/01About/CTAs_Tasks_and_Playbooks_Overview"],["Gainsight: Journey Orchestrator","https://www.gainsight.com/product-features/journey-orchestrator/"],["GitLab handbook: CTAs","https://handbook.gitlab.com/handbook/customer-success/csm/gainsight/ctas/"]]},
+{id:"t4",stage:"Tools 4",title:"Usage data and spreadsheets",ico:"table",cards:[
+{h:"What product analytics shows",p:["Active users (daily, weekly, monthly), which features are adopted, where users drop off and how often they return.","Pendo also offers in-app guides: walkthroughs, tooltips and banners shown inside the product."]},
+{h:"Three ratios to know",p:["Use them in QBRs and when you score health."],f:"Licence utilisation = active users ÷ purchased seats<br>Feature adoption = users of a feature ÷ active users<br>Stickiness = DAU ÷ MAU"},
+{h:"Spreadsheet skills that matter",p:["<b>Filters and sorting</b> to find accounts fast.","<b>Pivot tables</b>: ARR at risk by segment or health colour.","<b>XLOOKUP / VLOOKUP</b>: join a CRM export with a usage export on the account ID.","<b>Conditional formatting</b>: red, yellow, green at a glance."]}],
+qs:[
+{q:"A customer bought 40 seats; 26 are active. Licence utilisation?",o:["65%","26%","54%","74%"],a:0,e:"26 ÷ 40 = 65%."},
+{q:"DAU is 300 and MAU is 1,000. Stickiness?",o:["30%","3.3%","70%","300%"],a:0,e:"300 ÷ 1,000 = 30%: people use it about 3 days in 10."},
+{q:"You have a CRM export (account ID, ARR) and a usage export (account ID, active users). How do you combine them?",o:["XLOOKUP or VLOOKUP on the account ID","Copy and paste by hand, row by row","Sort both alphabetically and hope they match","Use conditional formatting"],a:0,e:"A lookup on a shared ID joins the two tables reliably."},
+{q:"Fastest way to see total ARR by health colour?",o:["A pivot table","A chart of every account","A filter only","A new tab per account"],a:0,e:"Pivot tables summarise by category in seconds."},
+{q:"A key feature has low adoption across 200 small accounts. Best response?",o:["An in-app guide or webinar for all of them, and a note to Product","Call all 200 one by one","Do nothing","Remove the feature"],a:0,e:"Tech-touch at scale, plus feedback on why adoption is low."},
+{q:"Utilisation is 95% but stickiness is 8%. What does it suggest?",o:["Most users log in, but rarely: check whether they get real value","The account is perfectly healthy","They need fewer seats","Data error, ignore it"],a:0,e:"Logins without regular use can hide weak value: a risk worth a conversation."}],
+src:[["ZoomInfo: Pendo features","https://pipeline.zoominfo.com/sales/pendo-features"]]},
+{id:"t5",stage:"Tools 5",title:"Designing an automated playbook",ico:"bolt",cards:[
+{h:"Anatomy of a playbook",p:["<b>Trigger</b>: an event or threshold. <b>Conditions</b>: which accounts (segment, ARR, renewal window). <b>Actions</b>: a task for the CSM, an email, an in-app message, a Slack alert. <b>Exit</b>: when it counts as solved. <b>Measure</b>: did it change retention?"]},
+{h:"Worked example: usage drop",p:["Trigger: weekly active users fall 30% below the 4-week average.","Conditions: ARR above €20k, not in onboarding.","Actions: a CTA for the CSM: review the data within 2 days, call the champion within 5, agree a recovery plan. Smaller accounts get an automated email and an in-app guide instead.","Exit: usage back to baseline for 2 weeks."]},
+{h:"Avoid alert fatigue",p:["Too many triggers and CSMs start ignoring them. Start with few, test on one segment, review monthly, remove plays that don't change outcomes, and snooze or de-duplicate repeats."]},
+{h:"The whole system",p:["Data from the CRM, support desk and analytics feeds the health score. Playbooks act on it. The CRM and Timeline record what happened. Reports show the effect on GRR and NRR. That's what a senior CSM or CS Ops lead designs."]}],
+qs:[
+{q:"Best trigger for an onboarding playbook?",o:["A new contract marked closed-won in the CRM","A support ticket","The renewal date","An NPS survey"],a:0,e:"Onboarding starts the moment the deal closes."},
+{q:"A playbook creates 40 tasks a week per CSM and they ignore them. Best fix?",o:["Tighten triggers and conditions, prioritise, test on one segment","Add more triggers","Make all tasks urgent","Turn off all automation forever"],a:0,e:"Fewer, sharper signals get acted on."},
+{q:"A good exit criterion for the usage-drop playbook?",o:["Usage back to baseline for a set period","The CSM sent one email","The customer opened a ticket","30 days passed"],a:0,e:"Exit on the outcome, not on activity."},
+{q:"A €5k ARR account shows a usage drop. Right first action?",o:["Automated email and in-app guide; a CSM task only if it doesn't recover","An on-site visit","An executive escalation","Nothing"],a:0,e:"Match the effort to the segment: tech-touch first for small accounts."},
+{q:"How do you show a playbook works?",o:["Compare recovery and retention of accounts that went through it against similar accounts before it existed","Count emails sent","Ask CSMs if they like it","Count the tasks created"],a:0,e:"Measure outcomes against a baseline, not activity."},
+{q:"Right order of the building blocks?",o:["Trigger → conditions → actions → exit → measure","Actions → trigger → measure → exit","Measure → actions → trigger","Conditions → measure → trigger"],a:0,e:"Detect, filter, act, close, learn."},
+{q:"Design challenge: the champion leaves. Which playbook is strongest?",o:["Trigger: contact role change or bounced email. Actions: find a new champion within 2 weeks, reach the executive sponsor, offer re-onboarding. Exit: new champion confirmed and first meeting held","Send a generic newsletter","Wait for the renewal","Offer a discount immediately"],a:0,e:"Clear trigger, concrete actions with deadlines, exit on a real outcome."}],
+src:[["Gainsight: CTAs, tasks and playbooks","https://support.gainsight.com/Gainsight_NXT/04Cockpit_and_Playbooks/01About/CTAs_Tasks_and_Playbooks_Overview"],["Capterra: ChurnZero","https://www.capterra.com/p/157980/ChurnZero/"]]},
 {id:"m9",stage:"Interview",title:"Interview practice",ico:"mic",drill:true,cards:[
 {h:"How this round works",p:["Read the question and answer it out loud, as in a real interview. Then open the model outline and rate yourself honestly.","Use the STAR shape: <b>S</b>ituation, <b>T</b>ask, <b>A</b>ction, <b>R</b>esult. Always end with a real number from your own work."]}],
 qs:[
@@ -210,7 +271,7 @@ qs:[
 {q:"Why a remote CS role, and how do you stay effective?",m:["I already lead people in five countries and cultures.","Clear written updates, agreed rhythms, and tracking in the CRM.","Self-managed: I plan my week by account risk and renewals."],t:"Show structure, not only flexibility."}],
 src:[["SuccessCOACHING: CCSM Level 1","https://learn.successcoaching.co/bundles/ccsm-level-1"]]}];
 
-const ICO={flag:'<path d="M7 3v18M7 4h11l-3 4 3 4H7"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',rocket:'<path d="M12 15l-3-3c1-5 5-9 11-9 0 6-4 10-9 11zM9 12l-4 1 2-4M12 15l-1 4 4-2M6 17c-1 1-2 3-2 3s2-1 3-2"/>',heart:'<path d="M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/><path d="M5 11h4l2-3 2 5 2-2h4"/>',shield:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M8 12l3 3 5-6"/>',people:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M15 14c3 0 6 2 6 5"/>',up:'<path d="M4 18l6-6 4 4 7-8"/><path d="M15 8h6v6"/>',layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',check:'<path d="M5 12l5 5 9-10"/>'};
+const ICO={flag:'<path d="M7 3v18M7 4h11l-3 4 3 4H7"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',rocket:'<path d="M12 15l-3-3c1-5 5-9 11-9 0 6-4 10-9 11zM9 12l-4 1 2-4M12 15l-1 4 4-2M6 17c-1 1-2 3-2 3s2-1 3-2"/>',heart:'<path d="M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/><path d="M5 11h4l2-3 2 5 2-2h4"/>',shield:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M8 12l3 3 5-6"/>',people:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M15 14c3 0 6 2 6 5"/>',up:'<path d="M4 18l6-6 4 4 7-8"/><path d="M15 8h6v6"/>',layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',wrench:'<path d="M14 6a4 4 0 0 0 5 5l-9 9a2 2 0 0 1-3-3l9-9a4 4 0 0 0-2-2z"/>',db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 2 4 3 8 3s8-1 8-3V5M4 12c0 2 4 3 8 3s8-1 8-3"/>',grid:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><path d="M17 14v6M14 17h6"/>',table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',check:'<path d="M5 12l5 5 9-10"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>`;
 const app=document.getElementById("app");
 const KEY="cs-trainer-v1";
@@ -229,6 +290,18 @@ const addXp=n=>{
   if(S.last!==t){S.streak=S.last===yday()?S.streak+1:1;S.last=t}
   if(S.dayDate!==t){S.dayDate=t;S.dayXp=0}
   S.dayXp+=n;S.xp+=n;
+};
+let AC=null;
+const snd=kind=>{
+  if(S.mute)return;
+  try{
+    AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==="suspended")AC.resume();
+    const t=AC.currentTime;
+    const N={ok:[[659,0],[988,.09]],bad:[[233,0],[185,.13]],done:[[523,0],[659,.11],[784,.22],[1047,.34]]}[kind];
+    N.forEach(([f,d],i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=kind==="bad"?"triangle":"sine";o.frequency.value=f;const len=kind==="done"&&i===N.length-1?.6:.22;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.22,t+d+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d+len);o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+len+.05)});
+  }catch(e){}
+  if(kind==="bad")try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}
 };
 const qid=(m,i)=>m.id+":"+i;
 const findQ=id=>{const[mid,i]=id.split(":");const m=M.find(x=>x.id===mid);return m&&m.qs[+i]?{m,i:+i,q:m.qs[+i]}:null};
@@ -252,6 +325,7 @@ function home(){
   <section class="band"><div class="wrap">
   <div class="actions">
    <button class="btn" id="go">${nextIdx<0?"Practise a random lesson":"Continue: "+M[nextIdx].title}</button>
+   <button class="btn ghost" id="snd" aria-pressed="${!S.mute}">Sound: ${S.mute?"off":"on"}</button>
    <button class="btn ghost" id="rev" ${S.wrong.length?"":"disabled"}>Review mistakes (${S.wrong.length})</button>
   </div>
   <p class="note">Tap any station to open it. Progress is saved on this device.</p>
@@ -275,6 +349,7 @@ function home(){
   stops.forEach(b=>b.onclick=()=>start(M[+b.dataset.i]));
   document.getElementById("go").onclick=()=>start(nextIdx<0?M[Math.floor(Math.random()*M.length)]:M[nextIdx]);
   document.getElementById("rev").onclick=()=>review();
+  document.getElementById("snd").onclick=()=>{S.mute=!S.mute;persist();home();snd("ok")};
 }
 
 function start(m){
@@ -307,7 +382,7 @@ function step(){
     document.getElementById("show").onclick=()=>{
       document.getElementById("mod").innerHTML=`<div class="model"><h3>Model outline</h3><ul>${s.q.m.map(x=>`<li>${x}</li>`).join("")}</ul><p class="tip">${s.q.t}</p></div>`;
       document.querySelector("#foot .in").innerHTML=`<button class="btn ghost" id="r1">Practise again (+5 XP)</button><button class="btn" id="r2">I nailed it (+10 XP)</button>`;
-      const rate=n=>{addXp(n);L.xp+=n;if(n===10)L.right++;persist();L.i++;step()};
+      const rate=n=>{snd("ok");addXp(n);L.xp+=n;if(n===10)L.right++;persist();L.i++;step()};
       document.getElementById("r1").onclick=()=>rate(5);document.getElementById("r2").onclick=()=>rate(10);
     };
   }else{
@@ -319,7 +394,7 @@ function step(){
       if(sel===null||sel==="locked")return;
       const ok=sel===s.q.a;
       opts.forEach(o=>{const j=+o.dataset.j;if(j===s.q.a)o.classList.add("ok");else if(j===sel)o.classList.add("no")});
-      sel="locked";
+      sel="locked";snd(ok?"ok":"bad");
       if(ok){L.right++;addXp(10);L.xp+=10;S.wrong=S.wrong.filter(x=>x!==s.id)}
       else if(!S.wrong.includes(s.id))S.wrong.push(s.id);
       persist();
@@ -337,7 +412,7 @@ function finish(){
     const prev=S.done[L.m.id];
     S.done[L.m.id]={best:Math.max(pct,prev?prev.best:0)};
   }else bonus=10;
-  addXp(bonus);L.xp+=bonus;persist();
+  addXp(bonus);L.xp+=bonus;persist();snd("done");
   const src=L.m.src||[];
   app.innerHTML=`<div class="lesson end"><p class="kicker">${L.mode==="review"?"Review complete":"Lesson complete"}</p><div class="big">+${L.xp} XP</div>
   <h2 style="margin-top:14px">${pct===100?"Perfect round":pct>=70?"Well done":"Good effort: review the misses"}</h2>
