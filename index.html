@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Customer Success trainer</title>
-<meta name="description" content="A gamified, Duolingo-style trainer for learning Customer Success Management. Work through short lessons on retention metrics, onboarding, health scores, churn, stakeholders, renewals, scale and CS tools (CRM, Gainsight, ChurnZero, usage data, automated playbooks), answer quizzes for XP with success sounds and a narrator that reads lessons aloud, keep a daily streak, review mistakes and practise CSM interview answers. A winding learning path of stations on a white and green page.">
+<meta name="description" content="A gamified, Duolingo-style trainer for learning Customer Success Management. Work through short lessons on retention metrics, onboarding, health scores, churn, stakeholders, renewals, scale and CS tools (CRM, Gainsight, ChurnZero, usage data, automated playbooks), answer quizzes for XP with success sounds and a narrator that reads lessons aloud, keep a daily streak, review mistakes and practise CSM interview answers. Includes a searchable glossary of CS terms with tappable definitions. A winding learning path of stations on a white and green page.">
 <meta name="theme-color" content="#00a862">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -96,6 +96,26 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gd);outline-offset:
 .model ul{margin:0;padding-left:20px}
 .tip{border-left:4px solid var(--coral);padding:4px 0 4px 12px;margin:14px 0 0;font-size:15px}
 .end{text-align:center;padding-top:30px}
+.term{all:unset;cursor:pointer;color:inherit;text-decoration:underline dotted var(--g) 2px;text-underline-offset:4px;border-radius:4px}
+.term:hover{background:var(--mist)}
+.term:focus-visible{outline:3px solid var(--gd);outline-offset:2px}
+.sheet{position:fixed;inset:0;z-index:50;display:grid;align-items:end}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.pane{position:relative;background:var(--bg);border-radius:22px 22px 0 0;padding:22px max(4vw,18px) calc(22px + env(safe-area-inset-bottom,0px));max-width:620px;width:100%;margin:0 auto;box-shadow:0 -6px 30px rgba(0,0,0,.2);max-height:85vh;overflow:auto}
+.pane h3{font-size:26px;margin-bottom:10px;color:var(--gd)}
+.pane p{margin:0 0 12px;font-size:17px}
+.ex{background:var(--mist);border-radius:12px;padding:10px 14px;font-size:15px!important}
+.pane .btn{width:100%;margin-top:6px}
+.kt{display:grid;gap:10px}
+.kt div{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+.kt b{display:block;color:var(--gd)}
+.kt span{font-size:15px}
+.search{font:inherit;font-size:16px;width:100%;min-height:50px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;margin-bottom:14px}
+.gl{display:grid;gap:12px}
+.gi{background:var(--mist);border-radius:16px;padding:14px 16px}
+.gi h3{font-size:20px;margin-bottom:6px}
+.gi p{margin:0 0 8px}
+.gi .ex{background:var(--card);margin:0}
 .set{display:grid;gap:14px}
 .row{background:var(--mist);border-radius:16px;padding:14px 16px;display:grid;gap:8px}
 .row label,.row .h{font-weight:600}
@@ -355,6 +375,7 @@ function home(){
   <section class="band"><div class="wrap">
   <div class="actions">
    <button class="btn" id="go">${nextIdx<0?"Practise a random lesson":"Continue: "+M[nextIdx].title}</button>
+   <button class="btn ghost" id="gls">Glossary</button>
    <button class="btn ghost" id="set">Settings</button>
    <button class="btn ghost" id="rev" ${S.wrong.length?"":"disabled"}>Review mistakes (${S.wrong.length})</button>
   </div>
@@ -380,8 +401,128 @@ function home(){
   document.getElementById("go").onclick=()=>start(nextIdx<0?M[Math.floor(Math.random()*M.length)]:M[nextIdx]);
   document.getElementById("rev").onclick=()=>review();
   document.getElementById("set").onclick=settings;
+  document.getElementById("gls").onclick=glossary;
 }
 
+const G=[
+["Customer Success (CS)","customer success|CS","The team and practice of making sure customers reach the results they bought a product for, so they stay and grow. It is proactive: it acts before problems appear.","A CS team notices a client hasn't used a key feature in a month and offers a short training before the client gets frustrated."],
+["CSM","CSMs?","Customer Success Manager: the person who owns a group of customer accounts and is responsible for their adoption, health, renewal and growth.","At a software company, a CSM looks after 40 client companies, meets them regularly and makes sure they get value."],
+["Support","support","The team that answers customer questions and fixes problems when the customer asks. It is reactive: it starts with the customer's request.","A customer opens a ticket because they can't log in; support solves it."],
+["Proactive","proactive","Acting before the customer asks or before a problem grows.","Calling a client because their usage fell, before they complain."],
+["Desired outcome","desired outcomes?","The business result a customer wants from the product, in their own terms, not the product's features.","A hotel chain buys booking software because it wants 20% more direct bookings. That is the outcome; the software is the means."],
+["Book of business","book of business","The list of customer accounts a CSM owns, often with their total yearly revenue.","\"My book is 60 accounts worth €1.2M ARR.\""],
+["Account","accounts?","A customer company (not a single person). In CS you manage accounts; inside each account there are several people.","\"Acme Ltd\" is one account; its CEO, its team lead and its 30 users are contacts inside it."],
+["SaaS","SaaS","Software as a Service: software you rent by subscription (monthly or yearly) instead of buying once. Most CSM jobs are in SaaS companies.","Zoom, Slack and HubSpot are SaaS products."],
+["Seat / licence","seats?|licen[cs]es?","One paid user place in a subscription. Many SaaS products charge per seat.","A company pays for 40 seats, so 40 people can use the product."],
+["MRR","MRR","Monthly Recurring Revenue: the subscription money a customer pays every month.","A client paying €2,000 every month has an MRR of €2,000."],
+["ARR","ARR","Annual Recurring Revenue: the subscription money per year. ARR = MRR × 12.","€2,000 per month = €24,000 ARR."],
+["Churn","churn(ed)?|cancel(led|ling|s)?","When a customer leaves (cancels or doesn't renew), or the revenue lost when that happens.","A client decides not to renew its contract in March: that's churn."],
+["Logo churn","logo churn","Churn counted in number of customers lost, not money. (\"Logo\" = a customer company.)","You lose 3 of your 50 customers: 6% logo churn."],
+["Contraction","contraction","The customer stays but pays less, for example fewer seats or a cheaper plan.","A client renews but goes from 50 seats to 30."],
+["Expansion","expansion","Extra revenue from existing customers: more seats, a higher plan or new products.","A client happy with the product adds 20 seats."],
+["Upsell","upsells?","Selling more of the same product: more seats or a higher plan.","Moving a client from the Basic plan to the Pro plan."],
+["Cross-sell","cross-sells?","Selling a different, additional product to an existing customer.","A client using your chat tool also buys your survey tool."],
+["Retention","retention|retain","Keeping customers (and their revenue) over time. The core goal of CS.","Out of 100 customers at the start of the year, 92 are still with you at the end."],
+["GRR","GRR|gross revenue retention","Gross Revenue Retention: the share of starting revenue you kept, counting losses only. Never above 100%.","Start €100k, lose €8k to churn and contraction: GRR 92%."],
+["NRR","NRR|net revenue retention","Net Revenue Retention: like GRR but adding expansion from the same customers. Can go above 100%.","Start €100k, lose €8k, gain €10k expansion: NRR 102%."],
+["Onboarding","onboarding|onboarded|onboard","The first phase after a customer buys: setup, training and getting to first value.","The first 30–60 days in which the customer configures the product and trains their team."],
+["Time to value (TTV)","time to value|TTV","How long it takes a new customer to get their first real result from the product.","A client sends its first campaign with your tool 10 days after signing: TTV of 10 days."],
+["Go-live","go-live","The moment a customer starts using the product for real, after setup.","The software goes live for the whole sales team on 1 March."],
+["Kickoff call","kickoff","The first meeting with a new customer to agree goals, success criteria, people involved and the timeline.","In the kickoff, the client says success means cutting response time by half within 3 months."],
+["Success plan","success plans?","A shared document with the customer's goals, milestones, who does what, and dates.","Goal: 80% of agents active by June. Owner: client's team lead. Your part: two training sessions in April."],
+["Handoff","handoffs?","Passing a customer from one team to another, usually Sales to CS, with all the context.","Sales tells the CSM what was promised and why the client bought."],
+["Adoption","adoption|adopted|adopt","How much and how well a customer actually uses the product and its key features.","Only 5 of 40 users use the reporting feature: low adoption."],
+["Health score","health scores?","One indicator (often 0–100 or red / yellow / green) that combines several signals to show how likely a customer is to stay.","An account with falling usage and two escalations turns yellow."],
+["Leading indicator","leading indicators?","A signal that warns you early, while you can still act.","Weekly active users dropping for three weeks."],
+["Lagging indicator","lagging indicators?","A signal that tells you after the fact.","The customer cancelled the contract."],
+["NPS","NPS","Net Promoter Score: a survey asking how likely, from 0 to 10, a customer is to recommend you. 9–10 are promoters, 0–6 detractors.","A client answers 3: a detractor and a risk signal."],
+["CSAT","CSAT","Customer Satisfaction score: how satisfied a customer was with a specific interaction, often after a ticket.","You know this one from support."],
+["Escalation","escalations?|escalated","A problem raised to a higher level because it is serious or wasn't solved.","A client asks to speak to a manager after three failed fixes."],
+["Champion","champions?","A person inside the customer company who likes your product and defends it internally. Not the boss who pays: an ally who helps you get things done and tells you what's really happening.","Ana, the client's team lead, pushes her colleagues to use the tool and warns you when budgets are discussed. If Ana leaves, you lose your main ally: a big risk."],
+["Economic buyer","economic buyer","The person at the customer who controls the budget and approves the purchase or renewal.","The client's Head of Operations signs the contract. Even if users love the tool, this person decides."],
+["Executive sponsor","executive sponsor|sponsor","A senior leader at the customer who supports the project and helps remove obstacles.","The client's COO backs the project and attends the yearly review."],
+["Power user","power users?","A user who uses the product intensively and knows it well. Often a source of feedback and a future champion.","An analyst at the client who builds all the reports."],
+["Stakeholder","stakeholders?","Anyone at the customer who is affected by or has a say in the product: users, managers, buyers, IT.","Users, the team lead, the finance director and IT are all stakeholders."],
+["Multithreading","multithreading","Building relationships with several people in the same account, not just one.","You know the champion, the economic buyer and two power users, so one departure doesn't put the account at risk."],
+["QBR","QBRs?","Quarterly Business Review: a meeting every three months to review results against goals and agree next priorities.","You show the client their response time fell 30% and agree the next quarter's goal."],
+["EBR","EBRs?","Executive Business Review: like a QBR but with senior leaders, more strategic and less frequent (often once or twice a year).","A yearly meeting with the client's directors about strategy and the next contract."],
+["Pre-wire","pre-wire","Preparing a meeting in advance with your champion, so there are no surprises in the room.","You send your champion the QBR agenda a week before and ask what their boss cares about."],
+["Renewal","renewals?|renews?|renewed","When a customer signs again at the end of the contract period.","An annual contract ending on 31 March needs to be renewed."],
+["Account Manager (AM)","account managers?","A commercial role that handles contracts, pricing and sales to existing customers. In some companies the AM does renewals and upsells; in others the CSM does.","The CSM finds the need for 20 more seats; the AM negotiates the price."],
+["Save play","save play","A structured plan to keep a customer who is at risk of leaving.","Discovery call, root cause found, recovery plan agreed, follow-up every week."],
+["Discovery call","discovery","A conversation focused on asking questions to understand the customer's situation and the real cause of a problem.","\"What changed in your team? What were you hoping to achieve?\""],
+["Root cause","root causes?","The real underlying reason for a problem, not just its symptom.","Symptom: low usage. Root cause: a new team that was never trained."],
+["Voice of the customer (VoC)","voice-of-customer|voice of the customer","Collecting and sharing what customers say (complaints, requests, feedback) with internal teams such as Product.","A monthly report to Product with the top 5 reasons customers struggle."],
+["Segmentation","segmentation|segments?","Grouping customers by size, value or needs, and serving each group differently.","Enterprise, mid-market and SMB segments."],
+["High-touch","high-touch","Lots of personal attention: a named CSM, regular meetings. For large, valuable accounts.","A €200k ARR client with a dedicated CSM and monthly calls."],
+["Low-touch","low-touch","A mix of personal and group contact for mid-sized accounts.","Webinars plus a call when needed."],
+["Tech-touch","tech-touch","Automated, scalable contact for many small accounts: emails, in-app messages, webinars.","An automated email series that teaches 500 small clients a new feature."],
+["SMB / mid-market / enterprise","SMB|mid-market|enterprise","Customer size segments: small and medium businesses, medium-large companies, and very large companies.","A 20-person agency is SMB; a 50,000-person bank is enterprise."],
+["Playbook","playbooks?","A repeatable set of steps the team follows when a certain situation happens.","Usage drop → review data → call the champion → agree a plan."],
+["CRM","CRM","Customer Relationship Management system (e.g. Salesforce, HubSpot): where accounts, contacts, deals and activities are recorded.","You check the renewal date and log your call in the CRM."],
+["Opportunity","opportunit(y|ies)","A potential deal recorded in the CRM, with a value, stage and expected close date: new business, renewal or upsell.","\"Acme renewal, €24k, closes 31 March.\""],
+["Activity","activit(y|ies)","A logged interaction in the CRM: a call, email, meeting or note.","After a call you log a short summary in the account."],
+["CS platform","CS platforms?","Software built for CS teams (Gainsight, ChurnZero, Totango, Vitally, Planhat) that combines customer data into health scores, tasks and playbooks.","Gainsight shows you which accounts turned red this week."],
+["Product analytics","product analytics","Tools (Pendo, Mixpanel, Amplitude) that measure how people use a product: logins, features, drop-offs.","You see that 70% of users never open the reports page."],
+["CTA","CTAs?|calls? to action","In Gainsight, a Call to Action: a task or alert telling the CSM something needs attention, often with a playbook of steps.","\"Health dropped to red: review and contact customer.\""],
+["Cockpit","Cockpit","Gainsight's main work screen for CSMs, where CTAs are listed and managed.","You start your day in Cockpit to see your open CTAs."],
+["Timeline","Timeline","In Gainsight, the activity log of each account: calls, meetings, emails, notes.","You log the QBR notes in Timeline."],
+["Journey Orchestrator","Journey Orchestrator","Gainsight's tool for automated, personalised emails sent based on customer signals.","An email goes automatically to every client whose health turns red."],
+["DAU / MAU","DAU|MAU","Daily / Monthly Active Users: how many different people used the product in a day / month.","300 people used it today (DAU), 1,000 this month (MAU)."],
+["Stickiness","stickiness","How regularly people come back: DAU ÷ MAU.","30% means users come back about 3 days in 10."],
+["Licence utilisation","licen[cs]e utili[sz]ation|utili[sz]ation","Share of paid seats that are actually used: active users ÷ seats.","26 active of 40 seats = 65%."],
+["Pivot table","pivot tables?","A spreadsheet feature that summarises data by category in seconds.","Total ARR by health colour."],
+["XLOOKUP / VLOOKUP","XLOOKUP|VLOOKUP","Spreadsheet functions that bring data from one table into another using a shared ID.","Adding usage numbers to your CRM list using the account ID."],
+["Trigger","triggers?|triggered","The event or threshold that starts a playbook automatically.","\"Usage fell 30% below its 4-week average.\""],
+["Exit criterion","exit criteri(on|a)","The condition that tells you a playbook is finished because the problem is solved.","Usage back to normal for two weeks."],
+["Alert fatigue","alert fatigue","When people get so many alerts that they start ignoring them.","40 automated tasks a week per CSM, so nobody reads them."],
+["STAR","STAR","Interview answer structure: Situation, Task, Action, Result.","S: angry client. T: keep them. A: what you did. R: they renewed, with a number."]
+];
+
+G.forEach((e,i)=>{const alts=e[1].split("|");const ci=alts.filter(a=>!/[A-Z]/.test(a)),cs=alts.filter(a=>/[A-Z]/.test(a));e.res=[];if(ci.length)e.res.push(new RegExp("\\b(?:"+ci.join("|")+")\\b","i"));if(cs.length)e.res.push(new RegExp("\\b(?:"+cs.join("|")+")\\b"));e.i=i});
+const GORD=G.slice().sort((a,b)=>b[1].length-a[1].length);
+const firstHit=(e,t)=>{let best=null;for(const r of e.res){const m=t.match(r);if(m&&(!best||m.index<best.index))best=m}return best};
+const linkify=(html,seen)=>{
+  for(const e of GORD){
+    if(seen.has(e.i))continue;
+    const parts=String(html).split(/(<[^>]+>)/);let inT=false,done=false;
+    for(let k=0;k<parts.length&&!done;k++){const pt=parts[k];
+      if(pt.startsWith("<")){if(pt.startsWith('<button class="term"'))inT=true;else if(pt==="</button>"&&inT)inT=false;continue}
+      if(inT||!pt)continue;
+      const m=firstHit(e,pt);
+      if(m){parts[k]=pt.slice(0,m.index)+`<button class="term" data-g="${e.i}">${m[0]}</button>`+pt.slice(m.index+m[0].length);done=true;seen.add(e.i)}
+    }
+    html=parts.join("");
+  }
+  return html;
+};
+const termsIn=txt=>{const t=plain(txt);const hits=[];for(const e of GORD){const m=firstHit(e,t);if(m&&!hits.some(h=>h.e===e))hits.push({e,at:m.index})}return hits.sort((a,b)=>a.at-b.at).map(h=>h.e)};
+const sheet=i=>{
+  const e=G[i];if(!e)return;
+  let d=document.getElementById("sheet");
+  if(!d){d=document.createElement("div");d.id="sheet";document.body.appendChild(d)}
+  d.className="sheet";
+  d.innerHTML=`<div class="scrim" data-x="1"></div><div class="pane" role="dialog" aria-modal="true" aria-labelledby="sh-h"><h3 id="sh-h">${e[0]}</h3><p>${e[2]}</p><p class="ex"><b>Example:</b> ${e[3]}</p><button class="btn" id="sh-ok">Got it</button></div>`;
+  const close=()=>{d.className="";d.innerHTML="";document.removeEventListener("keydown",esck)};
+  const esck=ev=>{if(ev.key==="Escape")close()};
+  document.addEventListener("keydown",esck);
+  d.querySelector("[data-x]").onclick=close;const ok=d.querySelector("#sh-ok");ok.onclick=close;ok.focus();
+  if(S.narr!==false){const keep=L&&L.said;say(e[0]+". "+e[2]+" For example: "+e[3]);if(L)L.said=keep}
+};
+document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest(".term");if(b){ev.preventDefault();ev.stopPropagation();sheet(+b.dataset.g)}},true);
+function glossary(){
+  if(ro){ro.disconnect();ro=null}
+  inSet=false;L=null;hush();
+  const list=G.slice().sort((a,b)=>a[0].localeCompare(b[0]));
+  app.innerHTML=`<div class="lesson"><div class="lhead"><button class="x" id="quit" aria-label="Back">×</button><h2 style="margin:0">Glossary</h2></div>
+  <input id="gq" class="search" type="search" placeholder="Search a term, e.g. champion" aria-label="Search the glossary">
+  <div class="gl" id="gl"></div></div>`;
+  const out=document.getElementById("gl"),q=document.getElementById("gq");
+  const draw=()=>{const v=q.value.trim().toLowerCase();const r=list.filter(e=>!v||e[0].toLowerCase().includes(v)||e[2].toLowerCase().includes(v));
+    out.innerHTML=r.length?r.map(e=>`<div class="gi"><h3>${e[0]}</h3><p>${e[2]}</p><p class="ex"><b>Example:</b> ${e[3]}</p></div>`).join(""):`<p class="note">No term found. Try another word.</p>`};
+  q.oninput=draw;draw();
+  document.getElementById("quit").onclick=home;window.scrollTo(0,0);
+}
 const SAMPLE="Every customer has a story. Your job is to help them reach the result they came for, and to be there when it matters.";
 function settings(){
   if(ro){ro.disconnect();ro=null}
@@ -414,7 +555,8 @@ function settings(){
 }
 function start(m){
   if(ro){ro.disconnect();ro=null}
-  const steps=m.cards.map(c=>({k:"card",c})).concat(m.qs.map((q,i)=>({k:m.drill?"drill":"q",q,id:qid(m,i),ord:m.drill?null:shuffle(q.o.map((_,j)=>j))})));
+  const kt=m.drill?[]:termsIn(m.cards.map(c=>c.h+". "+c.p.join(" ")).join(" ")).slice(0,8);
+  const steps=(kt.length?[{k:"terms",kt}]:[]).concat(m.cards.map(c=>({k:"card",c}))).concat(m.qs.map((q,i)=>({k:m.drill?"drill":"q",q,id:qid(m,i),ord:m.drill?null:shuffle(q.o.map((_,j)=>j))})));
   L={m,steps,i:0,right:0,total:m.qs.length,xp:0,mode:"lesson"};
   step();window.scrollTo(0,0);
 }
@@ -435,23 +577,28 @@ function shell(inner,foot){
 function step(){
   const s=L.steps[L.i];
   if(!s)return finish();
-  if(s.k==="card"){
-    shell(`<p class="kicker">${L.m.stage} · ${esc(L.m.title)}</p><h2>${s.c.h}</h2><div class="concept">${s.c.p.map(x=>`<p>${x}</p>`).join("")}${s.c.f?`<div class="formula">${s.c.f}</div>`:""}</div>`,`<span class="note">Read, then continue</span><button class="btn" id="nx">Continue</button>`);
+  const seen=new Set();
+  if(s.k==="terms"){
+    shell(`<p class="kicker">${L.m.stage} · ${esc(L.m.title)}</p><h2>Key terms in this lesson</h2><p class="note" style="margin-bottom:12px">Tap any underlined word in the lessons to see its meaning again.</p><div class="kt">${s.kt.map(e=>`<div><b>${e[0]}</b><span>${e[2]}</span></div>`).join("")}</div>`,`<span class="note">Read, then start</span><button class="btn" id="nx">Start lesson</button>`);
+    say("Key terms in this lesson. "+s.kt.map(e=>e[0]+": "+e[2]).join(" "));
+    document.getElementById("nx").onclick=()=>{L.i++;step()};
+  }else if(s.k==="card"){
+    shell(`<p class="kicker">${L.m.stage} · ${esc(L.m.title)}</p><h2>${s.c.h}</h2><div class="concept">${s.c.p.map(x=>`<p>${linkify(x,seen)}</p>`).join("")}${s.c.f?`<div class="formula">${s.c.f}</div>`:""}</div>`,`<span class="note">Read, then continue</span><button class="btn" id="nx">Continue</button>`);
     say(s.c.h+". "+s.c.p.join(" ")+(s.c.f?" "+s.c.f:""));
     document.getElementById("nx").onclick=()=>{L.i++;step()};
   }else if(s.k==="drill"){
-    shell(`<p class="kicker">Interview practice</p><h2>${s.q.q}</h2><p class="note">Answer out loud first, as if the interviewer is listening.</p><div id="mod"></div>`,`<span class="note">Ready?</span><button class="btn" id="show">Show model outline</button>`);
+    shell(`<p class="kicker">Interview practice</p><h2>${linkify(s.q.q,seen)}</h2><p class="note">Answer out loud first, as if the interviewer is listening.</p><div id="mod"></div>`,`<span class="note">Ready?</span><button class="btn" id="show">Show model outline</button>`);
     say("Interview question. "+s.q.q+" Answer out loud, then open the model outline.");
     document.getElementById("show").onclick=()=>{
       say("Model outline. "+s.q.m.join(" ")+" Tip: "+s.q.t);
-      document.getElementById("mod").innerHTML=`<div class="model"><h3>Model outline</h3><ul>${s.q.m.map(x=>`<li>${x}</li>`).join("")}</ul><p class="tip">${s.q.t}</p></div>`;
+      document.getElementById("mod").innerHTML=`<div class="model"><h3>Model outline</h3><ul>${s.q.m.map(x=>`<li>${linkify(x,seen)}</li>`).join("")}</ul><p class="tip">${s.q.t}</p></div>`;
       document.querySelector("#foot .in").innerHTML=`<button class="btn ghost" id="r1">Practise again (+5 XP)</button><button class="btn" id="r2">I nailed it (+10 XP)</button>`;
       const rate=n=>{snd("ok");addXp(n);L.xp+=n;if(n===10)L.right++;persist();L.i++;step()};
       document.getElementById("r1").onclick=()=>rate(5);document.getElementById("r2").onclick=()=>rate(10);
     };
   }else{
     let sel=null;
-    shell(`<p class="kicker">${L.mode==="review"?"Review":"Quiz"} · ${esc(L.m.title)}</p><h2>${s.q.q}</h2><div class="opts">${s.ord.map(j=>`<button class="opt" data-j="${j}">${s.q.o[j]}</button>`).join("")}</div>`,`<span class="note">Pick an answer</span><button class="btn" id="chk" disabled>Check</button>`);
+    shell(`<p class="kicker">${L.mode==="review"?"Review":"Quiz"} · ${esc(L.m.title)}</p><h2>${linkify(s.q.q,seen)}</h2><div class="opts">${s.ord.map(j=>`<button class="opt" data-j="${j}">${s.q.o[j]}</button>`).join("")}</div>`,`<span class="note">Pick an answer</span><button class="btn" id="chk" disabled>Check</button>`);
     say(s.q.q);
     const opts=[...document.querySelectorAll(".opt")],chk=document.getElementById("chk");
     opts.forEach(b=>b.onclick=()=>{if(sel==="locked")return;opts.forEach(o=>o.classList.remove("sel"));b.classList.add("sel");sel=+b.dataset.j;chk.disabled=false});
@@ -464,7 +611,7 @@ function step(){
       else if(!S.wrong.includes(s.id))S.wrong.push(s.id);
       persist();
       const f=document.getElementById("foot");f.classList.add(ok?"good":"bad");
-      f.querySelector(".in").innerHTML=`<div class="fb"><b>${ok?"Correct! +10 XP":"Not quite"}</b><p>${ok?"":"Answer: "+s.q.o[s.q.a]+". "}${s.q.e}</p></div><button class="btn" id="nx">Continue</button>`;
+      f.querySelector(".in").innerHTML=`<div class="fb"><b>${ok?"Correct! +10 XP":"Not quite"}</b><p>${ok?"":"Answer: "+s.q.o[s.q.a]+". "}${linkify(s.q.e,seen)}</p></div><button class="btn" id="nx">Continue</button>`;
       const nx=document.getElementById("nx");nx.focus();nx.onclick=()=>{L.i++;step()};
     };
   }
