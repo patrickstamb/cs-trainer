@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Customer Success trainer</title>
-<meta name="description" content="A gamified, Duolingo-style trainer for learning Customer Success Management. Work through short lessons on retention metrics, onboarding, health scores, churn, stakeholders, renewals, scale and CS tools (CRM, Gainsight, ChurnZero, usage data, automated playbooks), answer quizzes for XP with success sounds and a narrator that reads lessons aloud, keep a daily streak, review mistakes and practise CSM interview answers. Includes a searchable glossary of CS terms with tappable definitions. A winding learning path of stations on a white and green page.">
+<meta name="description" content="A gamified, Duolingo-style trainer for learning Customer Success Management. Work through short lessons on retention metrics, onboarding, health scores, churn, stakeholders, renewals, scale and CS tools (CRM, Gainsight, ChurnZero, usage data, automated playbooks), answer quizzes for XP with success sounds and a narrator that reads lessons aloud, keep a daily streak, review mistakes and practise CSM interview answers. Earn bronze, silver, gold and legend badges and milestones. Includes a searchable glossary of CS terms with tappable definitions. A winding learning path of stations on a white and green page.">
 <meta name="theme-color" content="#00a862">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -116,6 +116,33 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gd);outline-offset:
 .gi h3{font-size:20px;margin-bottom:6px}
 .gi p{margin:0 0 8px}
 .gi .ex{background:var(--card);margin:0}
+.stop.ms .dot{width:64px;height:72px;background:none;border:0;box-shadow:none;border-radius:0}
+.ms .dot>svg{width:64px;height:72px}
+.pane svg.big{width:112px;height:126px;display:block;margin:0 auto 6px}
+.dot svg svg,.bc svg svg,.pane svg svg,.nextb svg svg{width:24px!important;height:24px!important}
+.ms .lab b{color:var(--gd)}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.bc{all:unset;cursor:pointer;background:var(--mist);border-radius:18px;padding:14px;display:grid;justify-items:center;text-align:center;gap:4px}
+.bc:focus-visible{outline:3px solid var(--gd)}
+.bc>svg{width:64px;height:72px}
+.bc b{font-weight:600;line-height:1.25}
+.bc small{color:var(--soft);font-size:13px}
+.bc.lock b{color:var(--soft)}
+.pb{width:100%;height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:4px}
+.pb i{display:block;height:100%;background:var(--g)}
+.nextb{width:100%;display:flex;align-items:center;gap:12px;background:var(--mist);border-radius:16px;padding:10px 14px;margin:6px 0 12px;text-align:left}
+.nextb>svg{width:44px;height:50px;flex:none}
+.nextb div{flex:1}
+.nextb small{color:var(--soft);display:block;font-size:13px}
+.award{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;overflow:hidden}
+.award .scrim{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.award .pane{border-radius:26px;text-align:center;max-width:380px;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+.award .pane svg.big{width:128px;height:144px;margin:4px auto 6px;display:block}
+.award .tier{display:inline-block;border-radius:99px;padding:2px 12px;font-weight:600;font-size:14px;color:#fff;margin-bottom:8px}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.cf{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall 2.6s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){.award .pane,.cf{animation:none}.cf{display:none}}
 .set{display:grid;gap:14px}
 .row{background:var(--mist);border-radius:16px;padding:14px 16px;display:grid;gap:8px}
 .row label,.row .h{font-weight:600}
@@ -132,7 +159,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gd);outline-offset:
 .src a{color:var(--gd)}
 .list{display:grid;gap:10px;text-align:left;margin-top:18px}
 .list div{background:var(--mist);border-radius:12px;padding:10px 14px;font-size:15px}
-@media(max-width:600px){.top .in{grid-template-columns:minmax(0,1fr)}.st{min-width:0;flex:1 1 30%}.st b{font-size:22px}}
+@media(max-width:600px){.top .in{grid-template-columns:minmax(0,1fr)}.st{min-width:0;flex:1 1 40%}.st b{font-size:22px}}
 </style>
 </head>
 <body>
@@ -302,7 +329,7 @@ qs:[
 {q:"Why a remote CS role, and how do you stay effective?",m:["I already lead people in five countries and cultures.","Clear written updates, agreed rhythms, and tracking in the CRM.","Self-managed: I plan my week by account risk and renewals."],t:"Show structure, not only flexibility."}],
 src:[["SuccessCOACHING: CCSM Level 1","https://learn.successcoaching.co/bundles/ccsm-level-1"]]}];
 
-const ICO={flag:'<path d="M7 3v18M7 4h11l-3 4 3 4H7"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',rocket:'<path d="M12 15l-3-3c1-5 5-9 11-9 0 6-4 10-9 11zM9 12l-4 1 2-4M12 15l-1 4 4-2M6 17c-1 1-2 3-2 3s2-1 3-2"/>',heart:'<path d="M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/><path d="M5 11h4l2-3 2 5 2-2h4"/>',shield:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M8 12l3 3 5-6"/>',people:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M15 14c3 0 6 2 6 5"/>',up:'<path d="M4 18l6-6 4 4 7-8"/><path d="M15 8h6v6"/>',layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',wrench:'<path d="M14 6a4 4 0 0 0 5 5l-9 9a2 2 0 0 1-3-3l9-9a4 4 0 0 0-2-2z"/>',db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 2 4 3 8 3s8-1 8-3V5M4 12c0 2 4 3 8 3s8-1 8-3"/>',grid:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><path d="M17 14v6M14 17h6"/>',table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',check:'<path d="M5 12l5 5 9-10"/>'};
+const ICO={flag:'<path d="M7 3v18M7 4h11l-3 4 3 4H7"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',rocket:'<path d="M12 15l-3-3c1-5 5-9 11-9 0 6-4 10-9 11zM9 12l-4 1 2-4M12 15l-1 4 4-2M6 17c-1 1-2 3-2 3s2-1 3-2"/>',heart:'<path d="M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/><path d="M5 11h4l2-3 2 5 2-2h4"/>',shield:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M8 12l3 3 5-6"/>',people:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M15 14c3 0 6 2 6 5"/>',up:'<path d="M4 18l6-6 4 4 7-8"/><path d="M15 8h6v6"/>',layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',wrench:'<path d="M14 6a4 4 0 0 0 5 5l-9 9a2 2 0 0 1-3-3l9-9a4 4 0 0 0-2-2z"/>',db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 2 4 3 8 3s8-1 8-3V5M4 12c0 2 4 3 8 3s8-1 8-3"/>',grid:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><path d="M17 14v6M14 17h6"/>',table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>',fire:'<path d="M12 21c-4 0-7-3-7-7 0-4 4-6 4-10 3 2 5 5 5 8 1-1 2-2 2-4 2 2 3 4 3 6 0 4-3 7-7 7z"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',check:'<path d="M5 12l5 5 9-10"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>`;
 const app=document.getElementById("app");
 const KEY="cs-trainer-v1";
@@ -321,6 +348,8 @@ const addXp=n=>{
   if(S.last!==t){S.streak=S.last===yday()?S.streak+1:1;S.last=t}
   if(S.dayDate!==t){S.dayDate=t;S.dayXp=0}
   S.dayXp+=n;S.xp+=n;
+  S.bestStreak=Math.max(S.bestStreak||0,S.streak);
+  if(S.dayXp>=GOAL&&S.goalLast!==t){S.goalLast=t;S.goalDays=(S.goalDays||0)+1}
 };
 let AC=null;
 const snd=kind=>{
@@ -329,8 +358,8 @@ const snd=kind=>{
     AC=AC||new(window.AudioContext||window.webkitAudioContext)();
     if(AC.state==="suspended")AC.resume();
     const t=AC.currentTime;
-    const N={ok:[[659,0],[988,.09]],bad:[[233,0],[185,.13]],done:[[523,0],[659,.11],[784,.22],[1047,.34]]}[kind];
-    N.forEach(([f,d],i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=kind==="bad"?"triangle":"sine";o.frequency.value=f;const len=kind==="done"&&i===N.length-1?.6:.22;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.22,t+d+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d+len);o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+len+.05)});
+    const N={badge:[[784,0],[988,.1],[1175,.2],[1568,.32],[1175,.5],[1568,.62]],ok:[[659,0],[988,.09]],bad:[[233,0],[185,.13]],done:[[523,0],[659,.11],[784,.22],[1047,.34]]}[kind];
+    N.forEach(([f,d],i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=kind==="bad"?"triangle":"sine";o.frequency.value=f;const len=(kind==="done"||kind==="badge")&&i===N.length-1?.7:.22;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.22,t+d+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d+len);o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+len+.05)});
   }catch(e){}
   if(kind==="bad")try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}
 };
@@ -369,20 +398,23 @@ function home(){
     <div class="st fire"><b>${st} day${st===1?"":"s"}</b><span>Streak</span></div>
     <div class="st"><b>${S.xp} XP</b><span>Level ${lvl}</span></div>
     <div class="st"><b>${Math.min(tx,GOAL)}/${GOAL}</b><span>Today's goal</span></div>
+    <div class="st"><b>${B.filter(got).length}/${B.length}</b><span>Badges</span></div>
   </div>
   <div class="lvl"><span>Level ${lvl}</span><div class="bar"><i style="width:${into}%"></i></div><span>${100-into} XP to level ${lvl+1}</span></div>
   </div></header>
   <section class="band"><div class="wrap">
   <div class="actions">
    <button class="btn" id="go">${nextIdx<0?"Practise a random lesson":"Continue: "+M[nextIdx].title}</button>
+   <button class="btn ghost" id="bdg">Badges</button>
    <button class="btn ghost" id="gls">Glossary</button>
    <button class="btn ghost" id="set">Settings</button>
    <button class="btn ghost" id="rev" ${S.wrong.length?"":"disabled"}>Review mistakes (${S.wrong.length})</button>
   </div>
+  ${nextHtml()}
   <p class="note">Tap any station to open it. Progress is saved on this device.</p>
   <div class="route" id="route"><svg id="rsvg" aria-hidden="true"></svg>
-  ${M.map((m,i)=>{const d=S.done[m.id];const cls=d?"done":i===nextIdx?"next":"";
-   return `<button class="stop ${cls}" data-i="${i}" aria-label="${m.title}${d?", completed":""}"><span class="dot">${svg(d?"check":m.ico)}${d&&d.best===100?'<span class="tag">Perfect</span>':""}</span><span class="lab"><small>${m.stage}${d?" · best "+d.best+"%":""}</small><b>${m.title}</b></span></button>`}).join("")}
+  ${M.map((m,i)=>{const d=S.done[m.id];const cls=d?"done":i===nextIdx?"next":"";const ms=B.find(b=>b.after===m.id);
+   return `<button class="stop ${cls}" data-i="${i}" aria-label="${m.title}${d?", completed":""}"><span class="dot">${svg(d?"check":m.ico)}${d&&d.best===100?'<span class="tag">Perfect</span>':""}</span><span class="lab"><small>${m.stage}${d?" · best "+d.best+"%":""}</small><b>${m.title}</b></span></button>`+(ms?`<button class="stop ms ${got(ms)?"done":""}" data-b="${ms.id}" aria-label="Milestone: ${ms.name}"><span class="dot">${medal(ms,got(ms))}</span><span class="lab"><small>Milestone</small><b>${ms.name}</b></span></button>`:"")}).join("")}
   </div></div></section>`;
   const route=document.getElementById("route"),s=document.getElementById("rsvg");
   const stops=[...route.querySelectorAll(".stop")];
@@ -392,16 +424,18 @@ function home(){
     const R=route.getBoundingClientRect();
     const pts=stops.map(b=>{const r=b.querySelector(".dot").getBoundingClientRect();return[r.left-R.left+r.width/2,r.top-R.top+r.height/2]});
     let d="",dd="";
-    pts.forEach((p,i)=>{if(!i){d=`M${p[0]} ${p[1]}`;return}const q=pts[i-1],my=(q[1]+p[1])/2;const seg=` C${q[0]} ${my} ${p[0]} ${my} ${p[0]} ${p[1]}`;d+=seg;if(S.done[M[i].id]&&S.done[M[i-1].id])dd+=`M${q[0]} ${q[1]}`+seg});
+    pts.forEach((p,i)=>{if(!i){d=`M${p[0]} ${p[1]}`;return}const q=pts[i-1],my=(q[1]+p[1])/2;const seg=` C${q[0]} ${my} ${p[0]} ${my} ${p[0]} ${p[1]}`;d+=seg;if(stops[i].classList.contains("done")&&stops[i-1].classList.contains("done"))dd+=`M${q[0]} ${q[1]}`+seg});
     s.innerHTML=`<path d="${d}" fill="none" stroke="var(--line)" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 18"/><path d="${dd}" fill="none" stroke="var(--g)" stroke-width="10" stroke-linecap="round"/>`;
   };
   if(ro)ro.disconnect();
   ro=new ResizeObserver(draw);ro.observe(route);
-  stops.forEach(b=>b.onclick=()=>start(M[+b.dataset.i]));
+  stops.forEach(b=>{if(b.dataset.i!==undefined)b.onclick=()=>start(M[+b.dataset.i])});
   document.getElementById("go").onclick=()=>start(nextIdx<0?M[Math.floor(Math.random()*M.length)]:M[nextIdx]);
   document.getElementById("rev").onclick=()=>review();
   document.getElementById("set").onclick=settings;
   document.getElementById("gls").onclick=glossary;
+  document.getElementById("bdg").onclick=badges;
+  {const nb=checkBadges();if(nb.length)setTimeout(()=>award(nb),400)}
 }
 
 const G=[
@@ -507,6 +541,7 @@ const sheet=i=>{
   const esck=ev=>{if(ev.key==="Escape")close()};
   document.addEventListener("keydown",esck);
   d.querySelector("[data-x]").onclick=close;const ok=d.querySelector("#sh-ok");ok.onclick=close;ok.focus();
+  S.terms=S.terms||[];if(!S.terms.includes(i)){S.terms.push(i);persist();const nb=checkBadges();if(nb.length)setTimeout(()=>award(nb),300)}
   if(S.narr!==false){const keep=L&&L.said;say(e[0]+". "+e[2]+" For example: "+e[3]);if(L)L.said=keep}
 };
 document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest(".term");if(b){ev.preventDefault();ev.stopPropagation();sheet(+b.dataset.g)}},true);
@@ -521,6 +556,62 @@ function glossary(){
   const draw=()=>{const v=q.value.trim().toLowerCase();const r=list.filter(e=>!v||e[0].toLowerCase().includes(v)||e[2].toLowerCase().includes(v));
     out.innerHTML=r.length?r.map(e=>`<div class="gi"><h3>${e[0]}</h3><p>${e[2]}</p><p class="ex"><b>Example:</b> ${e[3]}</p></div>`).join(""):`<p class="note">No term found. Try another word.</p>`};
   q.oninput=draw;draw();
+  document.getElementById("quit").onclick=home;window.scrollTo(0,0);
+}
+const TIER=[null,["Bronze","#c27a3a","#e9a86b"],["Silver","#8f9aa6","#c9d1d9"],["Gold","#d9a400","#ffd54a"],["Legend","#00a862","#5be0a2"]];
+const cnt=ks=>ks.filter(k=>S.done[k]).length;
+const doneCount=()=>M.filter(m=>S.done[m.id]).length;
+const perfCount=()=>M.filter(m=>S.done[m.id]&&S.done[m.id].best===100).length;
+const bestStreak=()=>Math.max(S.bestStreak||0,streakNow());
+const B=[
+{id:"first",name:"First step",d:"Complete your first lesson.",ico:"flag",tier:1,goal:1,v:doneCount},
+{id:"found",name:"Foundations",d:"Finish Start, Measure, Onboard and Adopt.",ico:"layers",tier:2,goal:4,v:()=>cnt(["m1","m2","m3","m4"]),after:"m4"},
+{id:"reten",name:"Retention specialist",d:"Finish Retain, Grow, Expand and Scale.",ico:"shield",tier:2,goal:4,v:()=>cnt(["m5","m6","m7","m8"]),after:"m8"},
+{id:"tools",name:"Tool master",d:"Finish all five Tools lessons.",ico:"wrench",tier:3,goal:5,v:()=>cnt(["t1","t2","t3","t4","t5"]),after:"t5"},
+{id:"intv",name:"Interview ready",d:"Finish Interview practice with at least 70%.",ico:"mic",tier:3,goal:1,v:()=>S.done.m9&&S.done.m9.best>=70?1:0},
+{id:"csm",name:"CSM ready",d:"Finish every lesson on the route.",ico:"trophy",tier:4,goal:M.length,v:doneCount,after:"m9"},
+{id:"flaw",name:"Flawless",d:"Get 100% in any lesson.",ico:"star",tier:1,goal:1,v:perfCount},
+{id:"sharp",name:"Sharpshooter",d:"Get 100% in 5 lessons.",ico:"star",tier:2,goal:5,v:perfCount},
+{id:"num",name:"Numbers person",d:"Get 100% in Metrics that matter and in Usage data and spreadsheets.",ico:"chart",tier:3,goal:2,v:()=>["m2","t4"].filter(k=>S.done[k]&&S.done[k].best===100).length},
+{id:"s3",name:"On a roll",d:"Keep a 3-day streak.",ico:"fire",tier:1,goal:3,v:bestStreak},
+{id:"s7",name:"Week warrior",d:"Keep a 7-day streak.",ico:"fire",tier:2,goal:7,v:bestStreak},
+{id:"s30",name:"Unstoppable",d:"Keep a 30-day streak.",ico:"fire",tier:4,goal:30,v:bestStreak},
+{id:"x500",name:"Rising star",d:"Earn 500 XP.",ico:"bolt",tier:1,goal:500,v:()=>S.xp},
+{id:"x1500",name:"Expert in the making",d:"Earn 1,500 XP.",ico:"bolt",tier:2,goal:1500,v:()=>S.xp},
+{id:"x3000",name:"CS heavyweight",d:"Earn 3,000 XP.",ico:"bolt",tier:3,goal:3000,v:()=>S.xp},
+{id:"goal1",name:"Goal getter",d:"Reach your daily XP goal.",ico:"target",tier:1,goal:1,v:()=>S.goalDays||0},
+{id:"goal7",name:"Habit builder",d:"Reach your daily goal on 7 different days.",ico:"target",tier:3,goal:7,v:()=>S.goalDays||0},
+{id:"fix",name:"Comeback",d:"Fix 5 mistakes in Review.",ico:"up",tier:2,goal:5,v:()=>S.fixed||0},
+{id:"curious",name:"Curious mind",d:"Open 10 different terms in the glossary or lessons.",ico:"book",tier:1,goal:10,v:()=>(S.terms||[]).length}];
+const got=b=>!!(S.badges&&S.badges[b.id]);
+const medal=(b,on,cls)=>{const t=TIER[b.tier],c1=on?t[1]:"var(--line)",c2=on?t[2]:"var(--mist)",ic=on?"#fff":"var(--soft)";
+ return `<svg class="${cls||""}" viewBox="0 0 64 72" aria-hidden="true"><path d="M16 0h12l10 26H26z" fill="${on?"#e8452c":"var(--line)"}"/><path d="M48 0H36L26 26h12z" fill="${on?"#0d7680":"var(--line)"}"/><circle cx="32" cy="46" r="24" fill="${c1}"/><circle cx="32" cy="46" r="18" fill="none" stroke="${c2}" stroke-width="3"/><g transform="translate(20 34)" fill="none" stroke="${ic}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><svg width="24" height="24" viewBox="0 0 24 24">${ICO[b.ico]}</svg></g>${on?"":'<g transform="translate(40 52)"><circle r="9" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/><rect x="-4" y="-2" width="8" height="6" rx="1" fill="var(--soft)"/><path d="M-2.5-2v-2a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="var(--soft)" stroke-width="1.6"/></g>'}</svg>`};
+const fmtD=s=>{try{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}catch(e){return s}};
+const checkBadges=()=>{S.badges=S.badges||{};const nb=B.filter(b=>!got(b)&&b.v()>=b.goal);nb.forEach(b=>S.badges[b.id]=day());if(nb.length)persist();return nb};
+const nextBadge=()=>B.filter(b=>!got(b)).map(b=>({b,r:Math.min(1,b.v()/b.goal)})).sort((x,y)=>y.r-x.r)[0];
+const nextHtml=()=>{const n=nextBadge();if(!n)return"";const v=Math.min(n.b.v(),n.b.goal);return `<button class="nextb bc" data-b="${n.b.id}" style="display:flex">${medal(n.b,false)}<div><small>Next badge</small><b>${n.b.name}</b><small>${n.b.d}</small><div class="pb"><i style="width:${Math.round(n.r*100)}%"></i></div></div><span class="val">${v}/${n.b.goal}</span></button>`};
+const bsheet=id=>{const b=B.find(x=>x.id===id);if(!b)return;const on=got(b),t=TIER[b.tier];let d=document.getElementById("sheet");if(!d){d=document.createElement("div");d.id="sheet";document.body.appendChild(d)}
+ d.className="sheet";const v=Math.min(b.v(),b.goal);
+ d.innerHTML=`<div class="scrim" data-x="1"></div><div class="pane" role="dialog" aria-modal="true" style="text-align:center">${medal(b,on,"big")}<p><span class="tier" style="background:${t[1]}">${t[0]}</span></p><h3>${b.name}</h3><p>${b.d}</p><p class="ex">${on?"Earned on "+fmtD(S.badges[b.id]):"Progress: "+v+" of "+b.goal}</p><button class="btn" id="sh-ok">${on?"Nice":"Let's go"}</button></div>`;
+ const close=()=>{d.className="";d.innerHTML=""};d.querySelector("[data-x]").onclick=close;const ok=d.querySelector("#sh-ok");ok.onclick=close;ok.focus()};
+document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-b]");if(b){ev.preventDefault();bsheet(b.dataset.b)}});
+const award=list=>{
+ if(!list.length)return;const b=list[0],t=TIER[b.tier];
+ const d=document.createElement("div");d.className="award";
+ const cols=["#00a862","#ff5a36","#ffd54a","#0d7680","#e8452c","#5be0a2"];
+ d.innerHTML=`<div class="scrim"></div>${Array.from({length:28},(_,i)=>`<i class="cf" style="left:${(i*37)%100}%;background:${cols[i%cols.length]};animation-delay:${(i%7)*.12}s"></i>`).join("")}<div class="pane" role="dialog" aria-modal="true" aria-labelledby="aw-h"><p class="kicker">Badge unlocked!</p>${medal(b,true,"big")}<p><span class="tier" style="background:${t[1]}">${t[0]}</span></p><h3 id="aw-h">${b.name}</h3><p>${b.d}</p><button class="btn" id="aw-ok">${list.length>1?"Next badge":"Awesome"}</button></div>`;
+ document.body.appendChild(d);snd("badge");
+ setTimeout(()=>say("Badge unlocked: "+b.name+". "+b.d,false),500);
+ const ok=d.querySelector("#aw-ok");ok.focus();ok.onclick=()=>{d.remove();award(list.slice(1))};
+};
+function badges(){
+  if(ro){ro.disconnect();ro=null}
+  inSet=false;L=null;hush();
+  const n=B.filter(got).length;
+  const card=b=>{const on=got(b),v=Math.min(b.v(),b.goal);return `<button class="bc ${on?"":"lock"}" data-b="${b.id}">${medal(b,on)}<b>${b.name}</b><small>${TIER[b.tier][0]} · ${on?"earned "+fmtD(S.badges[b.id]):v+"/"+b.goal}</small>${on?"":`<div class="pb"><i style="width:${Math.round(v/b.goal*100)}%"></i></div>`}</button>`};
+  app.innerHTML=`<div class="lesson" style="max-width:900px"><div class="lhead"><button class="x" id="quit" aria-label="Back">×</button><h2 style="margin:0">Badges ${n}/${B.length}</h2></div>${nextHtml()}
+  <h3 style="margin:18px 0 10px">Earned</h3><div class="bgrid">${B.filter(got).map(card).join("")||'<p class="note">Finish a lesson to earn your first badge.</p>'}</div>
+  <h3 style="margin:22px 0 10px">To unlock</h3><div class="bgrid">${B.filter(b=>!got(b)).map(card).join("")||'<p class="note">You have them all. Legend.</p>'}</div></div>`;
   document.getElementById("quit").onclick=home;window.scrollTo(0,0);
 }
 const SAMPLE="Every customer has a story. Your job is to help them reach the result they came for, and to be there when it matters.";
@@ -607,7 +698,7 @@ function step(){
       const ok=sel===s.q.a;
       opts.forEach(o=>{const j=+o.dataset.j;if(j===s.q.a)o.classList.add("ok");else if(j===sel)o.classList.add("no")});
       sel="locked";snd(ok?"ok":"bad");hush();const cur=L;setTimeout(()=>L===cur&&L.steps[L.i]===s&&say((ok?"Correct! ":"Not quite. The answer is: "+s.q.o[s.q.a]+". ")+s.q.e),450);
-      if(ok){L.right++;addXp(10);L.xp+=10;S.wrong=S.wrong.filter(x=>x!==s.id)}
+      if(ok){L.right++;addXp(10);L.xp+=10;if(L.mode==="review"&&S.wrong.includes(s.id))S.fixed=(S.fixed||0)+1;S.wrong=S.wrong.filter(x=>x!==s.id)}
       else if(!S.wrong.includes(s.id))S.wrong.push(s.id);
       persist();
       const f=document.getElementById("foot");f.classList.add(ok?"good":"bad");
@@ -625,14 +716,17 @@ function finish(){
     S.done[L.m.id]={best:Math.max(pct,prev?prev.best:0)};
   }else bonus=10;
   addXp(bonus);L.xp+=bonus;persist();snd("done");
+  const nbF=checkBadges();
   const cur=L;setTimeout(()=>L===cur&&say("Lesson complete! You earned "+L.xp+" XP. "+(pct===100?"A perfect round.":pct>=70?"Well done.":"Good effort. Review the questions you missed.")),900);
   const src=L.m.src||[];
   app.innerHTML=`<div class="lesson end"><p class="kicker">${L.mode==="review"?"Review complete":"Lesson complete"}</p><div class="big">+${L.xp} XP</div>
   <h2 style="margin-top:14px">${pct===100?"Perfect round":pct>=70?"Well done":"Good effort: review the misses"}</h2>
   <div class="list"><div>${L.m.drill?"Answers you nailed":"Correct answers"}: <b>${L.right} of ${L.total}</b> (${pct}%)</div><div>Streak: <b>${streakNow()} day${streakNow()===1?"":"s"}</b> · Today: <b>${Math.min(todayXp(),GOAL)}/${GOAL} XP</b>${todayXp()>=GOAL?" · daily goal reached":""}</div>${S.wrong.length?`<div>${S.wrong.length} question${S.wrong.length===1?"":"s"} saved for review</div>`:""}</div>
   ${src.length?`<div class="src"><b>Read more</b><ul>${src.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join("")}</ul></div>`:""}
+  <div style="margin-top:18px">${nextHtml()}</div>
   <p style="margin-top:24px"><button class="btn" id="back">Back to the route</button></p></div>`;
   document.getElementById("back").onclick=home;
+  if(nbF.length){const c2=L;setTimeout(()=>{if(L===c2)award(nbF)},2300)}
 }
 home();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
