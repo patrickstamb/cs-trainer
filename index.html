@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Customer Success trainer</title>
-<meta name="description" content="A gamified, Duolingo-style trainer for learning Customer Success Management. Work through short lessons on retention metrics, onboarding, health scores, churn, stakeholders, renewals, scale and CS tools (CRM, Gainsight, ChurnZero, usage data, automated playbooks), answer quizzes for XP with success sounds, keep a daily streak, review mistakes and practise CSM interview answers. A winding learning path of stations on a white and green page.">
+<meta name="description" content="A gamified, Duolingo-style trainer for learning Customer Success Management. Work through short lessons on retention metrics, onboarding, health scores, churn, stakeholders, renewals, scale and CS tools (CRM, Gainsight, ChurnZero, usage data, automated playbooks), answer quizzes for XP with success sounds and a narrator that reads lessons aloud, keep a daily streak, review mistakes and practise CSM interview answers. A winding learning path of stations on a white and green page.">
 <meta name="theme-color" content="#00a862">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -303,6 +303,19 @@ const snd=kind=>{
   }catch(e){}
   if(kind==="bad")try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}
 };
+let TTS=null,VOICE=null;
+const plain=h=>String(h).replace(/<br>/g,". ").replace(/<[^>]+>/g,"").replace(/÷/g," divided by ").replace(/−/g," minus ").replace(/→/g,", then, ").replace(/×/g," times ").replace(/&amp;/g,"and").replace(/\s+/g," ").trim();
+const pickVoice=()=>{try{const v=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang));VOICE=v.find(x=>/Google|Natural|Neural/i.test(x.name)&&/en-(US|GB)/i.test(x.lang))||v.find(x=>/en-(US|GB)/i.test(x.lang))||v[0]||null}catch(e){}};
+try{if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}}catch(e){}
+const hush=()=>{try{TTS&&TTS.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}};
+const say=(txt,force)=>{
+  if(L)L.said=txt;
+  if(S.narr===false&&!force)return;
+  const t=plain(txt);if(!t)return;
+  hush();
+  if(TTS){TTS.speak(t,{language:"en",rate:S.rate||1}).catch(()=>{});return}
+  try{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang=VOICE?VOICE.lang:"en-US";if(VOICE)u.voice=VOICE;u.rate=S.rate||1;speechSynthesis.speak(u)}catch(e){}
+};
 const qid=(m,i)=>m.id+":"+i;
 const findQ=id=>{const[mid,i]=id.split(":");const m=M.find(x=>x.id===mid);return m&&m.qs[+i]?{m,i:+i,q:m.qs[+i]}:null};
 const shuffle=a=>{const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r};
@@ -310,7 +323,7 @@ const shuffle=a=>{const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.f
 let L=null;
 let ro=null;
 function home(){
-  L=null;
+  L=null;hush();
   const lvl=Math.floor(S.xp/100)+1,into=S.xp%100,st=streakNow(),tx=todayXp();
   const nextIdx=M.findIndex(m=>!S.done[m.id]);
   app.innerHTML=`<header class="band top"><div class="in">
@@ -326,6 +339,8 @@ function home(){
   <div class="actions">
    <button class="btn" id="go">${nextIdx<0?"Practise a random lesson":"Continue: "+M[nextIdx].title}</button>
    <button class="btn ghost" id="snd" aria-pressed="${!S.mute}">Sound: ${S.mute?"off":"on"}</button>
+   <button class="btn ghost" id="nar" aria-pressed="${S.narr!==false}">Narrator: ${S.narr===false?"off":"on"}</button>
+   <button class="btn ghost" id="spd">Speed: ${(S.rate||1)===1?"normal":(S.rate<1?"slow":"fast")}</button>
    <button class="btn ghost" id="rev" ${S.wrong.length?"":"disabled"}>Review mistakes (${S.wrong.length})</button>
   </div>
   <p class="note">Tap any station to open it. Progress is saved on this device.</p>
@@ -349,6 +364,8 @@ function home(){
   stops.forEach(b=>b.onclick=()=>start(M[+b.dataset.i]));
   document.getElementById("go").onclick=()=>start(nextIdx<0?M[Math.floor(Math.random()*M.length)]:M[nextIdx]);
   document.getElementById("rev").onclick=()=>review();
+  document.getElementById("nar").onclick=()=>{S.narr=S.narr===false;persist();home();if(S.narr)say("Narrator on. I will read each lesson and question to you.")};
+  document.getElementById("spd").onclick=()=>{const r=[1,1.2,0.85],i=(r.indexOf(S.rate||1)+1)%3;S.rate=r[i];persist();home();say("This is the new reading speed.",true)};
   document.getElementById("snd").onclick=()=>{S.mute=!S.mute;persist();home();snd("ok")};
 }
 
@@ -368,18 +385,22 @@ function review(){
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function shell(inner,foot){
   const pct=Math.round(L.i/L.steps.length*100);
-  app.innerHTML=`<div class="lesson"><div class="lhead"><button class="x" id="quit" aria-label="Close lesson">×</button><div class="prog"><i style="width:${pct}%"></i></div></div>${inner}</div><div class="foot" id="foot"><div class="in">${foot}</div></div>`;
+  app.innerHTML=`<div class="lesson"><div class="lhead"><button class="x" id="quit" aria-label="Close lesson">×</button><div class="prog"><i style="width:${pct}%"></i></div><button class="x" id="hear" aria-label="Read aloud again"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14"/></svg></button></div>${inner}</div><div class="foot" id="foot"><div class="in">${foot}</div></div>`;
   document.getElementById("quit").onclick=()=>{persist();home()};
+  document.getElementById("hear").onclick=()=>say(L.said||"",true);
 }
 function step(){
   const s=L.steps[L.i];
   if(!s)return finish();
   if(s.k==="card"){
     shell(`<p class="kicker">${L.m.stage} · ${esc(L.m.title)}</p><h2>${s.c.h}</h2><div class="concept">${s.c.p.map(x=>`<p>${x}</p>`).join("")}${s.c.f?`<div class="formula">${s.c.f}</div>`:""}</div>`,`<span class="note">Read, then continue</span><button class="btn" id="nx">Continue</button>`);
+    say(s.c.h+". "+s.c.p.join(" ")+(s.c.f?" "+s.c.f:""));
     document.getElementById("nx").onclick=()=>{L.i++;step()};
   }else if(s.k==="drill"){
     shell(`<p class="kicker">Interview practice</p><h2>${s.q.q}</h2><p class="note">Answer out loud first, as if the interviewer is listening.</p><div id="mod"></div>`,`<span class="note">Ready?</span><button class="btn" id="show">Show model outline</button>`);
+    say("Interview question. "+s.q.q+" Answer out loud, then open the model outline.");
     document.getElementById("show").onclick=()=>{
+      say("Model outline. "+s.q.m.join(" ")+" Tip: "+s.q.t);
       document.getElementById("mod").innerHTML=`<div class="model"><h3>Model outline</h3><ul>${s.q.m.map(x=>`<li>${x}</li>`).join("")}</ul><p class="tip">${s.q.t}</p></div>`;
       document.querySelector("#foot .in").innerHTML=`<button class="btn ghost" id="r1">Practise again (+5 XP)</button><button class="btn" id="r2">I nailed it (+10 XP)</button>`;
       const rate=n=>{snd("ok");addXp(n);L.xp+=n;if(n===10)L.right++;persist();L.i++;step()};
@@ -388,13 +409,14 @@ function step(){
   }else{
     let sel=null;
     shell(`<p class="kicker">${L.mode==="review"?"Review":"Quiz"} · ${esc(L.m.title)}</p><h2>${s.q.q}</h2><div class="opts">${s.ord.map(j=>`<button class="opt" data-j="${j}">${s.q.o[j]}</button>`).join("")}</div>`,`<span class="note">Pick an answer</span><button class="btn" id="chk" disabled>Check</button>`);
+    say(s.q.q+" Options: "+s.ord.map(j=>s.q.o[j]).join(". Or, ")+".");
     const opts=[...document.querySelectorAll(".opt")],chk=document.getElementById("chk");
     opts.forEach(b=>b.onclick=()=>{if(sel==="locked")return;opts.forEach(o=>o.classList.remove("sel"));b.classList.add("sel");sel=+b.dataset.j;chk.disabled=false});
     chk.onclick=()=>{
       if(sel===null||sel==="locked")return;
       const ok=sel===s.q.a;
       opts.forEach(o=>{const j=+o.dataset.j;if(j===s.q.a)o.classList.add("ok");else if(j===sel)o.classList.add("no")});
-      sel="locked";snd(ok?"ok":"bad");
+      sel="locked";snd(ok?"ok":"bad");hush();const cur=L;setTimeout(()=>L===cur&&L.steps[L.i]===s&&say((ok?"Correct! ":"Not quite. The answer is: "+s.q.o[s.q.a]+". ")+s.q.e),450);
       if(ok){L.right++;addXp(10);L.xp+=10;S.wrong=S.wrong.filter(x=>x!==s.id)}
       else if(!S.wrong.includes(s.id))S.wrong.push(s.id);
       persist();
@@ -413,6 +435,7 @@ function finish(){
     S.done[L.m.id]={best:Math.max(pct,prev?prev.best:0)};
   }else bonus=10;
   addXp(bonus);L.xp+=bonus;persist();snd("done");
+  const cur=L;setTimeout(()=>L===cur&&say("Lesson complete! You earned "+L.xp+" XP. "+(pct===100?"A perfect round.":pct>=70?"Well done.":"Good effort. Review the questions you missed.")),900);
   const src=L.m.src||[];
   app.innerHTML=`<div class="lesson end"><p class="kicker">${L.mode==="review"?"Review complete":"Lesson complete"}</p><div class="big">+${L.xp} XP</div>
   <h2 style="margin-top:14px">${pct===100?"Perfect round":pct>=70?"Well done":"Good effort: review the misses"}</h2>
