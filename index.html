@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Customer Success trainer</title>
-<meta name="description" content="A gamified, Duolingo-style trainer for learning Customer Success Management. Work through short lessons on retention metrics, onboarding, health scores, churn, stakeholders, renewals, scale and CS tools (CRM, Gainsight, ChurnZero, usage data, automated playbooks), answer quizzes for XP with success sounds and a narrator that reads lessons aloud, keep a daily streak, review mistakes and practise CSM interview answers. Earn bronze, silver, gold and legend badges and milestones. Includes a searchable glossary of CS terms with tappable definitions. A winding learning path of stations on a white and green page.">
+<meta name="description" content="A gamified, Duolingo-style trainer for learning Customer Success Management. Work through short lessons on retention metrics, onboarding, health scores, churn, stakeholders, renewals, scale and CS tools (CRM, Gainsight, ChurnZero, usage data, automated playbooks), answer quizzes for XP with success sounds and a narrator that reads lessons aloud, keep a daily streak, review mistakes and practise CSM interview answers. Take daily challenges, 60-second speed rounds and branching customer simulations. Earn bronze, silver, gold and legend badges and milestones. Includes a searchable glossary of CS terms with tappable definitions. A winding learning path of stations on a white and green page.">
 <meta name="theme-color" content="#00a862">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -143,6 +143,31 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gd);outline-offset:
 .cf{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall 2.6s linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 @media(prefers-reduced-motion:reduce){.award .pane,.cf{animation:none}.cf{display:none}}
+.chal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin:8px 0 18px}
+.cc{all:unset;cursor:pointer;border-radius:18px;padding:16px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.cc:focus-visible{outline:3px solid var(--gd);outline-offset:2px}
+.cc:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.cc .ci{grid-row:span 3;width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.2);display:grid;place-items:center}
+.cc .ci svg{width:30px;height:30px}
+.cc b{font:700 19px/1.15 "Space Grotesk",sans-serif}
+.cc span{font-size:14px;opacity:.95}
+.cc em{font-style:normal;font-size:13px;font-weight:600;background:rgba(255,255,255,.22);border-radius:99px;padding:2px 10px;justify-self:start}
+.c1{background:#ff5a36}.c2{background:#0d7680}.c3{background:#6b4fd8}
+.timer{font:700 22px "Space Grotesk",sans-serif;color:var(--coral);min-width:56px;text-align:right;white-space:nowrap}
+.score{font:700 15px Inter,sans-serif;color:var(--gd);white-space:nowrap}
+.brief{background:var(--mist);border-left:5px solid var(--g);border-radius:14px;padding:16px 18px;font-size:17px}
+.opt.mid{border-color:#d9a400;background:light-dark(#fff6d6,#2b2408)}
+.foot.mid{background:#fff6d6;border-color:#d9a400}
+.foot.mid .fb b{color:#8a6a00}
+.foot.mid .btn{background:#d9a400;box-shadow:0 4px 0 #8a6a00}
+:root[data-theme=dark] .foot.mid{background:#2b2408}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .foot.mid{background:#2b2408}}
+.slist{display:grid;gap:12px}
+.si{all:unset;cursor:pointer;background:var(--mist);border-radius:16px;padding:14px 16px;display:grid;gap:4px}
+.si:focus-visible{outline:3px solid var(--gd)}
+.si b{font:700 18px "Space Grotesk",sans-serif}
+.si span{font-size:15px;color:var(--soft)}
+.si em{font-style:normal;font-weight:600;font-size:14px;color:var(--gd)}
 .set{display:grid;gap:14px}
 .row{background:var(--mist);border-radius:16px;padding:14px 16px;display:grid;gap:8px}
 .row label,.row .h{font-weight:600}
@@ -317,6 +342,50 @@ qs:[
 {q:"Right order of the building blocks?",o:["Trigger → conditions → actions → exit → measure","Actions → trigger → measure → exit","Measure → actions → trigger","Conditions → measure → trigger"],a:0,e:"Detect, filter, act, close, learn."},
 {q:"Design challenge: the champion leaves. Which playbook is strongest?",o:["Trigger: contact role change or bounced email. Actions: find a new champion within 2 weeks, reach the executive sponsor, offer re-onboarding. Exit: new champion confirmed and first meeting held","Send a generic newsletter","Wait for the renewal","Offer a discount immediately"],a:0,e:"Clear trigger, concrete actions with deadlines, exit on a real outcome."}],
 src:[["Gainsight: CTAs, tasks and playbooks","https://support.gainsight.com/Gainsight_NXT/04Cockpit_and_Playbooks/01About/CTAs_Tasks_and_Playbooks_Overview"],["Capterra: ChurnZero","https://www.capterra.com/p/157980/ChurnZero/"]]},
+{id:"a1",stage:"Advanced 1",title:"Difficult conversations",ico:"chat",cards:[
+{h:"De-escalation",p:["Start by acknowledging the impact on the customer: \"I understand this stopped your team from working this morning.\"","Don't defend or blame another team. Own the next steps, with times: \"You'll have a full update from me by 4 pm.\""]},
+{h:"Saying no, well",p:["Explain why, offer an alternative and show what <b>is</b> possible: \"We can't build that this quarter. Here's a workaround, and I've logged the request with Product.\"","A clear no with a path forward keeps trust. A vague maybe destroys it later."]},
+{h:"Discovery questions",p:["Open questions get real answers: \"What would success look like by June?\" \"What changed in your team?\" \"What happens if this isn't solved?\"","Listen more than you talk, then summarise what you heard before proposing anything."]}],
+qs:[
+{q:"A customer is angry after an outage. Your first sentence?",o:["\"I understand this stopped your team from working this morning, and I'm sorry.\"","\"It wasn't our fault, it was the cloud provider.\"","\"Please calm down.\"","\"Have you tried clearing your cache?\""],a:0,e:"Acknowledge the impact first. Explanations come later."},
+{q:"A customer asks for a feature you can't deliver. Best response?",o:["Explain why, offer a workaround, log it with Product and follow up","Promise it for next month","Ignore the request","Say yes and hope it happens"],a:0,e:"An honest no with a path forward protects trust."},
+{q:"Which is an open discovery question?",o:["\"What would success look like for your team by June?\"","\"Are you happy with us?\"","\"Do you use the reports?\"","\"Is everything fine?\""],a:0,e:"Open questions can't be answered with yes or no, so you learn more."},
+{q:"During de-escalation, what should you avoid?",o:["Blaming another team in front of the customer","Acknowledging the impact","Giving a time for the next update","Summarising the agreed actions"],a:0,e:"Blame sounds defensive and makes the customer doubt the whole company."},
+{q:"After a tough call, best practice is to…",o:["Send a written summary with agreed actions, owners and dates","Do nothing until they write","Wait a week","Only update the CRM"],a:0,e:"A written summary turns a hard conversation into a shared plan."}],
+src:[["Gainsight: essential guide to QBRs","https://www.gainsight.com/essential-guide/quarterly-business-reviews/"]]},
+{id:"a2",stage:"Advanced 2",title:"Renewal negotiation",ico:"deal",cards:[
+{h:"Lead with value",p:["Before price, recap the goals you agreed and the results achieved. A renewal conversation is a value conversation first."]},
+{h:"Trade, don't give",p:["Discounts given without a reason teach customers to ask every year. Practise <b>discount discipline</b>: a concession only in exchange for something.","Examples: a multi-year term, an earlier signature, more seats, a case study."]},
+{h:"Price increases",p:["Announce them early, explain why (new features, rising costs), show the value, and offer options, such as locking the price with a multi-year deal.","Know who decides (the economic buyer) and how procurement works and how long it takes."]}],
+qs:[
+{q:"\"We want 20% off or we leave.\" Your first move?",o:["Ask what's behind it: a budget cut, or doubt about value?","Accept straight away","Refuse and end the call","Escalate to your CEO"],a:0,e:"The right answer depends on the real reason. Find it first."},
+{q:"\"Trade, don't give\" means…",o:["A concession only in exchange for something, such as a longer term","Give free months to keep them happy","Never discuss price","Give the same discount to everyone"],a:0,e:"Both sides get something; discounts stop being automatic."},
+{q:"When should a customer hear about a price increase?",o:["Well before the renewal, with reasons and options","On the invoice","The day before renewal","Never: just apply it"],a:0,e:"Early notice gives time for budget and avoids feeling ambushed."},
+{q:"Who must be involved before a renewal is final?",o:["The economic buyer and, often, procurement","Only your champion","Only the end users","Nobody: it renews itself"],a:0,e:"The champion helps, but the budget owner signs."},
+{q:"How do you open a renewal conversation?",o:["Recap results achieved against the agreed goals","Show the new price list","Read the contract clauses","Offer a discount"],a:0,e:"Value first sets the frame for everything after."}],
+src:[["Gainsight: NRR and expansion","https://gainsight.com/blog/net-revenue-retention"]]},
+{id:"a3",stage:"Advanced 3",title:"Telling the story with data",ico:"present",cards:[
+{h:"Executive summary first",p:["Executives often read only the first slide. Put the conclusion there: three key results and one ask."]},
+{h:"From metrics to money",p:["Translate usage into business results: \"Tickets are resolved 30% faster, which saves your team about 120 hours a month.\""],f:"ROI = (benefit − cost) ÷ cost"},
+{h:"A QBR that works",p:["1. Goals recap. 2. Results against goals. 3. Risks and lessons. 4. Next quarter's plan and your asks.","Keep it short. The customer should talk for a large part of the meeting."]}],
+qs:[
+{q:"Which slide are executives most likely to read?",o:["The first one","The appendix","Every slide carefully","The speaker notes"],a:0,e:"That's why the conclusion goes first."},
+{q:"The product costs €20k a year and delivers €50k of benefit. ROI?",o:["150%","250%","40%","60%"],a:0,e:"(50 − 20) ÷ 20 = 1.5, so 150%."},
+{q:"Which QBR statement is strongest?",o:["\"Your team now resolves tickets 30% faster, saving about 120 hours a month.\"","\"You logged in 3,412 times.\"","\"We released 14 new features.\"","\"Usage looks good.\""],a:0,e:"It links product use to a result the customer cares about."},
+{q:"Which QBR order works best?",o:["Goals recap → results → risks → next plan and asks","Features → pricing → goals","Open tickets → roadmap → results","Pricing → results → goals"],a:0,e:"It tells a story from what they wanted to what comes next."},
+{q:"A good rule for a QBR?",o:["The customer speaks for a large part of the meeting","The CSM presents without stopping","No questions until the end","Read every slide aloud"],a:0,e:"It's their review: their views on value and priorities matter most."}],
+src:[["Salesforce: what is a QBR","https://www.salesforce.com/blog/what-is-a-qbr/"]]},
+{id:"a4",stage:"Advanced 4",title:"Forecasting and team leadership",ico:"gauge",cards:[
+{h:"The renewal forecast",p:["Each renewal gets a category that reflects how likely it is, for example <b>commit</b> (very likely), <b>best case</b> (likely, some risk), <b>at risk</b> and <b>lost</b>. Names vary by company; honest probability is the point."]},
+{h:"Capacity and coverage",p:["How many accounts and how much ARR each CSM carries. When the load is too high, segment and automate small accounts instead of letting quality drop everywhere."]},
+{h:"Leading a CS team",p:["A CS lead runs forecast calls, reviews red accounts every week, and coaches CSMs on saves and renewals.","This is your current team leadership, pointed at revenue metrics: a strong story for CS Team Lead roles."]}],
+qs:[
+{q:"Strong health, champion confirmed, budget approved. Forecast category?",o:["Commit","At risk","Lost","Unknown"],a:0,e:"All the signals point to renewal."},
+{q:"The champion left and you have no executive contact. Category?",o:["At risk","Commit","Closed won","Expansion"],a:0,e:"No relationships means real uncertainty."},
+{q:"Why forecast honestly?",o:["The company plans revenue and hiring on it; surprises damage trust","To look good this month","There's no real reason","Only Finance cares"],a:0,e:"A forecast is only useful if it's true."},
+{q:"Your CSMs each have 120 accounts and quality is dropping. Best move?",o:["Segment: small accounts to tech-touch, 1:1 time on high value","Change nothing","Drop QBRs for everyone","Ask the team to work weekends"],a:0,e:"Match effort to value, and scale the rest."},
+{q:"Which weekly team ritual protects retention most?",o:["Reviewing red and upcoming-renewal accounts, with owners for each action","Only celebrating wins","Skipping meetings to save time","Reviewing holiday plans"],a:0,e:"Regular risk reviews turn surprises into plans."}],
+src:[["GitLab handbook: customer success","https://handbook.gitlab.com/handbook/customer-success/csm/gainsight/"]]},
 {id:"m9",stage:"Interview",title:"Interview practice",ico:"mic",drill:true,cards:[
 {h:"How this round works",p:["Read the question and answer it out loud, as in a real interview. Then open the model outline and rate yourself honestly.","Use the STAR shape: <b>S</b>ituation, <b>T</b>ask, <b>A</b>ction, <b>R</b>esult. Always end with a real number from your own work."]}],
 qs:[
@@ -329,7 +398,7 @@ qs:[
 {q:"Why a remote CS role, and how do you stay effective?",m:["I already lead people in five countries and cultures.","Clear written updates, agreed rhythms, and tracking in the CRM.","Self-managed: I plan my week by account risk and renewals."],t:"Show structure, not only flexibility."}],
 src:[["SuccessCOACHING: CCSM Level 1","https://learn.successcoaching.co/bundles/ccsm-level-1"]]}];
 
-const ICO={flag:'<path d="M7 3v18M7 4h11l-3 4 3 4H7"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',rocket:'<path d="M12 15l-3-3c1-5 5-9 11-9 0 6-4 10-9 11zM9 12l-4 1 2-4M12 15l-1 4 4-2M6 17c-1 1-2 3-2 3s2-1 3-2"/>',heart:'<path d="M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/><path d="M5 11h4l2-3 2 5 2-2h4"/>',shield:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M8 12l3 3 5-6"/>',people:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M15 14c3 0 6 2 6 5"/>',up:'<path d="M4 18l6-6 4 4 7-8"/><path d="M15 8h6v6"/>',layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',wrench:'<path d="M14 6a4 4 0 0 0 5 5l-9 9a2 2 0 0 1-3-3l9-9a4 4 0 0 0-2-2z"/>',db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 2 4 3 8 3s8-1 8-3V5M4 12c0 2 4 3 8 3s8-1 8-3"/>',grid:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><path d="M17 14v6M14 17h6"/>',table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>',fire:'<path d="M12 21c-4 0-7-3-7-7 0-4 4-6 4-10 3 2 5 5 5 8 1-1 2-2 2-4 2 2 3 4 3 6 0 4-3 7-7 7z"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',check:'<path d="M5 12l5 5 9-10"/>'};
+const ICO={flag:'<path d="M7 3v18M7 4h11l-3 4 3 4H7"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',rocket:'<path d="M12 15l-3-3c1-5 5-9 11-9 0 6-4 10-9 11zM9 12l-4 1 2-4M12 15l-1 4 4-2M6 17c-1 1-2 3-2 3s2-1 3-2"/>',heart:'<path d="M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/><path d="M5 11h4l2-3 2 5 2-2h4"/>',shield:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M8 12l3 3 5-6"/>',people:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M15 14c3 0 6 2 6 5"/>',up:'<path d="M4 18l6-6 4 4 7-8"/><path d="M15 8h6v6"/>',layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',wrench:'<path d="M14 6a4 4 0 0 0 5 5l-9 9a2 2 0 0 1-3-3l9-9a4 4 0 0 0-2-2z"/>',db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 2 4 3 8 3s8-1 8-3V5M4 12c0 2 4 3 8 3s8-1 8-3"/>',grid:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><path d="M17 14v6M14 17h6"/>',table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>',fire:'<path d="M12 21c-4 0-7-3-7-7 0-4 4-6 4-10 3 2 5 5 5 8 1-1 2-2 2-4 2 2 3 4 3 6 0 4-3 7-7 7z"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',deal:'<path d="M3 12l4-4 4 2 3-2 7 5-4 4-3-2-2 2-4-3z"/><path d="M3 12l3 3M21 13l-3 3"/>',present:'<rect x="3" y="4" width="18" height="12" rx="1"/><path d="M12 16v4M8 20h8M7 12l3-3 3 2 4-4"/>',gauge:'<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><circle cx="12" cy="17" r="1.5"/>',clock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',compass:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',check:'<path d="M5 12l5 5 9-10"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>`;
 const app=document.getElementById("app");
 const KEY="cs-trainer-v1";
@@ -389,6 +458,7 @@ const shuffle=a=>{const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.f
 let L=null;
 let ro=null;
 function home(){
+  if(TMR){clearInterval(TMR);TMR=null}
   L=null;inSet=false;hush();
   const lvl=Math.floor(S.xp/100)+1,into=S.xp%100,st=streakNow(),tx=todayXp();
   const nextIdx=M.findIndex(m=>!S.done[m.id]);
@@ -409,6 +479,12 @@ function home(){
    <button class="btn ghost" id="gls">Glossary</button>
    <button class="btn ghost" id="set">Settings</button>
    <button class="btn ghost" id="rev" ${S.wrong.length?"":"disabled"}>Review mistakes (${S.wrong.length})</button>
+  </div>
+  <h3 style="margin:14px 0 0">Challenges</h3>
+  <div class="chal">
+   <button class="cc c1" id="cDaily"><span class="ci">${svg("clock")}</span><b>Daily challenge</b><span>5 mixed questions, new every day</span><em>${doneToday()?"Done today ✓":"+30 XP bonus"}</em></button>
+   <button class="cc c2" id="cSpeed"><span class="ci">${svg("bolt")}</span><b>Speed round</b><span>60 seconds, as many as you can</span><em>Best: ${S.speedBest||0}</em></button>
+   <button class="cc c3" id="cSims"><span class="ci">${svg("compass")}</span><b>Customer simulations</b><span>Real situations, your decisions</span><em>Best outcome: ${SIMS.filter(x=>(S.sims||{})[x.id]>=7).length}/${SIMS.length}</em></button>
   </div>
   ${nextHtml()}
   <p class="note">Tap any station to open it. Progress is saved on this device.</p>
@@ -435,6 +511,7 @@ function home(){
   document.getElementById("set").onclick=settings;
   document.getElementById("gls").onclick=glossary;
   document.getElementById("bdg").onclick=badges;
+  document.getElementById("cDaily").onclick=daily;document.getElementById("cSpeed").onclick=speed;document.getElementById("cSims").onclick=sims;
   {const nb=checkBadges();if(nb.length)setTimeout(()=>award(nb),400)}
 }
 
@@ -510,6 +587,16 @@ const G=[
 ["Trigger","triggers?|triggered","The event or threshold that starts a playbook automatically.","\"Usage fell 30% below its 4-week average.\""],
 ["Exit criterion","exit criteri(on|a)","The condition that tells you a playbook is finished because the problem is solved.","Usage back to normal for two weeks."],
 ["Alert fatigue","alert fatigue","When people get so many alerts that they start ignoring them.","40 automated tasks a week per CSM, so nobody reads them."],
+["Objection","objections?","A reason the customer gives for not agreeing, such as price, timing or doubt about value. Handle it by understanding the reason first.","\"It's too expensive\" may really mean \"I'm not sure we use it enough\"."],
+["De-escalation","de-escalation","Calming a tense situation by acknowledging the impact, taking ownership and agreeing clear next steps.","\"I understand this stopped your team. You'll have an update from me by 4 pm.\""],
+["Discount discipline","discount discipline","Giving discounts only for a good reason and in exchange for something, so they don't become expected every year.","A lower price in exchange for a two-year contract."],
+["Multi-year deal","multi-year|two-year","A contract that covers more than one year, often in exchange for a better price.","A customer signs for two years and keeps this year's price."],
+["Procurement","procurement","The customer's purchasing department, which reviews contracts, prices and suppliers.","Procurement needs four weeks to approve a renewal, so you start early."],
+["ROI","ROI","Return on investment: how much the customer gains compared with what they pay. (benefit − cost) ÷ cost.","Benefit €50k, cost €20k: ROI 150%."],
+["Executive summary","executive summary","The short opening of a deck or report with the conclusion, key results and the ask.","\"Tickets resolved 30% faster; we propose rolling out to the sales team.\""],
+["Forecast","forecasts?|commit|best case","An estimate of which renewals will close and when, using categories such as commit, best case, at risk and lost.","A renewal with budget approved and a confirmed champion is \"commit\"."],
+["Capacity","capacity","How much work a CSM or team can handle well, often measured in accounts or ARR per CSM.","At 120 accounts per CSM, quality drops: time to segment."],
+["Feature request","feature requests?|request","Something a customer asks the product to do that it doesn't do yet. CSMs log them and share patterns with Product.","Five customers ask for a Slack integration: you report it to Product."],
 ["STAR","STAR","Interview answer structure: Situation, Task, Action, Result.","S: angry client. T: keep them. A: what you did. R: they renewed, with a number."]
 ];
 
@@ -582,7 +669,14 @@ const B=[
 {id:"goal1",name:"Goal getter",d:"Reach your daily XP goal.",ico:"target",tier:1,goal:1,v:()=>S.goalDays||0},
 {id:"goal7",name:"Habit builder",d:"Reach your daily goal on 7 different days.",ico:"target",tier:3,goal:7,v:()=>S.goalDays||0},
 {id:"fix",name:"Comeback",d:"Fix 5 mistakes in Review.",ico:"up",tier:2,goal:5,v:()=>S.fixed||0},
-{id:"curious",name:"Curious mind",d:"Open 10 different terms in the glossary or lessons.",ico:"book",tier:1,goal:10,v:()=>(S.terms||[]).length}];
+{id:"curious",name:"Curious mind",d:"Open 10 different terms in the glossary or lessons.",ico:"book",tier:1,goal:10,v:()=>(S.terms||[]).length},
+{id:"adv",name:"Advanced CSM",d:"Finish all four Advanced lessons.",ico:"present",tier:3,goal:4,v:()=>cnt(["a1","a2","a3","a4"]),after:"a4"},
+{id:"day5",name:"Daily challenger",d:"Complete 5 daily challenges.",ico:"clock",tier:2,goal:5,v:()=>S.dailyCount||0},
+{id:"day20",name:"Challenge addict",d:"Complete 20 daily challenges.",ico:"clock",tier:4,goal:20,v:()=>S.dailyCount||0},
+{id:"spd6",name:"Quick thinker",d:"Score 6 or more in a speed round.",ico:"bolt",tier:1,goal:6,v:()=>S.speedBest||0},
+{id:"spd12",name:"Speed demon",d:"Score 12 or more in a speed round.",ico:"bolt",tier:3,goal:12,v:()=>S.speedBest||0},
+{id:"sim1",name:"Account saver",d:"Get the best outcome in a customer simulation.",ico:"compass",tier:1,goal:1,v:()=>SIMS.filter(x=>(S.sims||{})[x.id]>=7).length},
+{id:"simall",name:"Retention hero",d:"Get the best outcome in all four simulations.",ico:"compass",tier:3,goal:4,v:()=>SIMS.filter(x=>(S.sims||{})[x.id]>=7).length}];
 const got=b=>!!(S.badges&&S.badges[b.id]);
 const medal=(b,on,cls)=>{const t=TIER[b.tier],c1=on?t[1]:"var(--line)",c2=on?t[2]:"var(--mist)",ic=on?"#fff":"var(--soft)";
  return `<svg class="${cls||""}" viewBox="0 0 64 72" aria-hidden="true"><path d="M16 0h12l10 26H26z" fill="${on?"#e8452c":"var(--line)"}"/><path d="M48 0H36L26 26h12z" fill="${on?"#0d7680":"var(--line)"}"/><circle cx="32" cy="46" r="24" fill="${c1}"/><circle cx="32" cy="46" r="18" fill="none" stroke="${c2}" stroke-width="3"/><g transform="translate(20 34)" fill="none" stroke="${ic}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><svg width="24" height="24" viewBox="0 0 24 24">${ICO[b.ico]}</svg></g>${on?"":'<g transform="translate(40 52)"><circle r="9" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/><rect x="-4" y="-2" width="8" height="6" rx="1" fill="var(--soft)"/><path d="M-2.5-2v-2a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="var(--soft)" stroke-width="1.6"/></g>'}</svg>`};
@@ -613,6 +707,115 @@ function badges(){
   <h3 style="margin:18px 0 10px">Earned</h3><div class="bgrid">${B.filter(got).map(card).join("")||'<p class="note">Finish a lesson to earn your first badge.</p>'}</div>
   <h3 style="margin:22px 0 10px">To unlock</h3><div class="bgrid">${B.filter(b=>!got(b)).map(card).join("")||'<p class="note">You have them all. Legend.</p>'}</div></div>`;
   document.getElementById("quit").onclick=home;window.scrollTo(0,0);
+}
+const SIMS=[
+{id:"s1",title:"The silent account",lab:["Account saved","Account at risk","Account churned"],brief:"Nordlys Logistics, €48k ARR. Weekly active users fell 45% in six weeks. Your champion, Lena, hasn't replied to two emails. The renewal is in 75 days.",steps:[
+{q:"What's your first move?",c:[["Check the usage data: which teams and features dropped, and since when.",2,"Data first: you'll walk into the conversation with facts."],["Email everyone at the account asking if all is OK.",1,"Better than nothing, but vague and easy to ignore."],["Wait. Usage often recovers on its own.",0,"With 75 days to go, waiting wastes your best recovery time."]]},
+{q:"The drop started when a new operations team joined. Lena still isn't replying. Now what?",c:[["Contact a second person you know, the operations manager, and ask for 20 minutes.",2,"Multithreading pays off: you have another way in."],["Send Lena a third, longer email.",1,"Persistence is fine, but you need another path."],["Ask Sales to call with a renewal discount.",0,"A discount before you know the cause fixes nothing and sets a bad precedent."]]},
+{q:"The ops manager explains: Lena moved to another role and the new team was never trained. What do you propose?",c:[["A re-onboarding plan: two training sessions, a success plan with goals and dates, a check-in in 3 weeks.",2,"Structure, owners and dates: a real recovery plan."],["Send links to the help centre.",1,"Self-serve helps, but this team needs structure."],["Offer a free month to make up for it.",0,"Money doesn't train the team; the usage problem stays."]]},
+{q:"Usage is back to 90% of the original level. Renewal is in 30 days. How do you secure it?",c:[["Book a short review with the economic buyer: results since the plan, next goals, then the renewal.",2,"Value shown to the person who signs, before the paperwork."],["Email the renewal contract and hope.",1,"It may work, but you're leaving it to chance."],["Pitch an upsell first.",0,"Too early: secure value and the renewal before expanding."]]}]},
+{id:"s2",title:"The outage escalation",lab:["Trust rebuilt","Account on watch","Account lost"],brief:"Brightpath Health, €120k ARR, a high-touch account. A four-hour outage stopped their support team yesterday. Their COO emails: \"This is unacceptable. We're reviewing alternatives.\"",steps:[
+{q:"How do you reply within the first hour?",c:[["Acknowledge the impact, apologise, give a time for a full update and offer a call today.",2,"Fast, human and specific: exactly what an executive needs."],["Explain that the outage came from your cloud provider, not you.",0,"Blame-shifting sounds defensive, even when it's true."],["Wait for the engineering report before replying.",1,"Accuracy matters, but silence makes it worse. Acknowledge now, details later."]]},
+{q:"On the call, the COO is angry and asks for compensation. You…",c:[["Listen fully, summarise what you heard, and agree next steps: root cause, prevention plan, and a decision on credits from your leadership.",2,"You took them seriously without promising what you can't approve."],["Promise three free months straight away.",0,"Never commit what you can't approve, and money isn't the main fix."],["Say you'll escalate and end the call quickly.",1,"Escalating is right; rushing them off the call is not."]]},
+{q:"Engineering delivers the root-cause report. What do you send?",c:[["A clear summary: what happened, impact, root cause, fixes made, prevention steps, and an executive contact.",2,"Translated for executives, complete and accountable."],["The raw technical report as it is.",1,"Useful for their IT team, but executives need it translated."],["Nothing: the issue is solved.",0,"Without closure, the customer keeps doubting you."]]},
+{q:"Two weeks later things are calm. What now?",c:[["Plan an executive business review to rebuild trust and show this year's value.",2,"Turn the recovery into a stronger relationship."],["Mark the account green and move on.",0,"Trust takes longer than the fix. Keep the account on watch."],["Send a satisfaction survey only.",1,"Feedback is good, but it doesn't rebuild the relationship."]]}]},
+{id:"s3",title:"The price increase",lab:["Renewed on good terms","Renewed, but weaker","Account lost"],brief:"Atlas Retail, €36k ARR. The renewal is in 90 days and includes an 8% list price increase. Your champion warns you: \"Finance will push back hard.\"",steps:[
+{q:"What do you do first?",c:[["Prepare a value recap: goals agreed, results achieved, and what's new in the product this year.",2,"Value before price sets the right frame."],["Ask your manager to drop the increase.",0,"Giving up before showing value costs revenue and credibility."],["Send the new price by email.",1,"Clear, but no context: expect a fight."]]},
+{q:"Finance says: \"We want the old price or we'll look elsewhere.\" You…",c:[["Ask what's behind it: a budget freeze, or doubt about the value?",2,"Find the real reason before you answer."],["Agree to keep the old price.",0,"You gave it away for nothing."],["Say the price is not negotiable.",1,"Firm, but closing the conversation puts the account at risk."]]},
+{q:"It's a budget freeze, not a value problem. Which offer is strongest?",c:[["Keep this year's price if they sign a two-year term.",2,"Trade, don't give: they get budget certainty, you get retention."],["A 20% discount with nothing in return.",0,"No discount discipline: they'll ask again next year."],["Remove features to lower the price.",1,"Possible, but less value means a weaker account."]]},
+{q:"They accept the two-year deal. What's next?",c:[["Update the CRM, thank your champion and set a success plan for year one.",2,"The renewal is the start of the next cycle, not the end."],["Stop regular check-ins until the next renewal.",0,"Silence for two years is how accounts drift away."],["Pitch an upsell right away.",1,"Let the new deal settle and show value first."]]}]},
+{id:"s4",title:"The expansion signal",lab:["Expansion won","Deal delayed","Opportunity lost"],brief:"Kova Studio, €18k ARR, healthy. They've hit their seat limit, and three team leads have asked for an advanced module.",steps:[
+{q:"What's your first move?",c:[["Talk to your champion: what are they trying to achieve, and who else needs access?",2,"Understand the need before talking price."],["Send a quote for 20 more seats.",1,"Fast, but you don't know the real need yet."],["Ignore it: expansion is Sales' job.",0,"You're the one who sees the signal. Act on it."]]},
+{q:"The champion says the team will double next quarter. In your company the Account Manager owns pricing. You…",c:[["Hand over to the AM with full context: goals, people, timing and the value seen so far.",2,"A great handoff makes the deal easy to close."],["Negotiate the price yourself.",0,"Stay in your role; a messy handoff can cost the deal."],["Tell the customer to contact Sales.",1,"It works, but you lose the context you built."]]},
+{q:"The economic buyer asks: \"Why should we spend more?\" What helps most?",c:[["Show the results so far and connect the new module to the new team's goals.",2,"Value proven, value planned."],["Send a feature list of the module.",1,"Features don't answer \"why\"."],["Say other customers bought it.",0,"Social proof alone rarely convinces a budget owner."]]},
+{q:"The expansion closes. How do you make it stick?",c:[["Onboard the new users with a plan and track their adoption for the first 60 days.",2,"Expansion only counts if it's used and renewed."],["Assume they'll figure it out.",0,"Unused seats become contraction next year."],["Send the help centre link.",1,"Helpful, but new users need a plan."]]}]}];
+let TMR=null;
+const pool=()=>M.filter(m=>!m.drill).flatMap(m=>m.qs.map((q,i)=>({q,id:qid(m,i),m})));
+const seeded=(arr,seed)=>{let s=seed%2147483647||1;const r=arr.slice();for(let i=r.length-1;i>0;i--){s=s*16807%2147483647;const j=s%(i+1);[r[i],r[j]]=[r[j],r[i]]}return r};
+const doneToday=()=>S.dailyDate===day();
+function daily(){
+  if(ro){ro.disconnect();ro=null}
+  const seed=+day().replace(/-/g,"");
+  const items=seeded(pool(),seed).slice(0,5);
+  L={m:{title:"Daily challenge",stage:"Challenge",src:[]},steps:items.map(x=>({k:"q",q:x.q,id:x.id,ord:shuffle(x.q.o.map((_,j)=>j))})),i:0,right:0,total:5,xp:0,mode:"daily"};
+  step();window.scrollTo(0,0);
+}
+function speed(){
+  if(ro){ro.disconnect();ro=null}
+  hush();
+  const items=shuffle(pool());
+  L={mode:"speed",items,i:0,right:0,total:0,xp:0,end:Date.now()+60000,m:{title:"Speed round",stage:"Challenge",src:[]}};
+  const tick=()=>{const left=Math.max(0,Math.ceil((L.end-Date.now())/1000));const t=document.getElementById("tm");if(t)t.textContent=left+"s";if(left<=0){clearInterval(TMR);TMR=null;finish()}};
+  if(TMR)clearInterval(TMR);TMR=setInterval(tick,250);
+  const show=()=>{
+    if(!L||L.mode!=="speed")return;
+    const x=L.items[L.i%L.items.length],ord=shuffle(x.q.o.map((_,j)=>j));
+    app.innerHTML=`<div class="lesson"><div class="lhead"><button class="x" id="quit" aria-label="Stop">×</button><span class="score">Score ${L.right}</span><div class="prog"><i style="width:${Math.max(0,(L.end-Date.now())/600)}%"></i></div><span class="timer" id="tm">${Math.ceil((L.end-Date.now())/1000)}s</span></div>
+    <p class="kicker">Speed round · tap fast</p><h2>${x.q.q}</h2><div class="opts">${ord.map(j=>`<button class="opt" data-j="${j}">${x.q.o[j]}</button>`).join("")}</div></div>`;
+    document.getElementById("quit").onclick=()=>{clearInterval(TMR);TMR=null;home()};
+    let lock=false;
+    document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+      if(lock)return;lock=true;const j=+b.dataset.j,ok=j===x.q.a;L.total++;
+      b.classList.add(ok?"ok":"no");if(!ok)document.querySelector(`.opt[data-j="${x.q.a}"]`).classList.add("ok");
+      if(ok){L.right++;addXp(5);L.xp+=5}snd(ok?"ok":"bad");
+      setTimeout(()=>{if(L&&L.mode==="speed"&&Date.now()<L.end){L.i++;show()}},ok?350:900);
+    });
+  };
+  show();window.scrollTo(0,0);
+}
+function sims(){
+  if(ro){ro.disconnect();ro=null}
+  inSet=false;L=null;hush();
+  app.innerHTML=`<div class="lesson"><div class="lhead"><button class="x" id="quit" aria-label="Back">×</button><h2 style="margin:0">Customer simulations</h2></div>
+  <p class="note" style="margin-bottom:14px">Real situations, your decisions. Each choice changes the outcome. Aim for the best result in all four.</p>
+  <div class="slist">${SIMS.map(x=>{const b=(S.sims||{})[x.id];return `<button class="si" data-s="${x.id}"><b>${x.title}</b><span>${x.brief}</span><em>${b==null?"Not played yet":"Best: "+outcome(x,b)+" ("+b+"/8)"}</em></button>`}).join("")}</div></div>`;
+  document.getElementById("quit").onclick=home;
+  document.querySelectorAll(".si").forEach(b=>b.onclick=()=>sim(SIMS.find(x=>x.id===b.dataset.s)));
+  window.scrollTo(0,0);
+}
+const outcome=(x,sc)=>sc>=7?x.lab[0]:sc>=4?x.lab[1]:x.lab[2];
+function sim(x){
+  hush();
+  L={mode:"sim",x,i:0,score:0,xp:0,steps:[{k:"brief"}].concat(x.steps.map(s=>({k:"choice",s}))),m:{title:x.title,stage:"Simulation",src:[]},picks:[]};
+  simStep();window.scrollTo(0,0);
+}
+function simStep(){
+  const st=L.steps[L.i];
+  if(!st)return simEnd();
+  if(st.k==="brief"){
+    shell(`<p class="kicker">Customer simulation</p><h2>${L.x.title}</h2><div class="brief">${linkify(L.x.brief,new Set())}</div><p class="note" style="margin-top:12px">Four decisions. Best choices score 2, okay ones 1, poor ones 0.</p>`,`<span class="note">Ready?</span><button class="btn" id="nx">Start</button>`);
+    say(L.x.title+". "+L.x.brief);
+    document.getElementById("nx").onclick=()=>{L.i++;simStep()};
+    return;
+  }
+  const ord=shuffle(st.s.c.map((_,j)=>j));
+  shell(`<p class="kicker">Decision ${L.i} of 4 · ${esc(L.x.title)}</p><h2>${st.s.q}</h2><div class="opts">${ord.map(j=>`<button class="opt" data-j="${j}">${st.s.c[j][0]}</button>`).join("")}</div>`,`<span class="note">Choose what you'd do</span>`);
+  say(st.s.q);
+  let lock=false;
+  document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    if(lock)return;lock=true;const c=st.s.c[+b.dataset.j],pts=c[1];
+    L.score+=pts;L.picks.push(pts);
+    document.querySelectorAll(".opt").forEach(o=>{const cc=st.s.c[+o.dataset.j];if(cc[1]===2)o.classList.add("ok");else if(o===b)o.classList.add(pts===1?"mid":"no")});
+    snd(pts===2?"ok":"bad");
+    const f=document.getElementById("foot");f.classList.add(pts===2?"good":pts===1?"mid":"bad");
+    const head=pts===2?"Great call! +2":pts===1?"Okay, but not the best. +1":"Risky move. +0";
+    f.querySelector(".in").innerHTML=`<div class="fb"><b>${head}</b><p>${c[2]}</p></div><button class="btn" id="nx">Continue</button>`;
+    hush();const cur=L;setTimeout(()=>L===cur&&say(head.replace(/\+\d/,"")+" "+c[2]),450);
+    const nx=document.getElementById("nx");nx.focus();nx.onclick=()=>{L.i++;simStep()};
+  });
+}
+function simEnd(){
+  const x=L.x,sc=L.score,res=outcome(x,sc),best=sc>=7;
+  const gain=sc*5+(best?20:0);addXp(gain);L.xp=gain;
+  S.sims=S.sims||{};S.sims[x.id]=Math.max(sc,S.sims[x.id]??-1);persist();
+  snd(best?"done":"ok");const nbF=checkBadges();
+  app.innerHTML=`<div class="lesson end"><p class="kicker">Simulation complete</p><div class="big" style="color:${best?"var(--g)":sc>=4?"#d9a400":"var(--bad)"}">${sc}/8</div>
+  <h2 style="margin-top:14px">${res}</h2><div class="list"><div>XP earned: <b>+${gain}</b></div><div>Your decisions: ${L.picks.map((p,i)=>`<b>${i+1}</b> ${p===2?"best":p===1?"okay":"poor"}`).join(" · ")}</div></div>
+  <div style="margin-top:18px">${nextHtml()}</div>
+  <p style="margin-top:22px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn ghost" id="again">Play again</button><button class="btn" id="back">More simulations</button></p></div>`;
+  const cur=L;setTimeout(()=>L===cur&&say("Simulation complete. "+res+". You scored "+sc+" out of 8."),900);
+  document.getElementById("again").onclick=()=>sim(x);document.getElementById("back").onclick=sims;
+  if(nbF.length)setTimeout(()=>{if(L===cur)award(nbF)},2300);
 }
 const SAMPLE="Every customer has a story. Your job is to help them reach the result they came for, and to be there when it matters.";
 function settings(){
@@ -708,19 +911,22 @@ function step(){
   }
 }
 function finish(){
-  const pct=L.total?Math.round(L.right/L.total*100):100;
+  let pct=L.total?Math.round(L.right/L.total*100):100;
   let bonus=0;
-  if(L.mode==="lesson"){
+  if(L.mode==="speed"){pct=L.total?Math.round(L.right/L.total*100):0;S.speedBest=Math.max(S.speedBest||0,L.right)}
+  if(L.mode==="daily"){bonus=doneToday()?5:30;if(!doneToday()){S.dailyDate=day();S.dailyCount=(S.dailyCount||0)+1}}
+  else if(L.mode==="speed"){bonus=0}
+  else if(L.mode==="lesson"){
     bonus=20+(pct===100?10:0);
     const prev=S.done[L.m.id];
     S.done[L.m.id]={best:Math.max(pct,prev?prev.best:0)};
   }else bonus=10;
   addXp(bonus);L.xp+=bonus;persist();snd("done");
   const nbF=checkBadges();
-  const cur=L;setTimeout(()=>L===cur&&say("Lesson complete! You earned "+L.xp+" XP. "+(pct===100?"A perfect round.":pct>=70?"Well done.":"Good effort. Review the questions you missed.")),900);
+  const cur=L;setTimeout(()=>L===cur&&say((L.mode==="speed"?"Time's up! You scored "+L.right+". ":L.mode==="daily"?"Daily challenge complete! ":"Lesson complete! ")+"You earned "+L.xp+" XP. "+(pct===100?"A perfect round.":pct>=70?"Well done.":"Good effort. Review the questions you missed.")),900);
   const src=L.m.src||[];
-  app.innerHTML=`<div class="lesson end"><p class="kicker">${L.mode==="review"?"Review complete":"Lesson complete"}</p><div class="big">+${L.xp} XP</div>
-  <h2 style="margin-top:14px">${pct===100?"Perfect round":pct>=70?"Well done":"Good effort: review the misses"}</h2>
+  app.innerHTML=`<div class="lesson end"><p class="kicker">${{review:"Review complete",daily:"Daily challenge complete",speed:"Time's up!"}[L.mode]||"Lesson complete"}</p><div class="big">+${L.xp} XP</div>
+  <h2 style="margin-top:14px">${L.mode==="speed"?"Score: "+L.right+(L.right>=(S.speedBest||0)&&L.right>0?" · new best!":" · best "+S.speedBest):pct===100?"Perfect round":pct>=70?"Well done":"Good effort: review the misses"}</h2>
   <div class="list"><div>${L.m.drill?"Answers you nailed":"Correct answers"}: <b>${L.right} of ${L.total}</b> (${pct}%)</div><div>Streak: <b>${streakNow()} day${streakNow()===1?"":"s"}</b> · Today: <b>${Math.min(todayXp(),GOAL)}/${GOAL} XP</b>${todayXp()>=GOAL?" · daily goal reached":""}</div>${S.wrong.length?`<div>${S.wrong.length} question${S.wrong.length===1?"":"s"} saved for review</div>`:""}</div>
   ${src.length?`<div class="src"><b>Read more</b><ul>${src.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join("")}</ul></div>`:""}
   <div style="margin-top:18px">${nextHtml()}</div>
