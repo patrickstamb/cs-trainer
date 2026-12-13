@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Customer Success trainer</title>
-<meta name="description" content="A gamified, Duolingo-style trainer for learning Customer Success Management. Work through short lessons on retention metrics, onboarding, health scores, churn, stakeholders, renewals, scale and CS tools (CRM, Gainsight, ChurnZero, usage data, automated playbooks), answer quizzes for XP with success sounds and a narrator that reads lessons aloud, keep a daily streak, review mistakes and practise CSM interview answers. Take daily challenges, 60-second speed rounds and branching customer simulations. Earn bronze, silver, gold and legend badges and milestones. Includes a searchable glossary of CS terms with tappable definitions. A winding learning path of stations on a white and green page.">
+<meta name="description" content="A gamified, Duolingo-style trainer for learning Customer Success Management. Work through short lessons on retention metrics, onboarding, health scores, churn, stakeholders, renewals, scale and CS tools (CRM, Gainsight, ChurnZero, usage data, automated playbooks), answer quizzes for XP with success sounds and a narrator that reads lessons aloud, keep a daily streak, review mistakes and practise CSM interview answers. Track weekly goals with an XP chest. Take daily challenges, 60-second speed rounds and branching customer simulations. Earn bronze, silver, gold and legend badges and milestones. Includes a searchable glossary of CS terms with tappable definitions. A winding learning path of stations on a white and green page.">
 <meta name="theme-color" content="#00a862">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -168,6 +168,26 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gd);outline-offset:
 .si b{font:700 18px "Space Grotesk",sans-serif}
 .si span{font-size:15px;color:var(--soft)}
 .si em{font-style:normal;font-weight:600;font-size:14px;color:var(--gd)}
+.week{background:var(--mist);border-radius:20px;padding:16px;margin:8px 0 18px}
+.wh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.wh h3{font-size:22px}
+.wh small{color:var(--soft);font-size:14px}
+.ql{display:grid;gap:10px}
+.qi{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--card);border-radius:14px;padding:10px 12px}
+.qi .qc{grid-row:span 2;width:34px;height:34px;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center}
+.qi.done .qc{background:var(--g);border-color:var(--gd);color:#fff}
+.qi .qc svg{width:18px;height:18px}
+.qi b{font-weight:600;font-size:15px;line-height:1.3}
+.qi .rw{font:700 14px "Space Grotesk",sans-serif;color:var(--gd);white-space:nowrap}
+.qi .pb{grid-column:2/4;margin:0}
+.qi.done b{text-decoration:line-through;color:var(--soft)}
+.chest{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:15px}
+.chest svg{width:36px;height:36px;flex:none}
+.chest .pb{flex:1;margin:0}
+.toast{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:70;background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 18px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:min(92vw,420px);text-align:center;animation:tin .35s ease-out}
+.toast small{display:block;font-weight:400;opacity:.85}
+@keyframes tin{from{transform:translate(-50%,-20px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.toast{animation:none}}
 .set{display:grid;gap:14px}
 .row{background:var(--mist);border-radius:16px;padding:14px 16px;display:grid;gap:8px}
 .row label,.row .h{font-weight:600}
@@ -418,7 +438,8 @@ const addXp=n=>{
   if(S.dayDate!==t){S.dayDate=t;S.dayXp=0}
   S.dayXp+=n;S.xp+=n;
   S.bestStreak=Math.max(S.bestStreak||0,S.streak);
-  if(S.dayXp>=GOAL&&S.goalLast!==t){S.goalLast=t;S.goalDays=(S.goalDays||0)+1}
+  {const w=wk();if(w.lastDay!==t){w.lastDay=t;w.c.days=(w.c.days||0)+1}w.c.xp=(w.c.xp||0)+n}
+  if(S.dayXp>=GOAL&&S.goalLast!==t){S.goalLast=t;S.goalDays=(S.goalDays||0)+1;bump("goalDays")}
 };
 let AC=null;
 const snd=kind=>{
@@ -480,6 +501,7 @@ function home(){
    <button class="btn ghost" id="set">Settings</button>
    <button class="btn ghost" id="rev" ${S.wrong.length?"":"disabled"}>Review mistakes (${S.wrong.length})</button>
   </div>
+  ${weekHtml()}
   <h3 style="margin:14px 0 0">Challenges</h3>
   <div class="chal">
    <button class="cc c1" id="cDaily"><span class="ci">${svg("clock")}</span><b>Daily challenge</b><span>5 mixed questions, new every day</span><em>${doneToday()?"Done today ✓":"+30 XP bonus"}</em></button>
@@ -512,6 +534,7 @@ function home(){
   document.getElementById("gls").onclick=glossary;
   document.getElementById("bdg").onclick=badges;
   document.getElementById("cDaily").onclick=daily;document.getElementById("cSpeed").onclick=speed;document.getElementById("cSims").onclick=sims;
+  questCheck();
   {const nb=checkBadges();if(nb.length)setTimeout(()=>award(nb),400)}
 }
 
@@ -628,7 +651,7 @@ const sheet=i=>{
   const esck=ev=>{if(ev.key==="Escape")close()};
   document.addEventListener("keydown",esck);
   d.querySelector("[data-x]").onclick=close;const ok=d.querySelector("#sh-ok");ok.onclick=close;ok.focus();
-  S.terms=S.terms||[];if(!S.terms.includes(i)){S.terms.push(i);persist();const nb=checkBadges();if(nb.length)setTimeout(()=>award(nb),300)}
+  S.terms=S.terms||[];if(!S.terms.includes(i)){S.terms.push(i);bump("terms");persist();questCheck();const nb=checkBadges();if(nb.length)setTimeout(()=>award(nb),300)}
   if(S.narr!==false){const keep=L&&L.said;say(e[0]+". "+e[2]+" For example: "+e[3]);if(L)L.said=keep}
 };
 document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest(".term");if(b){ev.preventDefault();ev.stopPropagation();sheet(+b.dataset.g)}},true);
@@ -676,7 +699,9 @@ const B=[
 {id:"spd6",name:"Quick thinker",d:"Score 6 or more in a speed round.",ico:"bolt",tier:1,goal:6,v:()=>S.speedBest||0},
 {id:"spd12",name:"Speed demon",d:"Score 12 or more in a speed round.",ico:"bolt",tier:3,goal:12,v:()=>S.speedBest||0},
 {id:"sim1",name:"Account saver",d:"Get the best outcome in a customer simulation.",ico:"compass",tier:1,goal:1,v:()=>SIMS.filter(x=>(S.sims||{})[x.id]>=7).length},
-{id:"simall",name:"Retention hero",d:"Get the best outcome in all four simulations.",ico:"compass",tier:3,goal:4,v:()=>SIMS.filter(x=>(S.sims||{})[x.id]>=7).length}];
+{id:"simall",name:"Retention hero",d:"Get the best outcome in all four simulations.",ico:"compass",tier:3,goal:4,v:()=>SIMS.filter(x=>(S.sims||{})[x.id]>=7).length},
+{id:"wk1",name:"Weekly winner",d:"Complete all weekly goals in one week.",ico:"target",tier:2,goal:1,v:()=>S.weeksDone||0},
+{id:"wk4",name:"Consistent closer",d:"Complete all weekly goals in 4 weeks.",ico:"trophy",tier:4,goal:4,v:()=>S.weeksDone||0}];
 const got=b=>!!(S.badges&&S.badges[b.id]);
 const medal=(b,on,cls)=>{const t=TIER[b.tier],c1=on?t[1]:"var(--line)",c2=on?t[2]:"var(--mist)",ic=on?"#fff":"var(--soft)";
  return `<svg class="${cls||""}" viewBox="0 0 64 72" aria-hidden="true"><path d="M16 0h12l10 26H26z" fill="${on?"#e8452c":"var(--line)"}"/><path d="M48 0H36L26 26h12z" fill="${on?"#0d7680":"var(--line)"}"/><circle cx="32" cy="46" r="24" fill="${c1}"/><circle cx="32" cy="46" r="18" fill="none" stroke="${c2}" stroke-width="3"/><g transform="translate(20 34)" fill="none" stroke="${ic}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><svg width="24" height="24" viewBox="0 0 24 24">${ICO[b.ico]}</svg></g>${on?"":'<g transform="translate(40 52)"><circle r="9" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/><rect x="-4" y="-2" width="8" height="6" rx="1" fill="var(--soft)"/><path d="M-2.5-2v-2a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="var(--soft)" stroke-width="1.6"/></g>'}</svg>`};
@@ -807,7 +832,7 @@ function simStep(){
 function simEnd(){
   const x=L.x,sc=L.score,res=outcome(x,sc),best=sc>=7;
   const gain=sc*5+(best?20:0);addXp(gain);L.xp=gain;
-  S.sims=S.sims||{};S.sims[x.id]=Math.max(sc,S.sims[x.id]??-1);persist();
+  S.sims=S.sims||{};S.sims[x.id]=Math.max(sc,S.sims[x.id]??-1);bump("sims");questCheck();persist();
   snd(best?"done":"ok");const nbF=checkBadges();
   app.innerHTML=`<div class="lesson end"><p class="kicker">Simulation complete</p><div class="big" style="color:${best?"var(--g)":sc>=4?"#d9a400":"var(--bad)"}">${sc}/8</div>
   <h2 style="margin-top:14px">${res}</h2><div class="list"><div>XP earned: <b>+${gain}</b></div><div>Your decisions: ${L.picks.map((p,i)=>`<b>${i+1}</b> ${p===2?"best":p===1?"okay":"poor"}`).join(" · ")}</div></div>
@@ -817,6 +842,40 @@ function simEnd(){
   document.getElementById("again").onclick=()=>sim(x);document.getElementById("back").onclick=sims;
   if(nbF.length)setTimeout(()=>{if(L===cur)award(nbF)},2300);
 }
+const isoWeek=()=>{const d=new Date();const t=new Date(d.getFullYear(),d.getMonth(),d.getDate());const dn=(t.getDay()+6)%7;t.setDate(t.getDate()-dn+3);const f=new Date(t.getFullYear(),0,4);const w=1+Math.round(((t-f)/864e5-3+((f.getDay()+6)%7))/7);return t.getFullYear()+"-W"+String(w).padStart(2,"0")};
+const daysLeft=()=>{const dn=(new Date().getDay()+6)%7;return 7-dn};
+const QP=[
+{id:"les3",t:"Finish 3 lessons",k:"lessons",g:3,r:60},
+{id:"xp300",t:"Earn 300 XP",k:"xp",g:300,r:50},
+{id:"day3",t:"Complete 3 daily challenges",k:"daily",g:3,r:50},
+{id:"spd8",t:"Score 8 or more in a speed round",k:"speedMax",g:8,r:40,fixed:true},
+{id:"sim2",t:"Play 2 customer simulations",k:"sims",g:2,r:50},
+{id:"perf2",t:"Get 100% in 2 lessons or reviews",k:"perfect",g:2,r:60},
+{id:"fix3",t:"Fix 3 mistakes in Review",k:"fixed",g:3,r:40},
+{id:"goal4",t:"Reach your daily goal on 4 days",k:"goalDays",g:4,r:60},
+{id:"term5",t:"Look up 5 terms",k:"terms",g:5,r:30},
+{id:"days5",t:"Practise on 5 days",k:"days",g:5,r:60}];
+const CHEST=100;
+const wk=()=>{const id=isoWeek();if(!S.week||S.week.id!==id){const seed=+id.replace(/\D/g,"");S.week={id,c:{},done:[],chest:false,quests:seeded(QP.map(q=>q.id),seed).slice(0,4)};const f=daysLeft()/7;S.week.g={};S.week.quests.forEach(qid=>{const q=QP.find(x=>x.id===qid);S.week.g[qid]=q.fixed?q.g:Math.max(1,Math.ceil(q.g*f))})}return S.week};
+const bump=(k,n=1,max)=>{const w=wk();if(max)w.c[k]=Math.max(w.c[k]||0,n);else w.c[k]=(w.c[k]||0)+n};
+const quests=()=>{const w=wk();return w.quests.map(id=>QP.find(q=>q.id===id)).filter(Boolean).map(q=>{const g=(w.g&&w.g[q.id])||q.g;return g===q.g?q:Object.assign({},q,{g,t:q.t.replace(/\d+/,String(g)).replace(/(lessons|challenges|simulations|mistakes|days|terms)\b/,m=>g===1?{lessons:"lesson",challenges:"challenge",simulations:"simulation",mistakes:"mistake",days:"day",terms:"term"}[m]:m)})})};
+let TQ=[],tBusy=false;
+const toast=(h,sub,kind)=>{TQ.push([h,sub,kind]);if(!tBusy)nextToast()};
+const nextToast=()=>{const x=TQ.shift();if(!x){tBusy=false;return}tBusy=true;const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.innerHTML=`${x[0]}<small>${x[1]}</small>`;document.body.appendChild(d);snd(x[2]||"ok");setTimeout(()=>{d.remove();nextToast()},2600)};
+let qBusy=false;
+const questCheck=()=>{
+  if(qBusy)return;qBusy=true;const w=wk();let any=false;
+  for(let loop=0;loop<5;loop++){let ch=false;
+    for(const q of quests()){if(!w.done.includes(q.id)&&(w.c[q.k]||0)>=q.g){w.done.push(q.id);addXp(q.r);toast("Weekly goal complete! +"+q.r+" XP",q.t);ch=any=true}}
+    if(!w.chest&&w.done.length>=w.quests.length){w.chest=true;S.weeksDone=(S.weeksDone||0)+1;addXp(CHEST);toast("All weekly goals done! +"+CHEST+" XP","Weekly chest unlocked","done");ch=any=true}
+    if(!ch)break}
+  qBusy=false;if(any){persist();say("Weekly goal complete!")}
+  return any;
+};
+const weekHtml=()=>{const w=wk(),qs=quests(),n=w.done.length,dl=daysLeft();
+  return `<div class="week"><div class="wh"><h3>This week's goals</h3><small>${n}/${qs.length} done · resets in ${dl} day${dl===1?"":"s"}</small></div>
+  <div class="ql">${qs.map(q=>{const v=Math.min(w.c[q.k]||0,q.g),d=w.done.includes(q.id);return `<div class="qi ${d?"done":""}"><span class="qc">${d?svg("check"):""}</span><b>${q.t}</b><span class="rw">+${q.r} XP</span><div class="pb"><i style="width:${Math.round(v/q.g*100)}%"></i></div></div>`}).join("")}</div>
+  <div class="chest"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="4" y="14" width="28" height="18" rx="3" fill="${w.chest?"#d9a400":"var(--line)"}"/><path d="M4 16c0-6 4-10 14-10s14 4 14 10z" fill="${w.chest?"#ffd54a":"var(--line)"}"/><rect x="15" y="15" width="6" height="7" rx="1" fill="${w.chest?"#8a6a00":"var(--soft)"}"/></svg><span>${w.chest?"Weekly chest claimed":"Finish all "+qs.length+" for a <b>+"+CHEST+" XP</b> chest"}</span><div class="pb"><i style="width:${Math.round(n/qs.length*100)}%"></i></div></div></div>`};
 const SAMPLE="Every customer has a story. Your job is to help them reach the result they came for, and to be there when it matters.";
 function settings(){
   if(ro){ro.disconnect();ro=null}
@@ -901,7 +960,7 @@ function step(){
       const ok=sel===s.q.a;
       opts.forEach(o=>{const j=+o.dataset.j;if(j===s.q.a)o.classList.add("ok");else if(j===sel)o.classList.add("no")});
       sel="locked";snd(ok?"ok":"bad");hush();const cur=L;setTimeout(()=>L===cur&&L.steps[L.i]===s&&say((ok?"Correct! ":"Not quite. The answer is: "+s.q.o[s.q.a]+". ")+s.q.e),450);
-      if(ok){L.right++;addXp(10);L.xp+=10;if(L.mode==="review"&&S.wrong.includes(s.id))S.fixed=(S.fixed||0)+1;S.wrong=S.wrong.filter(x=>x!==s.id)}
+      if(ok){L.right++;addXp(10);L.xp+=10;if(L.mode==="review"&&S.wrong.includes(s.id)){S.fixed=(S.fixed||0)+1;bump("fixed")}S.wrong=S.wrong.filter(x=>x!==s.id)}
       else if(!S.wrong.includes(s.id))S.wrong.push(s.id);
       persist();
       const f=document.getElementById("foot");f.classList.add(ok?"good":"bad");
@@ -913,15 +972,16 @@ function step(){
 function finish(){
   let pct=L.total?Math.round(L.right/L.total*100):100;
   let bonus=0;
-  if(L.mode==="speed"){pct=L.total?Math.round(L.right/L.total*100):0;S.speedBest=Math.max(S.speedBest||0,L.right)}
-  if(L.mode==="daily"){bonus=doneToday()?5:30;if(!doneToday()){S.dailyDate=day();S.dailyCount=(S.dailyCount||0)+1}}
+  if(L.mode==="speed"){pct=L.total?Math.round(L.right/L.total*100):0;S.speedBest=Math.max(S.speedBest||0,L.right);bump("speedMax",L.right,true)}
+  if(L.mode==="daily"){bonus=doneToday()?5:30;if(!doneToday()){S.dailyDate=day();S.dailyCount=(S.dailyCount||0)+1;bump("daily")}}
   else if(L.mode==="speed"){bonus=0}
   else if(L.mode==="lesson"){
     bonus=20+(pct===100?10:0);
     const prev=S.done[L.m.id];
-    S.done[L.m.id]={best:Math.max(pct,prev?prev.best:0)};
+    S.done[L.m.id]={best:Math.max(pct,prev?prev.best:0)};bump("lessons");
   }else bonus=10;
-  addXp(bonus);L.xp+=bonus;persist();snd("done");
+  if(pct===100&&(L.mode==="lesson"||L.mode==="review"||L.mode==="daily")&&L.total)bump("perfect");
+  addXp(bonus);L.xp+=bonus;questCheck();persist();snd("done");
   const nbF=checkBadges();
   const cur=L;setTimeout(()=>L===cur&&say((L.mode==="speed"?"Time's up! You scored "+L.right+". ":L.mode==="daily"?"Daily challenge complete! ":"Lesson complete! ")+"You earned "+L.xp+" XP. "+(pct===100?"A perfect round.":pct>=70?"Well done.":"Good effort. Review the questions you missed.")),900);
   const src=L.m.src||[];
