@@ -111,6 +111,16 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gd);outline-offset:
 .kt b{display:block;color:var(--gd)}
 .kt span{font-size:15px}
 .search{font:inherit;font-size:16px;width:100%;min-height:50px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;margin-bottom:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{font:inherit;font-size:14px;font-weight:600;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+.chip.on{background:var(--gd);border-color:var(--gd);color:var(--bg)}
+.pwarn{background:light-dark(#fff4e5,#3a2a12);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:14px}
+.pwarn b{display:block;margin-bottom:2px}
+.pi .kicker{margin:0 0 2px}.pi h3{margin:0 0 8px}
+.ptxt{font-size:15px;line-height:1.55;background:var(--bg);border-radius:12px;padding:12px;user-select:text;-webkit-user-select:text}
+.ptxt mark{background:light-dark(#d8f5e6,#114a33);color:inherit;border-radius:4px;padding:0 2px}
+.pnote mark,.note mark{background:light-dark(#d8f5e6,#114a33);color:inherit;border-radius:4px;padding:0 2px}
+.pcopy{margin-top:10px;width:100%}.pcopy.copied{border-color:var(--gd);color:var(--gd)}
 .gl{display:grid;gap:12px}
 .gi{background:var(--mist);border-radius:16px;padding:14px 16px}
 .gi h3{font-size:20px;margin-bottom:6px}
@@ -443,7 +453,7 @@ qs:[
 {q:"Where could AI help you most with your language skills?",o:["Drafting and checking translations that keep the right tone across your markets","Replacing your languages entirely","It can't help with languages","Only for Hebrew"],a:0,e:"Your languages plus AI make you fast and accurate across markets."}],
 src:[["Gainsight: leveraging AI as a CSM","https://www.gainsight.com/essential-guide/leveraging-ai-as-a-customer-success-manager/"],["Planhat: AI for CSMs","https://www.planhat.com/editorial/ai-for-customer-success-managers"]]},
 {id:"ai3",stage:"AI 3",title:"Prompting and safe use",ico:"spark",cards:[
-{h:"Anatomy of a good prompt",p:["<b>Role</b>: \"You are a CSM preparing a QBR.\" <b>Context</b>: the data and the situation. <b>Task</b>: exactly what to produce. <b>Format</b>: table, bullets, word limit. <b>Constraints</b>: tone, audience, what to avoid.","Then iterate: ask it to shorten, fix or rethink."]},
+{h:"Anatomy of a good prompt",p:["<b>Role</b>: \"You are a CSM preparing a QBR.\" <b>Context</b>: the data and the situation. <b>Task</b>: exactly what to produce. <b>Format</b>: table, bullets, word limit. <b>Constraints</b>: tone, audience, what to avoid.","Then iterate: ask it to shorten, fix or rethink.","Ready-made prompts for everyday CSM work are in the <b>Prompts</b> library on the home screen."]},
 {h:"Check before you trust",p:["AI can state wrong facts with confidence. This is called <b>hallucination</b>.","Check every number, name and promise against the source before it reaches a customer or your manager."]},
 {h:"Protect customer data",p:["Don't paste confidential customer data, contracts or personal details into AI tools your company hasn't approved. Follow your company's AI policy; when unsure, anonymise or ask."]}],
 qs:[
@@ -558,6 +568,7 @@ function home(){
    <button class="btn ghost" id="vds">Videos</button>
    <button class="btn ghost" id="bdg">Badges</button>
    <button class="btn ghost" id="gls">Glossary</button>
+   <button class="btn ghost" id="prm">Prompts</button>
    <button class="btn ghost" id="set">Settings</button>
    <button class="btn ghost" id="rev" ${S.wrong.length?"":"disabled"}>Review mistakes (${S.wrong.length})</button>
   </div>
@@ -591,7 +602,7 @@ function home(){
   document.getElementById("go").onclick=()=>start(nextIdx<0?M[Math.floor(Math.random()*M.length)]:M[nextIdx]);
   document.getElementById("rev").onclick=()=>review();
   document.getElementById("set").onclick=settings;
-  document.getElementById("gls").onclick=glossary;
+  document.getElementById("gls").onclick=glossary;document.getElementById("prm").onclick=prompts;
   document.getElementById("bdg").onclick=badges;
   document.getElementById("vds").onclick=videos;
   document.getElementById("cDaily").onclick=daily;document.getElementById("cSpeed").onclick=speed;document.getElementById("cSims").onclick=sims;
@@ -773,6 +784,7 @@ const B=[
 {id:"wk4",name:"Consistent closer",d:"Complete all weekly goals in 4 weeks.",ico:"trophy",tier:4,goal:4,v:()=>S.weeksDone||0},
 {id:"vid5",name:"Video learner",d:"Watch 5 video lessons.",ico:"play",tier:1,goal:5,v:()=>(S.vids||[]).length},
 {id:"vid15",name:"Binge learner",d:"Watch 15 video lessons.",ico:"play",tier:3,goal:15,v:()=>(S.vids||[]).length},
+{id:"prompt5",name:"Prompt pro",d:"Copy 5 prompts from the Prompt library.",ico:"spark",tier:1,goal:5,v:()=>(S.pcopy||[]).length},
 {id:"aiready",name:"AI-ready CSM",d:"Finish all four AI lessons.",ico:"spark",tier:3,goal:4,v:()=>cnt(["ai1","ai2","ai3","ai4"]),after:"ai4"}];
 const got=b=>!!(S.badges&&S.badges[b.id]);
 const medal=(b,on,cls)=>{const t=TIER[b.tier],c1=on?t[1]:"var(--line)",c2=on?t[2]:"var(--mist)",ic=on?"#fff":"var(--soft)";
@@ -989,6 +1001,56 @@ function videos(){
   <p class="note" style="margin-bottom:14px">Two hand-picked videos for every lesson. Tap one to watch it on YouTube; the first time earns +10 XP.</p>
   ${M.filter(m=>VIDS[m.id]).map(m=>`<div class="vgrp"><p class="kicker">${m.stage}</p><h3>${m.title}</h3>${VIDS[m.id].map(vcard).join("")}</div>`).join("")}
   <p class="note" style="font-size:13px">Videos are by other creators and open on YouTube.</p></div>`;
+  document.getElementById("quit").onclick=home;window.scrollTo(0,0);
+}
+const PR=[
+["Prepare","Account briefing before a call","You are a Customer Success Manager preparing for a call with [customer name]. Using the notes below (recent tickets, emails and usage data), write a one-page briefing: 1) their goals, 2) what's going well, 3) risks or open issues, 4) three questions I should ask, 5) one thing I should not forget. Use short bullets.\n\nNotes:\n[paste anonymised notes]"],
+["Prepare","Stakeholder map","Here is what I know about the people at [customer name]: [names/roles and what each cares about]. Build a stakeholder map as a table: person, role, influence (high/medium/low), attitude to us (champion/neutral/sceptic), what they care about, and my next action with each. Then tell me where I'm single-threaded."],
+["Prepare","QBR agenda","Draft a 45-minute QBR agenda for [customer name], whose main goal this year is [goal]. Include: results vs goals, value delivered, what's next on the roadmap that matters to them, risks, and agreed next steps. Add timings and who should speak in each part."],
+["Calls","Call summary for the CRM","Summarise this call transcript for my CRM. Sections: customer goals, what's working, risks and concerns (quote their words), product feedback, commercial signals (expansion, renewal, budget), next steps with owner and date. Max 200 words. Mark anything you're unsure about with (check).\n\nTranscript:\n[paste transcript]"],
+["Calls","Discovery questions","I'm meeting a new customer in [industry] who bought [product] to [goal]. Give me 10 open discovery questions to understand their success criteria, how they'll measure it, who's involved and what could block adoption. Order them from broad to specific."],
+["Calls","Objection practice","Act as a sceptical [role, e.g. CFO] at a customer whose renewal is in [number] days. Your objection is: [objection]. Push back realistically, one message at a time, and after 5 exchanges score my answers from 1 to 5 on empathy, clarity and value, with one tip each."],
+["Write","Follow-up email","Write a follow-up email after my call with [name], [role] at [customer]. Thank them, recap the 3 key points we agreed, list next steps with owners and dates, and end with one clear question. Tone: warm, professional, under 150 words."],
+["Write","Re-engage a silent champion","My champion [name] hasn't replied in [number] weeks. Usage has [trend]. Write 3 short versions of a re-engagement email: 1) value-led (share a result or idea), 2) helpful (offer something specific), 3) direct but friendly (ask if priorities changed). Each under 80 words."],
+["Write","Bad news, said well","Help me tell [customer] that [bad news, e.g. a feature is delayed]. Draft a message that acknowledges the impact, explains briefly what happened without blaming others, says what we're doing, gives a new date or alternative, and offers a call. Under 150 words."],
+["Write","Translate and adapt","Translate this message into [language] for a customer in [country]. Keep the meaning and a professional, friendly tone, and adapt phrases that would sound unnatural there. Then list any cultural points I should be aware of.\n\nMessage:\n[paste text]"],
+["Analyse","Health score check","Here is account data: [logins, active users, tickets, NPS/CSAT, last contact, renewal date]. Rate the account green, yellow or red, explain the three signals that matter most, and suggest one action for this week. Say what data is missing to be more confident."],
+["Analyse","Churn reasons from notes","Below are anonymised notes from [number] churned or at-risk accounts. Group the reasons into themes, count how often each appears, give one example quote for each, and suggest which theme to fix first and why.\n\nNotes:\n[paste notes]"],
+["Analyse","Ticket trends","Here are [number] support tickets from [customer] in the last [period]. Find the top 5 themes, estimate how many tickets each caused, and say which ones point to a training gap, a product issue or a process issue. Suggest one proactive action per theme."],
+["Grow","Success plan","Create a success plan for [customer] in a table: business goal, how we measure it (metric and target), milestones with dates, owner on their side, owner on our side, and risks. Their main goal is [goal] and they started on [date]."],
+["Grow","Expansion case","[Customer] is at [usage, e.g. 95% of seats] and [team] asked about [feature/module]. Write a short business case for their economic buyer: current results, the new need, expected value of expanding, and a suggested next step. Under 200 words, no hard selling."],
+["Grow","Renewal value recap","Write a one-page value recap for [customer]'s renewal: goals they set, results achieved with numbers, what's improved this year, and what we'll focus on next year. Audience: [role]. Use the data below and don't invent any numbers.\n\nData:\n[paste results]"],
+["Lead","Executive summary","Turn this into a 3-line executive summary for [audience, e.g. my VP]: what happened, why it matters (impact in € or %), and what I need from them. Then give me the slide title as one sentence.\n\nContent:\n[paste]"],
+["Lead","Playbook draft","Draft a CS playbook for [trigger, e.g. usage drops 30% in 30 days]. Include: trigger and data source, goal, steps with timing and owner, email or call templates, when to escalate, and how we'll measure if it worked."],
+["Lead","Review an AI agent","Here are [number] conversations handled by our AI support agent. For each, rate: resolved (yes/no), accuracy, tone, and whether it should have handed over to a human. Then list the 3 most common failure patterns and a suggested fix for each (knowledge base, instruction or guardrail)."],
+["Career","Tailor my CV to a job","Here is a CSM job description and my CV. List the 8 most important requirements, show where my CV proves each one, and where it's weak. Then rewrite my top 5 bullets to match the job, keeping every fact true and adding numbers where I have them.\n\nJob:\n[paste]\n\nCV:\n[paste]"],
+["Career","Mock interview","Act as a hiring manager for a [Mid-Market/Enterprise] CSM role at a [industry] SaaS company. Ask me one interview question at a time (behavioural and situational). After each answer, score it 1 to 5 against the STAR method and give one improvement. Stop after 6 questions and summarise."]
+];
+const PCAT=["All",...new Set(PR.map(p=>p[0]))];
+const pEsc=t=>esc(t).replace(/\[([^\]]+)\]/g,'<mark>[$1]</mark>').replace(/\n/g,"<br>");
+function copyText(t){
+  if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t).catch(()=>fallbackCopy(t));
+  return Promise.resolve(fallbackCopy(t));
+}
+function fallbackCopy(t){const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();if(!ok)throw new Error("copy")}
+function prompts(){
+  if(ro){ro.disconnect();ro=null}
+  inSet=false;L=null;hush();
+  let cat="All";
+  app.innerHTML=`<div class="lesson" style="max-width:760px"><div class="lhead"><button class="x" id="quit" aria-label="Back">×</button><h2 style="margin:0">Prompt library</h2></div>
+  <p class="note">Ready-made prompts for everyday CSM work. Copy one, replace the <mark>[highlighted parts]</mark>, and paste it into your AI tool.</p>
+  <div class="pwarn"><b>Use AI safely</b><span>Only use tools your company approves. Remove names and confidential data when you're unsure. Check every number before it reaches a customer.</span></div>
+  <div class="chips" id="pc" role="group" aria-label="Filter by category">${PCAT.map(c=>`<button class="chip ${c===cat?"on":""}" data-c="${c}" aria-pressed="${c===cat}">${c}</button>`).join("")}</div>
+  <div class="gl" id="pl"></div></div>`;
+  const out=document.getElementById("pl");
+  const draw=()=>{out.innerHTML=PR.map((p,i)=>[p,i]).filter(([p])=>cat==="All"||p[0]===cat).map(([p,i])=>`<div class="gi pi"><p class="kicker">${p[0]}</p><h3>${p[1]}</h3><p class="ptxt">${pEsc(p[2])}</p><button class="btn ghost pcopy" data-p="${i}">${(S.pcopy||[]).includes(i)?"Copy again":"Copy prompt"}</button></div>`).join("")};
+  document.getElementById("pc").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;cat=b.dataset.c;document.querySelectorAll("#pc .chip").forEach(c=>{const on=c.dataset.c===cat;c.classList.toggle("on",on);c.setAttribute("aria-pressed",on)});draw()};
+  out.onclick=e=>{const b=e.target.closest("[data-p]");if(!b)return;const i=+b.dataset.p;
+    copyText(PR[i][2]).then(()=>{b.textContent="Copied ✓";b.classList.add("copied");snd("ok");
+      S.pcopy=S.pcopy||[];if(!S.pcopy.includes(i)){S.pcopy.push(i);persist();const nb=checkBadges();if(nb.length)setTimeout(()=>award(nb),500)}
+      setTimeout(()=>{b.textContent="Copy again";b.classList.remove("copied")},1800)})
+    .catch(()=>{b.textContent="Copy failed: select the text instead";const t=b.previousElementSibling;const r=document.createRange();r.selectNodeContents(t);const s=getSelection();s.removeAllRanges();s.addRange(r)})};
+  draw();
   document.getElementById("quit").onclick=home;window.scrollTo(0,0);
 }
 const SAMPLE="Every customer has a story. Your job is to help them reach the result they came for, and to be there when it matters.";
