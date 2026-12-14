@@ -127,6 +127,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gd);outline-offset:
 .gi h3{font-size:20px;margin-bottom:6px}
 .gi p{margin:0 0 8px}
 .gi .ex{background:var(--card);margin:0}
+.stop.tk .dot{border-radius:26px;border-style:dashed}
+.stop.tk.done .dot{border-style:solid}
+.stop.cap .dot{width:92px;height:92px}
 .stop.ms .dot{width:64px;height:72px;background:none;border:0;box-shadow:none;border-radius:0}
 .ms .dot>svg{width:64px;height:72px}
 .pane svg.big{width:112px;height:126px;display:block;margin:0 auto 6px}
@@ -688,6 +691,67 @@ const qid=(m,i)=>m.id+":"+i;
 const findQ=id=>{const[mid,i]=id.split(":");const m=M.find(x=>x.id===mid);return m&&m.qs[+i]?{m,i:+i,q:m.qs[+i]}:null};
 const shuffle=a=>{const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}return r};
 
+
+/* ===== Toolkit stations on the route (round 4) =====
+   The Interview toolkit is part of the curriculum trail, in study order.
+   No locking: like lessons, every station is tappable; "next" is simply the
+   first incomplete station on the trail. Home cards remain as shortcuts. */
+const TK_STATIONS=[
+{id:"calc",after:"m2",stage:"Measure · Practice",title:"Retention calculator",ico:"chart",open:()=>metricsPage("calc")},
+{id:"cards",after:"star",stage:"Interview · Practice",title:"Objection flashcards",ico:"layers",open:()=>flashcards()},
+{id:"hebrew",after:"star",stage:"Interview · Hebrew",title:"Hebrew interview",ico:"chat",open:()=>languagePage("he")},
+{id:"spanish",after:"star",stage:"Interview · Spanish",title:"Spanish interview",ico:"chat",open:()=>languagePage("es")},
+{id:"mock",after:"star",stage:"Interview · Practice",title:"Mock interview",ico:"mic",open:()=>mockHome()},
+{id:"negotiation",after:"star",stage:"Interview · Practice",title:"Salary negotiation",ico:"deal",open:()=>negotiation()},
+{id:"plan",after:"star",stage:"Interview · Practice",title:"30-60-90 & questions",ico:"present",open:()=>metricsPage("plan")},
+{id:"cram",after:"star",stage:"Capstone",title:"Interview tomorrow",ico:"fire",cap:true,open:()=>cramHome()}];
+const langDone=(t,k)=>{const l=(t.lang||{})[k]||{};return !!(l.pitch||(l.qs||[]).length>=3||t["langDay"+k])};
+const stationDone=id=>{
+  const t=S.tk||{};
+  switch(id){
+    case "calc":return !!t.calcUsed;
+    case "cards":return (t.cardsMarked||0)>=6;
+    case "hebrew":return langDone(t,"he");
+    case "spanish":return langDone(t,"es");
+    case "mock":return (t.mocks||0)>=1||Object.keys(t.mockBest||{}).length>0;
+    case "negotiation":return !!(t.negPractised||t.negDay||(t.negOpened||[]).length>=6);
+    case "plan":return !!t.planUsed;
+    case "cram":return (t.cramDone||0)>=1||!!t.cramDay;
+  }
+  return false;
+};
+const stationDetail=id=>{
+  const t=S.tk||{};
+  if(stationDone(id))return " · done";
+  switch(id){
+    case "cards":return (t.cardsMarked||0)?" · "+Math.min(t.cardsMarked,6)+"/6 cards marked":"";
+    case "hebrew":case "spanish":{const l=(t.lang||{})[id==="hebrew"?"he":"es"]||{};return (l.qs||[]).length?" · "+Math.min(l.qs.length,3)+"/3 questions":""}
+    case "negotiation":return (t.negOpened||[]).length?" · "+Math.min(t.negOpened.length,6)+"/6 scenarios":"";
+  }
+  return "";
+};
+const trailItems=()=>{
+  const items=[];
+  M.forEach(m=>{
+    items.push({kind:"lesson",id:m.id,m,done:!!S.done[m.id]});
+    TK_STATIONS.filter(x=>x.after===m.id).forEach(x=>items.push({kind:"tk",id:x.id,s:x,done:stationDone(x.id)}));
+  });
+  return items;
+};
+const routeTotal=M.length+TK_STATIONS.length;
+const routeDoneCount=()=>trailItems().filter(i=>i.done).length;
+/* +20 XP once per toolkit station when its completion criterion is first met
+   (including retroactively for round-3 usage). Never double-awards. */
+const awardStations=()=>{
+  if(!S.tk||typeof S.tk!=="object")S.tk={};
+  const t=S.tk;t.stationXp=t.stationXp||{};
+  const fresh=TK_STATIONS.filter(x=>stationDone(x.id)&&!t.stationXp[x.id]);
+  if(!fresh.length)return 0;
+  fresh.forEach(x=>t.stationXp[x.id]=day());
+  const xp=fresh.length*20;addXp(xp);questCheck();persist();
+  toast("Station complete! +"+xp+" XP",fresh.map(x=>x.title).join(" · "),"done");
+  return xp;
+};
 let L=null;
 let ro=null;
 let speakCleanup=null;
@@ -695,7 +759,10 @@ function home(){
   if(TMR){clearInterval(TMR);TMR=null}
   L=null;inSet=false;hush();
   const lvl=Math.floor(S.xp/100)+1,into=S.xp%100,st=streakNow(),tx=todayXp();
-  const nextIdx=M.findIndex(m=>!S.done[m.id]);
+  awardStations();
+  const trail=trailItems();
+  const nextItem=trail.find(i=>!i.done);
+  const nextTitle=nextItem?(nextItem.kind==="lesson"?nextItem.m.title:nextItem.s.title):null;
   app.innerHTML=`<header class="band top"><div class="in">
   <div><h1>Customer Success trainer</h1><p>Short lessons, quick quizzes and interview practice for your move from support to CSM.</p></div>
   <div class="stats">
@@ -708,7 +775,7 @@ function home(){
   </div></header>
   <section class="band"><div class="wrap">
   <div class="actions">
-   <button class="btn" id="go">${nextIdx<0?"Practise a random lesson":"Continue: "+M[nextIdx].title}</button>
+   <button class="btn" id="go">${nextItem?"Continue: "+nextTitle:"Practise a random lesson"}</button>
    <button class="btn ghost" id="vds">Videos</button>
    <button class="btn ghost" id="bdg">Badges</button>
    <button class="btn ghost" id="gls">Glossary</button>
@@ -733,10 +800,17 @@ function home(){
    <button class="cc c9" id="tkCram"><span class="ci">${svg("fire")}</span><b>Interview tomorrow</b><span>Guided 20-minute cram for one company</span><em>Checklist + timer</em></button>
   </div>
   ${nextHtml()}
-  <p class="note">Tap any station to open it. Progress is saved on this device.</p>
+  <p class="note">Your route: <b>${routeDoneCount()}/${routeTotal} stations</b> (${doneCount()}/${M.length} lessons + toolkit practice). Tap any station to open it. Progress is saved on this device.</p>
   <div class="route" id="route"><svg id="rsvg" aria-hidden="true"></svg>
-  ${M.map((m,i)=>{const d=S.done[m.id];const cls=d?"done":i===nextIdx?"next":"";const ms=B.find(b=>b.after===m.id);
-   return `<button class="stop ${cls}" data-i="${i}" aria-label="${m.title}${d?", completed":""}"><span class="dot">${svg(d?"check":m.ico)}${d&&d.best===100?'<span class="tag">Perfect</span>':""}</span><span class="lab"><small>${m.stage}${d?" · best "+d.best+"%":""}</small><b>${m.title}</b></span></button>`+(ms?`<button class="stop ms ${got(ms)?"done":""}" data-b="${ms.id}" aria-label="Milestone: ${ms.name}"><span class="dot">${medal(ms,got(ms))}</span><span class="lab"><small>Milestone</small><b>${ms.name}</b></span></button>`:"")}).join("")}
+  ${trail.map(item=>{
+   const ms=B.find(b=>b.after===item.id);
+   const msHtml=ms?`<button class="stop ms ${got(ms)?"done":""}" data-b="${ms.id}" aria-label="Milestone: ${ms.name}"><span class="dot">${medal(ms,got(ms))}</span><span class="lab"><small>Milestone</small><b>${ms.name}</b></span></button>`:"";
+   const isNext=nextItem&&item.kind===nextItem.kind&&item.id===nextItem.id;
+   if(item.kind==="lesson"){const m=item.m,d=S.done[m.id],i=M.indexOf(m);
+    return `<button class="stop ${d?"done":isNext?"next":""}" data-i="${i}" aria-label="${m.title}${d?", completed":""}"><span class="dot">${svg(d?"check":m.ico)}${d&&d.best===100?'<span class="tag">Perfect</span>':""}</span><span class="lab"><small>${m.stage}${d?" · best "+d.best+"%":""}</small><b>${m.title}</b></span></button>`+msHtml}
+   const x=item.s;
+   return `<button class="stop tk ${x.cap?"cap":""} ${item.done?"done":isNext?"next":""}" data-tk="${x.id}" aria-label="${x.title} (toolkit practice)${item.done?", completed":""}"><span class="dot">${svg(item.done?"check":x.ico)}${item.done?"":'<span class="tag">Toolkit</span>'}</span><span class="lab"><small>${x.stage}${stationDetail(x.id)}</small><b>${x.title}</b></span></button>`+msHtml;
+  }).join("")}
   </div></div></section>`;
   const route=document.getElementById("route"),s=document.getElementById("rsvg");
   const stops=[...route.querySelectorAll(".stop")];
@@ -751,8 +825,14 @@ function home(){
   };
   if(ro)ro.disconnect();
   ro=new ResizeObserver(draw);ro.observe(route);
-  stops.forEach(b=>{if(b.dataset.i!==undefined)b.onclick=()=>start(M[+b.dataset.i])});
-  document.getElementById("go").onclick=()=>start(nextIdx<0?M[Math.floor(Math.random()*M.length)]:M[nextIdx]);
+  stops.forEach(b=>{
+    if(b.dataset.i!==undefined)b.onclick=()=>start(M[+b.dataset.i]);
+    else if(b.dataset.tk)b.onclick=()=>TK_STATIONS.find(x=>x.id===b.dataset.tk).open();
+  });
+  document.getElementById("go").onclick=()=>{
+    if(!nextItem)return start(M[Math.floor(Math.random()*M.length)]);
+    if(nextItem.kind==="lesson")start(nextItem.m);else nextItem.s.open();
+  };
   document.getElementById("rev").onclick=()=>review();
   document.getElementById("set").onclick=settings;
   document.getElementById("gls").onclick=glossary;document.getElementById("prm").onclick=prompts;
@@ -921,7 +1001,7 @@ const B=[
 {id:"reten",name:"Retention specialist",d:"Finish Retain, Grow, Expand and Scale.",ico:"shield",tier:2,goal:4,v:()=>cnt(["m5","m6","m7","m8"]),after:"m8"},
 {id:"tools",name:"Tool master",d:"Finish all five Tools lessons.",ico:"wrench",tier:3,goal:5,v:()=>cnt(["t1","t2","t3","t4","t5"]),after:"t5"},
 {id:"intv",name:"Interview ready",d:"Finish Interview practice with at least 70%.",ico:"mic",tier:3,goal:1,v:()=>S.done.m9&&S.done.m9.best>=70?1:0},
-{id:"csm",name:"CSM ready",d:"Finish every lesson on the route.",ico:"trophy",tier:4,goal:M.length,v:doneCount,after:"m9"},
+{id:"csm",name:"CSM ready",d:"Finish every station on the route: all lessons plus the toolkit practice.",ico:"trophy",tier:4,goal:routeTotal,v:()=>routeDoneCount(),after:"cram"},
 {id:"flaw",name:"Flawless",d:"Get 100% in any lesson.",ico:"star",tier:1,goal:1,v:perfCount},
 {id:"sharp",name:"Sharpshooter",d:"Get 100% in 5 lessons.",ico:"star",tier:2,goal:5,v:perfCount},
 {id:"num",name:"Numbers person",d:"Get 100% in Metrics that matter and in Usage data and spreadsheets.",ico:"chart",tier:3,goal:2,v:()=>["m2","t4"].filter(k=>S.done[k]&&S.done[k].best===100).length},
@@ -1619,7 +1699,7 @@ function mockEnd(){
   addXp(gain);L.xp=gain;
   const t=tkState();t.mockBest=t.mockBest||{};t.mockBest[co.id]=Math.max(rep.overall,t.mockBest[co.id]||0);t.mocks=(t.mocks||0)+1;
   rep.weakIdx.forEach(i=>srsAnswer("tk:mock-"+co.id+"-"+i,false));
-  questCheck();persist();snd("done");
+  questCheck();awardStations();persist();snd("done");
   const nbF=checkBadges();
   app.innerHTML=`<div class="lesson end"><p class="kicker">${esc(co.name)} mock complete</p><div class="big">${rep.overall.toFixed(1)}/5</div>
   <h2 style="margin-top:14px">${rep.overall>=4?"Interview-ready. Sharpen the edges.":rep.overall>=3?"Solid base. Fix the weak spots below.":"Good reps. The review queue has your homework."}</h2>
@@ -1669,7 +1749,7 @@ function negotiation(){
   <h3 style="margin:20px 0 10px">Your anchors, per company</h3>
   <div class="kt">${COMPANIES.filter(c=>c.id!=="generic").map(c=>`<div><b>${c.name} — ${c.band}</b><span>${c.anchor}</span></div>`).join("")}</div>
   <h3 style="margin:22px 0 10px">Scenarios: what they say, what you say</h3>
-  <div class="gl">${NEG.map(n=>`<details class="gi scen"><summary><b>${n.title}</b><span>${n.them}</span></summary>
+  <div class="gl">${NEG.map(n=>`<details class="gi scen" data-neg="${n.id}"><summary><b>${n.title}</b><span>${n.them}</span></summary>
     <p class="ptxt" style="margin-top:10px">${esc(n.say)}</p>
     <p style="margin-top:10px"><b>Do</b></p><ul class="dd">${n.do.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
     <p><b>Don't</b></p><ul class="dd">${n.dont.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`).join("")}</div>
@@ -1678,7 +1758,13 @@ function negotiation(){
   ${speakHtml(60)}
   <p style="margin-top:14px"><button class="btn" id="negdone">I practised it out loud (+15 XP, once a day)</button></p>`);
   wireSpeak(60);
+  document.querySelectorAll("[data-neg]").forEach(d=>d.addEventListener("toggle",()=>{
+    if(!d.open)return;
+    const t=tkState();t.negOpened=t.negOpened||[];
+    if(!t.negOpened.includes(d.dataset.neg)){t.negOpened.push(d.dataset.neg);awardStations();persist()}
+  }));
   document.getElementById("negdone").onclick=e=>{
+    tkState().negPractised=true;awardStations();persist();
     const xp=tkDailyXp("negDay",15);
     e.target.disabled=true;
     e.target.textContent=xp?"Done — +15 XP. Keep the line: confidential, band first.":"Already claimed today. Practise again anyway.";
@@ -1732,15 +1818,24 @@ function languagePage(k){
     <p style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" data-hear="${i}">▶ Listen</button><button class="btn ghost" data-prac="${i}">Practise this one</button></p></details>`).join("")}</div>
   <p style="margin-top:16px"><button class="btn" id="langdone">I practised out loud (+15 XP, once a day)</button></p>`);
   wireSpeak(60);
+  const markLang=(what,idx)=>{
+    const t=tkState();t.lang=t.lang||{};t.lang[k]=t.lang[k]||{qs:[]};
+    if(what==="pitch")t.lang[k].pitch=true;
+    else if(!t.lang[k].qs.includes(idx))t.lang[k].qs.push(idx);
+    awardStations();persist();
+  };
+  ["sp-t","sp-rec"].forEach(id=>{const b=document.getElementById(id);if(b)b.addEventListener("click",()=>markLang("pitch"))});
   document.getElementById("hearPitch").onclick=()=>sayLang(Lx.pitch,Lx.lang);
   document.querySelectorAll("[data-hear]").forEach(b=>b.onclick=()=>sayLang(Lx.qs[+b.dataset.hear][0]+". "+Lx.qs[+b.dataset.hear][1],Lx.lang));
   document.querySelectorAll("[data-prac]").forEach(b=>b.onclick=()=>{
+    markLang("q",+b.dataset.prac);
     const msg=document.getElementById("sp-msg");
     msg.textContent="Practise: "+Lx.qs[+b.dataset.prac][0];
     document.querySelector(".speak").scrollIntoView({behavior:"smooth",block:"center"});
     sayLang(Lx.qs[+b.dataset.prac][0],Lx.lang);
   });
   document.getElementById("langdone").onclick=e=>{
+    markLang("pitch");
     const xp=tkDailyXp("langDay"+k,15);
     e.target.disabled=true;
     e.target.textContent=xp?"Done — +15 XP. Same time tomorrow.":"Already claimed today. Keep practising anyway.";
@@ -1791,7 +1886,8 @@ function flashcards(){
       const canXp=(t.cardCount||0)<12;
       if(ok){nailed++;if(S.wrong.includes(id))srsAnswer(id,true,false);if(canXp){addXp(5);t.cardCount++}}
       else{stuck++;srsAnswer(id,false);if(canXp){addXp(2);t.cardCount++}}
-      questCheck();persist();snd(ok?"ok":"bad");
+      t.cardsMarked=(t.cardsMarked||0)+1;
+      questCheck();awardStations();persist();snd(ok?"ok":"bad");
       i++;flipped=false;draw();window.scrollTo(0,0);
     };
     document.getElementById("stuck").onclick=()=>mark(false);
@@ -1824,9 +1920,9 @@ const ASK={
 "Hiring manager":["What does great look like in this role at 6 months?","Where does CS sit vs Support and Sales — who owns renewals and expansion?","What are the team's GRR/NRR today, and the biggest churn drivers?","How is health measured, and what tooling exists (CRM, CS platform)?","What would my first 90 days need to prove to you?"],
 "Exec / founder":["Where does CS fit in the company's growth plan this year?","What customer outcome keeps you up at night?","How do Product and CS work together on feedback and roadmap?","What would make you say this hire was a home run in a year?"]};
 const ASK_TWIST={cerby:"Cerby twist: how is the book split between Israeli and European customers, and how is Sunday coverage shared?",n8n:"n8n twist: team size today, hiring plan for 2027, and how CS partners with Solutions/Community.",tremendous:"Tremendous twist: which countries/currencies dominate the book, and how are payout incidents escalated to CS?",formbricks:"Formbricks twist: mandate vs Support/Sales, budget for CS tooling, and equity structure in plain terms.",npaw:"NPAW twist: Barcelona vs Madrid team rhythm, top streaming customer types, QBR cadence.",satriocs:"SatrioCS twist: employer name, contract location and confirmed band — in writing before final stages."};
-function metricsPage(){
+function metricsPage(section){
   tkPage("Metrics & 30-60-90",`
-  <h3 style="margin:0 0 6px">Retention calculator</h3>
+  <h3 id="sec-calc" style="margin:0 0 6px">Retention calculator</h3>
   <p class="note" style="margin-bottom:12px">Move the sliders. GRR is what you keep without expansion; NRR adds expansion. Say these formulas out loud until they're automatic.</p>
   <div class="set" id="calc">
    ${[["start","Starting ARR (€k)",100,2000,500],["churn","Churned ARR (€k)",0,600,60],["down","Downgrades (€k)",0,400,40],["exp","Expansion ARR (€k)",0,800,150],["target","Target NRR (%)",90,140,110],["logosStart","Starting logos",10,500,100],["logosLost","Logos lost",0,200,8]].map(([k,lab,mn,mx,v])=>`
@@ -1834,7 +1930,7 @@ function metricsPage(){
    <input type="range" id="c-${k}" min="${mn}" max="${mx}" value="${v}"></div>`).join("")}
   </div>
   <div class="list" id="calcOut" style="margin-top:16px"></div>
-  <h3 style="margin:26px 0 10px">30-60-90 plan builder</h3>
+  <h3 id="sec-plan" style="margin:26px 0 10px">30-60-90 plan builder</h3>
   <div class="chips" id="planChips">${Object.keys(PLAN).map(k=>`<button class="chip" data-plan="${k}">${PLAN[k].label}</button>`).join("")}</div>
   <div id="planOut"></div>
   <h3 style="margin:26px 0 10px">Questions to ask them</h3>
@@ -1850,7 +1946,11 @@ function metricsPage(){
     <div>To hit <b>${v.target}% NRR</b> you need <b>€${Math.round(r.neededExp)}k more expansion</b> (${r.neededPct.toFixed(1)}% of starting ARR)${r.neededExp===0?" — current expansion already gets you there.":"." }</div>
     <div>${verdict}</div>`;
   };
-  keys.forEach(k=>document.getElementById("c-"+k).oninput=drawCalc);
+  keys.forEach(k=>document.getElementById("c-"+k).oninput=()=>{
+    drawCalc();
+    const t=tkState();
+    if(!t.calcUsed){t.calcUsed=true;awardStations();persist()}
+  });
   drawCalc();
   let planKey="ic";
   const drawPlan=()=>{
@@ -1862,12 +1962,18 @@ function metricsPage(){
       `<p><button class="btn" id="copyPlan">Copy this 30-60-90 as text</button></p>`;
     document.getElementById("copyPlan").onclick=e=>{
       const txt="My 30-60-90 as "+p.label+"\n\n"+p.phases.map(([h,items])=>h+"\n"+items.map(x=>"- "+x).join("\n")).join("\n\n");
-      copyText(txt).then(()=>{e.target.textContent="Copied ✓";snd("ok");setTimeout(()=>e.target.textContent="Copy this 30-60-90 as text",1800)})
+      copyText(txt).then(()=>{tkState().planUsed=true;awardStations();persist();e.target.textContent="Copied ✓";snd("ok");setTimeout(()=>e.target.textContent="Copy this 30-60-90 as text",1800)})
       .catch(()=>{e.target.textContent="Copy failed — screenshot it instead"});
     };
   };
-  document.getElementById("planChips").onclick=e=>{const b=e.target.closest("[data-plan]");if(!b)return;planKey=b.dataset.plan;drawPlan()};
+  document.getElementById("planChips").onclick=e=>{
+    const b=e.target.closest("[data-plan]");if(!b)return;
+    planKey=b.dataset.plan;drawPlan();
+    const t=tkState();
+    if(!t.planUsed){t.planUsed=true;awardStations();persist()}
+  };
   drawPlan();
+  if(section==="plan"){const el=document.getElementById("sec-plan");if(el)el.scrollIntoView({block:"start"})}
 }
 const CRAM_STAR={cerby:[0,3,2],n8n:[1,2,6],tremendous:[4,7,3],formbricks:[5,1,2],npaw:[4,7,3],satriocs:[1,2,7],generic:[2,3,1]};
 const CRAM_OBJ={cerby:"book",n8n:"ic",tremendous:"book",formbricks:"founding",npaw:"spain",satriocs:"salary",generic:"whycs"};
@@ -1924,6 +2030,7 @@ function cramStart(co){
     document.getElementById("quit").onclick=tkLeave(home);
     if(done){
       document.getElementById("back").onclick=tkLeave(home);
+      if(!L.counted){L.counted=true;const t=tkState();t.cramDone=(t.cramDone||0)+1;awardStations();persist()}
       const xp=tkDailyXp("cramDay",25);
       if(xp)snd("done");
       return;
@@ -1934,7 +2041,7 @@ function cramStart(co){
   };
   draw();window.scrollTo(0,0);
 }
-window.__tk={calcMetrics,mockReport,cramPlan,OBJ,COMPANIES,TKQ,srsAnswer,state:()=>S,lessons:()=>M.length};
+window.__tk={calcMetrics,mockReport,cramPlan,OBJ,COMPANIES,TKQ,srsAnswer,state:()=>S,lessons:()=>M.length,stations:TK_STATIONS,stationDone,trail:()=>trailItems().map(i=>i.kind+":"+i.id),routeDoneCount,routeTotal,awardStations};
 
 home();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
