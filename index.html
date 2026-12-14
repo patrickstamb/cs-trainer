@@ -48,8 +48,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gd);outline-offset:
 .btn.ghost{background:var(--mist);color:var(--ink);box-shadow:0 4px 0 var(--line)}
 .btn[disabled]{opacity:.45;cursor:default}
 .route{position:relative;padding:18px 0 40px}
-.route>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.stop{position:relative;display:flex;flex-direction:column;align-items:center;margin:0 auto 26px;width:180px;background:none;border:0;padding:0}
+.route>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.stop{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;margin:0 auto 26px;width:180px;background:none;border:0;padding:0}
 .dot{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:4px solid var(--line);box-shadow:0 6px 0 var(--line);position:relative;font:700 15px "Space Grotesk",sans-serif;color:var(--soft)}
 .stop.done .dot{background:var(--g);border-color:var(--gd);box-shadow:0 6px 0 var(--gd);color:#fff}
 .stop.next .dot{border-color:var(--g);color:var(--gd);box-shadow:0 6px 0 var(--g)}
@@ -57,6 +57,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gd);outline-offset:
 @keyframes pulse{from{transform:scale(.9);opacity:.6}to{transform:scale(1.15);opacity:0}}
 @media(prefers-reduced-motion:reduce){.stop.next .dot::after{animation:none}.bar i{transition:none}}
 .dot svg{width:34px;height:34px}
+.dot,.lab{pointer-events:none}
 .lab{margin-top:12px;text-align:center;max-width:170px;position:relative;background:var(--bg);border-radius:10px;padding:2px 8px}
 .lab small{display:block;color:var(--soft);font-size:13px}
 .lab b{font-weight:600;font-size:15px;line-height:1.25;display:block}
@@ -140,9 +141,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gd);outline-offset:
 .bc.lock b{color:var(--soft)}
 .pb{width:100%;height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:4px}
 .pb i{display:block;height:100%;background:var(--g)}
-.nextb{width:100%;display:flex;align-items:center;gap:12px;background:var(--mist);border-radius:16px;padding:10px 14px;margin:6px 0 12px;text-align:left}
+.nextb{width:100%;max-width:100%;overflow:hidden;display:flex;align-items:center;gap:12px;background:var(--mist);border-radius:16px;padding:10px 14px;margin:6px 0 12px;text-align:left}
 .nextb>svg{width:44px;height:50px;flex:none}
-.nextb div{flex:1}
+.nextb div{flex:1;min-width:0;overflow-wrap:anywhere}
+.nextb .val{flex:none}
 .nextb small{color:var(--soft);display:block;font-size:13px}
 .award{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;overflow:hidden}
 .award .scrim{position:absolute;inset:0;background:rgba(0,0,0,.6)}
@@ -228,6 +230,16 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gd);outline-offset:
 .src a{color:var(--gd)}
 .list{display:grid;gap:10px;text-align:left;margin-top:18px}
 .list div{background:var(--mist);border-radius:12px;padding:10px 14px;font-size:15px}
+.speak{background:var(--mist);border-radius:16px;padding:14px 16px;margin-top:16px;display:grid;gap:10px}
+.speak .tm{font:700 34px/1 "Space Grotesk",sans-serif;color:var(--gd)}
+.speak .btns{display:flex;flex-wrap:wrap;gap:8px}
+.speak .btn{min-height:44px;padding:9px 14px}
+.speak audio{width:100%}
+.numin{display:flex;align-items:center;gap:10px}
+.numin input{font:inherit;font-size:20px;width:160px;min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px}
+.numin input.ok{border-color:var(--g);background:var(--mist)}
+.numin input.no{border-color:var(--bad);background:var(--badbg)}
+.numin span{font:700 20px "Space Grotesk",sans-serif;color:var(--soft)}
 @media(max-width:600px){.top .in{grid-template-columns:minmax(0,1fr)}.st{min-width:0;flex:1 1 40%}.st b{font-size:22px}}
 </style>
 </head>
@@ -257,7 +269,10 @@ qs:[
 {q:"NRR above 100% means…",o:["Expansion from existing customers outweighed churn and contraction","No customer churned","Many new customers signed","Prices went up for everyone"],a:0,e:"NRR only looks at the customers you started with. New logos are excluded."},
 {q:"Why can GRR never exceed 100%?",o:["It leaves out expansion revenue","It includes new customers","It is measured yearly","It only counts logos"],a:0,e:"With no expansion term, the best you can do is keep everything: 100%."},
 {q:"A customer drops from 50 seats to 30 but renews. This is…",o:["Contraction","Churn","Expansion","Logo churn"],a:0,e:"They stayed, but pay less: contraction."},
-{q:"A customer pays €2,000 per month. Their ARR is…",o:["€24,000","€2,000","€20,000","€26,000"],a:0,e:"ARR = MRR × 12."}],
+{q:"A customer pays €2,000 per month. Their ARR is…",o:["€24,000","€2,000","€20,000","€26,000"],a:0,e:"ARR = MRR × 12."},
+{num:true,q:"Calculate GRR: starting MRR €80k, churn €6k, contraction €2k. Answer in %.",ans:90,unit:"%",tol:.6,e:"(80 − 6 − 2) ÷ 80 = 72 ÷ 80 = 90%. Expansion is not part of GRR."},
+{num:true,q:"Calculate NRR: starting MRR €80k, churn €6k, contraction €2k, expansion €12k. Answer in %.",ans:105,unit:"%",tol:.6,e:"(80 + 12 − 2 − 6) ÷ 80 = 84 ÷ 80 = 105%."},
+{num:true,q:"Calculate logo churn: you start the quarter with 200 customers and lose 9. Answer in %.",ans:4.5,unit:"%",tol:.15,e:"9 ÷ 200 = 0.045 = 4.5% logo churn."}],
 src:[["Gainsight: Net revenue retention","https://www.gainsight.com/glossary/entry/net-retention/"],["Stripe: NRR vs GRR","https://stripe.com/en-ch/resources/more/net-revenue-retention-vs-gross-revenue-retention"]]},
 {id:"m3",stage:"Onboard",title:"Onboarding and time to value",ico:"rocket",cards:[
 {h:"Time to value",p:["<b>Time to value (TTV)</b>: how long until the customer gets their first real result. The shorter it is, the lower the early churn risk."]},
@@ -322,7 +337,7 @@ qs:[
 {q:"Tech-touch means…",o:["Automated, scalable engagement for many smaller accounts","Flying out to visit the customer","Service only for enterprise","IT support"],a:0,e:"It lets a small team serve a large base."},
 {q:"With 150 accounts, how do you plan your week?",o:["By health score and renewal date","Alphabetically","Whoever emails first","Only the biggest brands"],a:0,e:"Risk and timing come first."},
 {q:"A playbook is…",o:["A repeatable set of actions triggered by an event","A sports strategy","A contract","A CRM"],a:0,e:"Playbooks make good practice consistent across the team."},
-{q:"Your team lead experience points most directly to…",o:["A CS Team Lead or CS Manager role","Tech-touch automation only","Finance","IT admin"],a:0,e:"Leading 16–25 people is rare among CSM candidates. Use it."},
+{q:"Your team lead experience points most directly to…",o:["A CS Team Lead or CS Manager role","Tech-touch automation only","Finance","IT admin"],a:0,e:"Leading 17 people across five markets is rare among CSM candidates. Use it."},
 {q:"Large enterprise accounts usually get…",o:["A high-touch, named CSM","Only automated emails","No contact","A chatbot only"],a:0,e:"High value and complexity justify 1:1 attention."}],
 src:[["GitLab handbook: CSM executive relationships","https://handbook.gitlab.com/handbook/customer-success/csm/executive-relationships"]]},
 {id:"t1",stage:"Tools 1",title:"Your CS tool stack",ico:"wrench",cards:[
@@ -489,15 +504,99 @@ src:[["n8n: official site","https://n8n.io/"],["n8n documentation","https://docs
 {id:"m9",stage:"Interview",title:"Interview practice",ico:"mic",drill:true,cards:[
 {h:"How this round works",p:["Read the question and answer it out loud, as in a real interview. Then open the model outline and rate yourself honestly.","Use the STAR shape: <b>S</b>ituation, <b>T</b>ask, <b>A</b>ction, <b>R</b>esult. Always end with a real number from your own work."]}],
 qs:[
-{q:"Tell me about yourself. Why move from support to Customer Success?",m:["Four years at doTERRA, from agent to leader of 16–25 people across five markets (IL, PL, UK, PT, ES).","What I saw: many contacts were preventable. I want to work ahead of the problem, on outcomes.","My MBA and analyst role at Bloomberg make me data-driven; I speak PT, ES, EN and HE natively."],t:"Keep it under 90 seconds. End on why this company."},
-{q:"How do you use AI in your work, and how would you use it as a CSM?",m:["Start with what you really do today, e.g. drafting or translating replies, or summarising ticket trends for your team.","As a CSM: account briefings before calls, call summaries into the CRM, early risk signals, first drafts of QBRs.","My rule: AI drafts, I decide. I check every number and never paste confidential data into unapproved tools.","My edge: I already run QA and coaching for a team; supervising AI agents uses the same loop."],t:"Give one concrete example with a result, e.g. time saved per week."},
-{q:"Tell me about a time you turned an unhappy customer around.",m:["S: an escalated member ready to leave, and why.","T: keep them and fix the cause.","A: listened, found the root cause, agreed a plan with dates, involved the right team, followed up.","R: they stayed. Add a number: order value kept, CSAT after, repeat contacts avoided."],t:"Pick a real case you can describe in detail."},
+{q:"Tell me about yourself. Why move from support to Customer Success?",m:["At doTERRA since Mar 2022, promoted twice in 18 months: representative, senior agent, then team lead in Sep 2023. I lead 17 people across five markets — Hebrew/Israel continuously since Sep 2023, Portugal ~2 years, UK ~1.5 years, Spain ~1 year, Poland ~5 months.","What I saw: many contacts were preventable. I want to work ahead of the problem, on outcomes.","MBA from FGV, leadership program at SDA Bocconi, and an analyst role at Bloomberg (2019–2022) make me data-driven. Native Portuguese, fluent English and Hebrew, excellent Spanish."],t:"Keep it under 90 seconds. End on why this company."},
+{q:"How do you use AI in your work, and how would you use it as a CSM?",m:["Start with what you really do today, e.g. drafting or translating replies, or summarising ticket trends for your team.","As a CSM: account briefings before calls, call summaries into the CRM, early risk signals, first drafts of QBRs.","My rule: AI drafts, I decide. I check every number and never paste confidential data into unapproved tools.","My edge: I already run QA and coaching for a team; supervising AI agents uses the same loop."],t:"Give one concrete example with a result: [your real time saved per week]."},
+{q:"Tell me about a time you turned an unhappy customer around.",m:["S: an escalated member ready to leave, and why.","T: keep them and fix the cause.","A: listened, found the root cause, agreed a plan with dates, involved the right team, followed up.","R: they stayed. Add your real number: [order value kept / repeat contacts avoided]. Do not invent one."],t:"Pick a real case you can describe in detail."},
 {q:"A customer's usage dropped 40% in a month. What do you do?",m:["Check the data: which users and features, since when.","Contact the champion; run a short discovery call.","Find the root cause: new team, reorg, product issue, lost champion.","Agree a recovery plan with owners and dates; pull in Product or Support.","Update the health score and follow up until usage recovers."],t:"Show a process, not one action."},
 {q:"How would you prioritise a book of 100 accounts?",m:["Segment by ARR and complexity.","Each week: red health and renewals in the next 90 days first.","Playbooks and 1:many for healthy smaller accounts.","Block time for proactive outreach, not only reactive work."],t:"Link it to how you planned team coverage across five markets."},
-{q:"Which metrics would you track as a CSM?",m:["GRR and NRR, churn (logo and revenue).","Health score and its signals: adoption, engagement, sentiment.","Time to value for new customers.","Bridge: I already run a team on CSAT and quality KPIs, and act on the gaps."],t:"Say one formula correctly; it signals you've done the homework."},
+{q:"Which metrics would you track as a CSM?",m:["GRR and NRR, churn (logo and revenue).","Health score and its signals: adoption, engagement, sentiment.","Time to value for new customers.","Bridge: I already run a team on quality and service routines, and act on the gaps. [Add a real figure only if you can defend it.]"],t:"Say one formula correctly; it signals you've done the homework."},
 {q:"Tell me about improving the customer experience with other teams.",m:["S/T: a recurring issue across markets.","A: brought data to Quality, Training or WFM; agreed a change.","R: fewer repeat contacts or escalations, with the real figure."],t:"This is your cross-functional proof. Use your real figure."},
 {q:"Why a remote CS role, and how do you stay effective?",m:["I already lead people in five countries and cultures.","Clear written updates, agreed rhythms, and tracking in the CRM.","Self-managed: I plan my week by account risk and renewals."],t:"Show structure, not only flexibility."}],
-src:[["SuccessCOACHING: CCSM Level 1","https://learn.successcoaching.co/bundles/ccsm-level-1"]]}];
+src:[["SuccessCOACHING: CCSM Level 1","https://learn.successcoaching.co/bundles/ccsm-level-1"]]},
+{id:"j1",stage:"Job prep",title:"Cerby: identity & access",ico:"shield",cards:[
+{h:"What Cerby does",p:["Cerby is an identity and access management platform: it helps companies control who can access which apps and accounts, automate provisioning and deprovisioning, and reduce the risk of orphaned or over-privileged access.","The role you applied to: Customer Success Manager, remote EMEA, covering Israeli and European customers, with fluent English and Hebrew required and some Sunday availability for Israeli customers."]},
+{h:"Why you fit",p:["You have led the Hebrew/Israel team continuously since September 2023 — your longest-running team and deepest know-how. That is exactly the customer culture this role serves.","You lead 17 people across five markets and have hired and onboarded 30+ colleagues, so onboarding, enablement and escalation handling are your daily work.","Languages: native Portuguese, fluent English and Hebrew, excellent Spanish. Say it exactly like that."]},
+{h:"Likely questions",p:["<b>Why identity/access?</b> Access problems are trust problems: the wrong person in, or the right person locked out. Your escalation experience is that world — calm, precise, security-aware.","<b>How do you handle a security-sensitive escalation?</b> Contain first, communicate early, involve the right owners, document everything, follow up until closed.","<b>Sundays?</b> Be ready with a clear, honest answer about availability for Israeli customers."]},
+{h:"The objection: no SaaS book",p:["Say it before they do: 'My background is customer care leadership, not a SaaS book of business. What transfers directly is multi-market customer ownership, onboarding at scale, escalations and process building — and I already serve Israeli customers in Hebrew every day.'","Then bridge to outcomes: adoption of access policies, time-to-value in onboarding, renewal readiness through trust."]}],
+qs:[
+{q:"Cerby's product is mainly about…",o:["Identity and access management: who can access what, safely","Sending marketing email","Video analytics","Payroll"],a:0,e:"Provisioning, deprovisioning and access control."},
+{q:"Your strongest Cerby card is…",o:["Leading the Hebrew/Israel team continuously since Sep 2023","Having owned an NRR quota","Speaking French natively","Knowing their codebase"],a:0,e:"Real, rare and directly relevant. Never claim the others."},
+{q:"A customer reports a former employee still has access. First move?",o:["Treat as urgent: help revoke access, escalate to the right owners, document","Wait for the QBR","Send a newsletter","Ask them to open a ticket next week"],a:0,e:"Contain first in security-sensitive cases."},
+{q:"How do you state your languages?",o:["Native Portuguese, fluent English and Hebrew, excellent Spanish","Native in all four","Fluent French negotiator","Only English"],a:0,e:"Exact and honest wins trust."},
+{q:"Best answer to 'no SaaS book yet'?",o:["Name it, then bridge: customer ownership, onboarding, escalations, Israeli market in Hebrew","Invent renewal numbers","Change the subject","Apologise repeatedly"],a:0,e:"Transparency plus transferable proof."}],
+src:[["Cerby","https://www.cerby.com/"]]},
+{id:"j2",stage:"Job prep",title:"n8n: lead the CS team",ico:"flow",cards:[
+{h:"What n8n does",p:["n8n is a workflow automation platform: connect apps and AI steps on a visual canvas, self-hostable so customer data can stay in-house. You already have a lesson on it (AI 5) — redo it before any interview.","The role: Manager, Customer Success, remote EMEA — lead and grow the EMEA CS team and hire CSMs in 2027."]},
+{h:"Why you fit",p:["People leadership is the core of this job and your proven strength: 17 people, five markets, 30+ hired and onboarded, coaching and quality routines built from scratch.","Promoted twice in 18 months at doTERRA (representative → senior → team lead, Sep 2023) — you know the frontline work you would manage.","You use AI tools daily and can talk concretely about supervising AI-assisted work with a QA loop."]},
+{h:"Likely questions",p:["<b>Have you used n8n?</b> Honest answer: not yet — you declared that in the application. Then: 'I use AI daily, I understand triggers, nodes and human-in-the-loop design, and I will build my first workflows before day one.' Actually do that: one weekend, one real workflow.","<b>How would you hire your first CSMs?</b> Profile from the book's needs, structured interviews, work sample, onboarding plan with 30-60-90 outcomes.","<b>How do you run a remote team across cultures?</b> Your five-market answer: clear rhythms, written updates, coaching cadence, quality sampling."]},
+{h:"The objection: no CS management in SaaS",p:["'I have not managed a SaaS CS team or owned renewals. I have managed a 17-person multi-market customer operation, hired 30+ people and built the routines — the leadership half of this role is proven; the SaaS CS playbook is what I am deliberately moving into, with your team.'"]}],
+qs:[
+{q:"n8n differentiates from Zapier mainly by…",o:["Self-hosting, data control, cost at volume, AI agents","Being a CRM","Replacing email","Only working offline"],a:0,e:"From your AI 5 lesson."},
+{q:"Asked 'have you used n8n?', you say…",o:["Not yet — declared honestly; AI daily, learning the product now","Yes, expert for years","Automation is not important","Only Zapier, professionally"],a:0,e:"Honesty plus a concrete ramp plan."},
+{q:"First 90 days leading their EMEA CS team?",o:["Listen: customers, team, data; then priorities, rhythms, hiring plan","Reorganise everything week one","Only hire","Wait six months"],a:0,e:"Diagnose before prescribing."},
+{q:"Your hiring proof point?",o:["30+ people hired and onboarded across markets and languages","Never hired anyone","Hired 200 engineers","Only interviewed once"],a:0,e:"Real number, use it."},
+{q:"A CSM on your team has red accounts and hides it. You…",o:["Coaching conversation, joint account review, clear next steps and support","Fire immediately","Ignore it","Take the accounts silently"],a:0,e:"Coach, inspect, support — your QA loop applied to people."}],
+src:[["n8n","https://n8n.io/"],["n8n docs","https://docs.n8n.io/"]]},
+{id:"j3",stage:"Job prep",title:"Tremendous: payouts at scale",ico:"deal",cards:[
+{h:"What Tremendous does",p:["Tremendous is a payouts and rewards platform: companies send money, gift cards and incentives to people around the world through one system and API.","The role: Senior CSM, International, remote from Spain (€85–140k band). You declared relocating to Spain — wife is Spanish, Hungarian residence permit until 2031."]},
+{h:"Why you fit",p:["International by default: five markets, native Portuguese, fluent English and Hebrew, excellent Spanish — a genuinely international book is your home turf.","Bloomberg analyst background (2019–2022): financially literate, demanding professional clients, data-heavy conversations. Payments customers respect that.","Onboarding and stakeholder orchestration at scale: 30+ onboarded, escalations across cultures."]},
+{h:"Likely questions",p:["<b>Why payments/rewards?</b> Money movement is trust plus operations: accuracy, compliance, clear communication when something is delayed. Your escalation discipline maps directly.","<b>A payout fails for a key customer. What do you do?</b> Verify facts, communicate proactively with timeline, coordinate internally, follow up until resolved, then prevent recurrence.","<b>Why Spain?</b> Simple and true: you would love to move, your wife is Spanish, and the paperwork path is clear."]},
+{h:"The objection: no CS portfolio",p:["'No formal CS portfolio or payments background yet. What I bring is multi-market customer ownership, structured onboarding, stakeholder management and calm handling of complex, money-adjacent situations — plus Bloomberg-grade client rigour.'"]}],
+qs:[
+{q:"Tremendous helps companies…",o:["Send payouts, rewards and incentives globally","Host surveys","Manage access","Edit video"],a:0,e:"Payouts and rewards platform."},
+{q:"Your finance-adjacent proof?",o:["International Financial Market Analyst at Bloomberg, 2019–2022","Owned a payments book","CFO experience","Crypto trading"],a:0,e:"Real and relevant."},
+{q:"A payout is delayed and the customer is angry. Best first step?",o:["Verify status, communicate proactively with a timeline and owner","Wait until they chase again","Blame the bank immediately","Offer a discount first"],a:0,e:"Facts, ownership, communication."},
+{q:"Why relocate to Spain?",o:["Wife is Spanish, you want the move, residence path is clear","Random choice","Only for salary","You already live there"],a:0,e:"True, simple, committed."},
+{q:"Expected salary framing?",o:["Within the advertised €85–140k Spain band, based on total package","Below band to be safe","Double the band","Refuse to discuss ever"],a:0,e:"Anchor on their band."}],
+src:[["Tremendous","https://www.tremendous.com/"]]},
+{id:"j4",stage:"Job prep",title:"Formbricks: founding CSM",ico:"chat",cards:[
+{h:"What Formbricks does",p:["Formbricks is an open-source experience management platform: surveys and feedback collection that companies can self-host, with privacy and data control as selling points.","The role: Founding Customer Success Manager, Europe remote, €90–110k + equity — build the CS function and playbook, reporting close to the CEO."]},
+{h:"Why you fit",p:["Building functions is your story: onboarding, quality, coaching and escalation routines across five markets, built and run by you.","Rio 2016 operations supervisor: complex, deadline-driven, multi-stakeholder delivery — founding-role energy.","MBA (FGV) plus SDA Bocconi leadership program: you can talk strategy with a CEO, not only tickets."]},
+{h:"Likely questions",p:["<b>First 90 days as founding CSM?</b> Talk to every customer, map onboarding and health signals, define the playbook v1, set renewal tracking, report weekly to the CEO.","<b>XM background?</b> Honest: no Qualtrics/Medallia. Voice-of-customer through escalations, quality monitoring and cross-functional feedback — and fast ramp on the product.","<b>Technical topics (APIs, SSO, webhooks)?</b> Basic literacy, honest limits, ramp with engineering. Never bluff."]},
+{h:"The objection: seniority/domain gap",p:["You already answered honestly in the form (under 3 years enterprise SaaS CS, no XM platform, no German). Stay consistent: 'You are hiring a builder and leader; I bring people leadership, stakeholder orchestration and customer ownership, and I will ramp on XM and technical rollouts with your team.'"]}],
+qs:[
+{q:"Formbricks is…",o:["Open-source experience management / surveys, self-hostable","A bank","An access manager","A video CDN"],a:0,e:"Feedback and XM, privacy-first."},
+{q:"Founding CSM first priority?",o:["Know every customer, define onboarding, health and renewal routines v1","Hire ten people","Buy a CS platform immediately","Redesign the logo"],a:0,e:"Playbook from real customers."},
+{q:"Your XM answer?",o:["No XM platform yet; VoC via escalations and quality routines, fast ramp","Ten years of Qualtrics","XM is useless","Certified Medallia expert"],a:0,e:"Consistent with your application."},
+{q:"German skills?",o:["None — declared honestly; PT/EN/HE/ES/IT/FR instead","Native German","Business fluent","Learning secretly"],a:0,e:"Never bluff languages."},
+{q:"Compensation you stated?",o:["Around €95–100k base within the €90–110k band, plus equity","€40k","€200k","Whatever, no preference"],a:0,e:"Stay consistent with the form."}],
+src:[["Formbricks","https://formbricks.com/"]]},
+{id:"j5",stage:"Job prep",title:"NPAW: video analytics",ico:"present",cards:[
+{h:"What NPAW does",p:["NPAW (Nice People At Work) provides video analytics and intelligence for streaming services: quality of experience, audience behaviour and performance data for media companies.","The role: CSM, hybrid Barcelona/Madrid. You declared eligibility to work in Spain and €70–90k expectations."]},
+{h:"Why you fit",p:["Data-driven customer work: Bloomberg analyst past plus running a team on quality and service routines today.","Spain is the plan, not a compromise: wife Spanish, excellent Spanish, you already lead a Spanish-market team (~1 year).","Multi-market stakeholder management across five countries and languages."]},
+{h:"Likely questions",p:["<b>Media industry experience?</b> You answered No in the form. Bridge: Esporte Interativo press office internship (2015–2016) and Rio 2016 — media-adjacent, deadline-driven; then data rigour from Bloomberg.","<b>How do you run a QBR with data?</b> Goals recap, results vs goals, risks, next plan — customer talks half the time. (Your Advanced 3 lesson.)","<b>Barcelona or Madrid?</b> You selected both. Have a real preference ready and reasons."]},
+{h:"The objection: no SaaS renewals",p:["Same honest bridge: customer ownership, onboarding, escalations, quality routines; renewals and expansion are the deliberate next step, with a clear playbook for learning their book fast."]}],
+qs:[
+{q:"NPAW sells…",o:["Video analytics / streaming intelligence","Gift cards","Access management","Surveys"],a:0,e:"Quality of experience and audience data."},
+{q:"Media experience answer?",o:["No direct media SaaS; Esporte Interativo and Rio 2016 are media-adjacent","Ten years in streaming","Former TV executive","None and no bridge"],a:0,e:"Honest with a bridge."},
+{q:"Strong QBR structure?",o:["Goals, results, risks, next plan — customer talks plenty","Feature dump","Only good news","Read the dashboard aloud"],a:0,e:"From Advanced 3."},
+{q:"Salary expectation you declared?",o:["€70–90k gross per year","€30k","€150k","Undeclared"],a:0,e:"Consistency matters."},
+{q:"Why Spain, why NPAW?",o:["Relocating to Spain by choice; data-driven product, international customers","Any job anywhere","Only remote, never hybrid","Barcelona is a holiday"],a:0,e:"Commitment plus fit."}],
+src:[["NPAW","https://npaw.com/"]]},
+{id:"j6",stage:"Job prep",title:"SatrioCS: recruiter round",ico:"compass",cards:[
+{h:"What this is",p:["SatrioCS is a recruiter (Satrio Consulting). The employer is unnamed: construction/infrastructure technology, CSM for EMEA, estimated €75–90k. First calls are with the recruiter — your job is to be easy to put forward.","You declared: current salary confidential, expected €75–85k, notice 30 days, EU residence permit (Hungary, until 2031)."]},
+{h:"Why you fit",p:["Mobilisation, onboarding and training across countries is literally your current job: 17 people, five markets, 30+ onboarded.","Language profile for EMEA: native Portuguese, fluent English and Hebrew, excellent Spanish, plus Italian and French.","Partnering with sales/AEs on adoption and expansion maps to your cross-functional work today."]},
+{h:"Likely questions",p:["<b>Who is the employer / what exactly is the product?</b> Ask them: sector, book size, segment, why the role is open, salary band confirmation. A recruiter call is two-way diligence.","<b>Construction tech experience?</b> None — say so, bridge with complex operations (Rio 2016) and multi-site stakeholder work.","<b>Salary?</b> Hold the line: confidential current, €75–85k expected, negotiation based on the role's band."]},
+{h:"The objection: unnamed employer, unverified salary",p:["Treat estimates as estimates. Before any final stage, confirm employer, contract location, band and book. Enthusiasm yes, blind commitment no."]}],
+qs:[
+{q:"SatrioCS is…",o:["A recruiter; employer unnamed, construction tech","The product company itself","A bank","A survey tool"],a:0,e:"Recruiter round first."},
+{q:"Current salary answer?",o:["Confidential; negotiate on the role's band","Invent a higher number","Exact payslip details","Apologise"],a:0,e:"As declared in the form."},
+{q:"Expected salary you declared?",o:["€75–85k per year gross","€40k","€120k","No expectation"],a:0,e:"Stay consistent."},
+{q:"Notice period?",o:["30 days","Immediately","Six months","Unknown"],a:0,e:"Declared and true."},
+{q:"Best recruiter-call move?",o:["Ask about employer, book, segment, band and why the role is open","Accept everything blindly","Only talk about yourself","Demand an offer"],a:0,e:"Two-way diligence."}],
+src:[["SatrioCS","https://apply.satriocs.com/jobs/1348"]]},
+{id:"star",stage:"Interview",title:"STAR story bank",ico:"star",drill:true,cards:[
+{h:"Your reusable stories",p:["Eight real stories that answer most CSM interview questions. Practise each out loud in under two minutes: <b>S</b>ituation, <b>T</b>ask, <b>A</b>ction, <b>R</b>esult.","Where you see [your real number], insert a figure only you know. Never invent one in the room."]}],
+qs:[
+{q:"Story: leading the Hebrew/Israel team since Sep 2023. When do you use it?",m:["S: Took over the Hebrew/Israel team in Sep 2023 and have led it continuously since — your longest-running team.","T: Keep service consistent for Israeli customers, in Hebrew, through change.","A: Coaching rhythms, quality sampling, escalation ownership, cross-functional follow-through. [Add one concrete change you made.]","R: Deepest know-how in your operation and where you are most valued. [Your real number: team size, tenure, quality trend.]"],t:"Use for: Cerby, cultural fluency, consistency, ownership."},
+{q:"Story: hiring and onboarding 30+ people. When do you use it?",m:["S: Five markets, constant hiring across languages.","T: Ramp new joiners to quality fast without dropping service.","A: Structured onboarding, training, buddying, quality checks, coaching plans.","R: 30+ hired and onboarded. [Your real number: ramp time or quality after onboarding.]"],t:"Use for: n8n/Formbricks building teams, onboarding customers, scale."},
+{q:"Story: promoted twice in 18 months. When do you use it?",m:["S: Joined doTERRA Mar 2022 as a representative.","T: Earn trust, then lead.","A: Senior agent Sep 2022, team lead Sep 2023 — frontline credibility plus process thinking.","R: Lead 17 people across five markets today."],t:"Use for: tell me about yourself, growth mindset, why CS now."},
+{q:"Story: a hard escalation you owned. When do you use it?",m:["S: [Pick a real escalated case: who, what was at stake.]","T: Keep the customer and fix the cause.","A: Listened, root cause, plan with dates and owners, involved the right team, followed up.","R: [Your real outcome and number.]"],t:"Use for: unhappy customer, churn save, difficult conversations."},
+{q:"Story: Bloomberg demanding clients (2019–2022). When do you use it?",m:["S: International Financial Market Analyst serving professional clients.","T: Accuracy and speed with data-heavy, demanding stakeholders.","A: Structured analysis, clear communication, calm under pressure.","R: Data-driven habits you still use running quality routines."],t:"Use for: Tremendous/NPAW data rigour, executive stakeholders."},
+{q:"Story: Rio 2016 operations. When do you use it?",m:["S: Supervisor, Olympic/Paralympic Village operations, Jul–Sep 2016.","T: Daily services running for a fixed, immovable deadline.","A: Staff supervision, issue resolution, coordination across functional areas.","R: Delivered under global scrutiny. [Your real scale number.]"],t:"Use for: founding roles, complex onboarding, stakeholder orchestration."},
+{q:"Story: AI in your daily work. When do you use it?",m:["S: You use AI tools every day at work.","T: Speed and quality across languages and a 17-person team.","A: Drafting/refining communications, summarising cases and meetings, coaching material, process docs. Rule: AI drafts, you decide.","R: [Your real number: time saved per week.]"],t:"Use for: n8n, AI questions, supervising AI agents."},
+{q:"Story: relocating to Spain. When do you use it?",m:["S: Based in Budapest; wife is Spanish.","T: Move your life and career to Spain for the right role.","A: Hungarian residence permit valid until 2031; family member of an EU citizen; notice period 30 days.","R: Clear, committed relocation — not a maybe."],t:"Use for: Tremendous, NPAW, any Spain role. Keep it simple and warm."}],
+src:[]}];
 
 const ICO={flag:'<path d="M7 3v18M7 4h11l-3 4 3 4H7"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',rocket:'<path d="M12 15l-3-3c1-5 5-9 11-9 0 6-4 10-9 11zM9 12l-4 1 2-4M12 15l-1 4 4-2M6 17c-1 1-2 3-2 3s2-1 3-2"/>',heart:'<path d="M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/><path d="M5 11h4l2-3 2 5 2-2h4"/>',shield:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M8 12l3 3 5-6"/>',people:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M15 14c3 0 6 2 6 5"/>',up:'<path d="M4 18l6-6 4 4 7-8"/><path d="M15 8h6v6"/>',layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',wrench:'<path d="M14 6a4 4 0 0 0 5 5l-9 9a2 2 0 0 1-3-3l9-9a4 4 0 0 0-2-2z"/>',db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 2 4 3 8 3s8-1 8-3V5M4 12c0 2 4 3 8 3s8-1 8-3"/>',grid:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><path d="M17 14v6M14 17h6"/>',table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>',fire:'<path d="M12 21c-4 0-7-3-7-7 0-4 4-6 4-10 3 2 5 5 5 8 1-1 2-2 2-4 2 2 3 4 3 6 0 4-3 7-7 7z"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',deal:'<path d="M3 12l4-4 4 2 3-2 7 5-4 4-3-2-2 2-4-3z"/><path d="M3 12l3 3M21 13l-3 3"/>',present:'<rect x="3" y="4" width="18" height="12" rx="1"/><path d="M12 16v4M8 20h8M7 12l3-3 3 2 4-4"/>',gauge:'<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><circle cx="12" cy="17" r="1.5"/>',clock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',compass:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',play:'<path d="M8 5v14l11-7z" fill="currentColor"/>',spark:'<path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM19 15l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/>',flow:'<path d="M4 5h5v5H4zM15 14h5v5h-5zM9 7.5h3a2 2 0 0 1 2 2v5a2 2 0 0 0 2 2"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',check:'<path d="M5 12l5 5 9-10"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>`;
@@ -506,10 +605,23 @@ const KEY="cs-trainer-v1";
 const day=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const yday=()=>{const d=new Date();d.setDate(d.getDate()-1);return day(d)};
 const GOAL=50;
-let S={xp:0,done:{},streak:0,last:"",dayDate:"",dayXp:0,wrong:[]};
+let S={xp:0,done:{},streak:0,last:"",dayDate:"",dayXp:0,wrong:[],srs:{}};
 try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
 const persist=async()=>{
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+};
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return day(d)};
+const migrateSrs=()=>{if(!Array.isArray(S.wrong))S.wrong=[];S.wrong=[...new Set(S.wrong)];if(!S.srs||typeof S.srs!=="object")S.srs={};S.wrong.forEach(id=>{if(!S.srs[id])S.srs[id]={stage:0,due:day()}});Object.keys(S.srs).forEach(id=>{if(!S.wrong.includes(id))delete S.srs[id]})};
+migrateSrs();
+const srsDue=()=>S.wrong.filter(id=>(S.srs[id]?.due||day())<=day()).length;
+const srsAnswer=(id,ok,inReview)=>{
+  migrateSrs();
+  if(!ok){if(!S.wrong.includes(id))S.wrong.push(id);S.srs[id]={stage:0,due:addDays(1)};return "Saved for review tomorrow."}
+  if(!S.wrong.includes(id))return "";
+  const stage=S.srs[id]?.stage||0;
+  if(stage>=2){S.wrong=S.wrong.filter(x=>x!==id);delete S.srs[id];if(inReview){S.fixed=(S.fixed||0)+1;bump("fixed")}return "Review complete: this one has graduated."}
+  const wait=stage===0?3:7;S.srs[id]={stage:stage+1,due:addDays(wait)};
+  return "Next review in "+wait+" days.";
 };
 const streakNow=()=>S.last===day()||S.last===yday()?S.streak:0;
 const todayXp=()=>S.dayDate===day()?S.dayXp:0;
@@ -559,6 +671,7 @@ const shuffle=a=>{const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.f
 
 let L=null;
 let ro=null;
+let speakCleanup=null;
 function home(){
   if(TMR){clearInterval(TMR);TMR=null}
   L=null;inSet=false;hush();
@@ -569,7 +682,7 @@ function home(){
   <div class="stats">
     <div class="st fire"><b>${st} day${st===1?"":"s"}</b><span>Streak</span></div>
     <div class="st"><b>${S.xp} XP</b><span>Level ${lvl}</span></div>
-    <div class="st"><b>${Math.min(tx,GOAL)}/${GOAL}</b><span>Today's goal</span></div>
+    <div class="st"><b>${tx}/${GOAL}</b><span>Today's goal</span></div>
     <div class="st"><b>${B.filter(got).length}/${B.length}</b><span>Badges</span></div>
   </div>
   <div class="lvl"><span>Level ${lvl}</span><div class="bar"><i style="width:${into}%"></i></div><span>${100-into} XP to level ${lvl+1}</span></div>
@@ -582,7 +695,7 @@ function home(){
    <button class="btn ghost" id="gls">Glossary</button>
    <button class="btn ghost" id="prm">Prompts</button>
    <button class="btn ghost" id="set">Settings</button>
-   <button class="btn ghost" id="rev" ${S.wrong.length?"":"disabled"}>Review mistakes (${S.wrong.length})</button>
+   <button class="btn ghost" id="rev" ${S.wrong.length?"":"disabled"}>Review due: ${srsDue()}${S.wrong.length>srsDue()?" ("+S.wrong.length+" saved)":""}</button>
   </div>
   ${weekHtml()}
   <h3 style="margin:14px 0 0">Challenges</h3>
@@ -863,7 +976,7 @@ const SIMS=[
 {q:"They ask: \"How do we know it won't happen again?\" You offer…",c:[["A weekly review: sample of conversations, CSAT on AI chats, handoff rate and any policy errors, shared with them for 4 weeks.",2,"Human in the loop, with numbers they can see."],["A promise that it won't happen again.",0,"Nobody can promise that about AI. Show how you'll watch it."],["A link to the AI product documentation.",1,"Useful background, but it doesn't answer their worry."]]},
 {q:"Four weeks later: no policy errors, the agent resolves 62% of chats and CSAT is stable. Renewal is in 3 months. What now?",c:[["Show the results to the economic buyer: hours saved, cost per contact, CSAT, and the safety process. Then plan the next use case.",2,"You turned an incident into proven value and a growth path."],["Say nothing. No news is good news.",1,"Calm, but you miss the chance to show value before renewal."],["Push them to automate everything now.",0,"Too fast after an incident: earn trust step by step."]]}]}];
 let TMR=null;
-const pool=()=>M.filter(m=>!m.drill).flatMap(m=>m.qs.map((q,i)=>({q,id:qid(m,i),m})));
+const pool=()=>M.filter(m=>!m.drill).flatMap(m=>m.qs.map((q,i)=>({q,id:qid(m,i),m})).filter(x=>!x.q.num));
 const seeded=(arr,seed)=>{let s=seed%2147483647||1;const r=arr.slice();for(let i=r.length-1;i>0;i--){s=s*16807%2147483647;const j=s%(i+1);[r[i],r[j]]=[r[j],r[i]]}return r};
 const doneToday=()=>S.dailyDate===day();
 function daily(){
@@ -885,7 +998,7 @@ function speed(){
     const x=L.items[L.i%L.items.length],ord=shuffle(x.q.o.map((_,j)=>j));
     app.innerHTML=`<div class="lesson"><div class="lhead"><button class="x" id="quit" aria-label="Stop">×</button><span class="score">Score ${L.right}</span><div class="prog"><i style="width:${Math.max(0,(L.end-Date.now())/600)}%"></i></div><span class="timer" id="tm">${Math.ceil((L.end-Date.now())/1000)}s</span></div>
     <p class="kicker">Speed round · tap fast</p><h2>${x.q.q}</h2><div class="opts">${ord.map(j=>`<button class="opt" data-j="${j}">${x.q.o[j]}</button>`).join("")}</div></div>`;
-    document.getElementById("quit").onclick=()=>{clearInterval(TMR);TMR=null;home()};
+    document.getElementById("quit").onclick=()=>{clearInterval(TMR);TMR=null;S.speedBest=Math.max(S.speedBest||0,L.right);bump("speedMax",L.right,true);questCheck();persist();home()};
     let lock=false;
     document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
       if(lock)return;lock=true;const j=+b.dataset.j,ok=j===x.q.a;L.total++;
@@ -900,7 +1013,7 @@ function sims(){
   if(ro){ro.disconnect();ro=null}
   inSet=false;L=null;hush();
   app.innerHTML=`<div class="lesson"><div class="lhead"><button class="x" id="quit" aria-label="Back">×</button><h2 style="margin:0">Customer simulations</h2></div>
-  <p class="note" style="margin-bottom:14px">Real situations, your decisions. Each choice changes the outcome. Aim for the best result in all four.</p>
+  <p class="note" style="margin-bottom:14px">Real situations, your decisions. Each choice changes the outcome. Aim for the best result in all ${SIMS.length}.</p>
   <div class="slist">${SIMS.map(x=>{const b=(S.sims||{})[x.id];return `<button class="si" data-s="${x.id}"><b>${x.title}</b><span>${x.brief}</span><em>${b==null?"Not played yet":"Best: "+outcome(x,b)+" ("+b+"/8)"}</em></button>`}).join("")}</div></div>`;
   document.getElementById("quit").onclick=home;
   document.querySelectorAll(".si").forEach(b=>b.onclick=()=>sim(SIMS.find(x=>x.id===b.dataset.s)));
@@ -982,7 +1095,7 @@ const questCheck=()=>{
   return any;
 };
 const weekHtml=()=>{const w=wk(),qs=quests(),n=w.done.length,dl=daysLeft();
-  return `<div class="week"><div class="wh"><h3>This week's goals</h3><small>${n}/${qs.length} done · resets in ${dl} day${dl===1?"":"s"}</small></div>
+  return `<div class="week"><div class="wh"><h3>This week's goals</h3><small>${n}/${qs.length} done · ${dl} day${dl===1?"":"s"} left this week · new goals Monday</small></div>
   <div class="ql">${qs.map(q=>{const v=Math.min(w.c[q.k]||0,q.g),d=w.done.includes(q.id);return `<div class="qi ${d?"done":""}"><span class="qc">${d?svg("check"):""}</span><b>${q.t}</b><span class="rw">+${q.r} XP</span><div class="pb"><i style="width:${Math.round(v/q.g*100)}%"></i></div></div>`}).join("")}</div>
   <div class="chest"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="4" y="14" width="28" height="18" rx="3" fill="${w.chest?"#d9a400":"var(--line)"}"/><path d="M4 16c0-6 4-10 14-10s14 4 14 10z" fill="${w.chest?"#ffd54a":"var(--line)"}"/><rect x="15" y="15" width="6" height="7" rx="1" fill="${w.chest?"#8a6a00":"var(--soft)"}"/></svg><span>${w.chest?"Weekly chest claimed":"Finish all "+qs.length+" for a <b>+"+CHEST+" XP</b> chest"}</span><div class="pb"><i style="width:${Math.round(n/qs.length*100)}%"></i></div></div></div>`};
 const VIDS={
@@ -1090,6 +1203,8 @@ function settings(){
    <div class="row"><div class="sw"><label for="pitch">Voice depth</label><span class="val" id="pv">${PITCH().toFixed(2)}</span></div><input type="range" id="pitch" min="0.5" max="1.5" step="0.05" value="${PITCH()}" ${pOn?"":"disabled"}><div class="rg"><span>Deeper</span><span>Higher</span></div><p class="sub">${pOn?"Lower values give a deeper, calmer voice.":"Depth works with the device voices, not with Claude voices."}</p></div>
    <button class="btn" id="test">Test the voice</button>
    <div class="row"><div class="sw"><span class="h">Sound effects</span><button class="tg" id="snd" aria-pressed="${!S.mute}">${S.mute?"Off":"On"}</button></div></div>
+   <div class="row"><span class="h">Your progress</span><p class="sub">Progress is saved on this device. Export a backup file to move it to another browser or phone, or import one here.</p><div class="sw" style="flex-wrap:wrap"><button class="btn ghost" id="exp">Export progress</button><button class="btn ghost" id="imp">Import progress</button><input type="file" id="impf" accept="application/json,.json" hidden></div><p class="sub" id="impmsg" role="status"></p></div>
+   <div class="row"><span class="h">Reset progress</span><p class="sub">Clears XP, streak, badges, lesson scores and review schedule on this device. Voice and sound settings are kept.</p><div><button class="btn ghost" id="rst">Reset progress…</button></div></div>
    <div class="row"><span class="h">Want a different voice on Android?</span><p class="sub">Phone settings → System → Languages → Text-to-speech output → Google engine → settings → Install voice data → English. Some English voices there are male; choose one, then reopen the app.</p></div>
   </div></div>`;
   const g=id=>document.getElementById(id);
@@ -1102,30 +1217,55 @@ function settings(){
   g("pitch").oninput=e=>{S.pitch=+e.target.value;g("pv").textContent=S.pitch.toFixed(2)};
   g("pitch").onchange=()=>{persist();say(SAMPLE,true)};
   g("test").onclick=()=>say(SAMPLE,true);
+  g("exp").onclick=()=>{
+    const blob=new Blob([JSON.stringify({app:"cs-trainer",version:1,exported:new Date().toISOString(),state:S},null,2)],{type:"application/json"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="cs-trainer-progress-"+day()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  };
+  g("imp").onclick=()=>g("impf").click();
+  g("impf").onchange=e=>{
+    const f=e.target.files&&e.target.files[0];if(!f)return;
+    f.text().then(t=>{
+      let data;try{data=JSON.parse(t)}catch(err){g("impmsg").textContent="That file is not valid JSON.";return}
+      const st=data&&data.state?data.state:data;
+      if(!st||typeof st!=="object"||typeof st.xp!=="number"||!st.done||typeof st.done!=="object"){g("impmsg").textContent="That doesn't look like a CS Trainer progress file.";return}
+      if(!confirm("Replace the progress on this device with the imported file?"))return;
+      S=Object.assign({xp:0,done:{},streak:0,last:"",dayDate:"",dayXp:0,wrong:[],srs:{}},st);migrateSrs();persist();home();toast("Progress imported","Welcome back");
+    }).catch(()=>{g("impmsg").textContent="Could not read that file."});
+  };
+  g("rst").onclick=()=>{
+    if(!confirm("Reset all progress on this device? XP, streak, badges and scores will be cleared."))return;
+    if(!confirm("Are you sure? This cannot be undone unless you exported a backup first."))return;
+    const keep={narr:S.narr,voice:S.voice,rate:S.rate,pitch:S.pitch,mute:S.mute};
+    S=Object.assign({xp:0,done:{},streak:0,last:"",dayDate:"",dayXp:0,wrong:[],srs:{}},keep);
+    try{localStorage.removeItem(KEY)}catch(e){}
+    persist();home();toast("Progress reset","Fresh start");
+  };
   window.scrollTo(0,0);
 }
 function start(m){
   if(ro){ro.disconnect();ro=null}
   const kt=m.drill?[]:termsIn(m.cards.map(c=>c.h+". "+c.p.join(" ")).join(" ")).slice(0,8);
-  const steps=(kt.length?[{k:"terms",kt}]:[]).concat(m.cards.map(c=>({k:"card",c}))).concat(m.qs.map((q,i)=>({k:m.drill?"drill":"q",q,id:qid(m,i),ord:m.drill?null:shuffle(q.o.map((_,j)=>j))})));
+  const steps=(kt.length?[{k:"terms",kt}]:[]).concat(m.cards.map(c=>({k:"card",c}))).concat(m.qs.map((q,i)=>({k:m.drill?"drill":"q",q,id:qid(m,i),ord:(m.drill||q.num)?null:shuffle(q.o.map((_,j)=>j))})));
   L={m,steps,i:0,right:0,total:m.qs.length,xp:0,mode:"lesson"};
   step();window.scrollTo(0,0);
 }
 function review(){
   if(ro){ro.disconnect();ro=null}
-  const items=S.wrong.map(findQ).filter(Boolean).slice(0,10);
-  if(!items.length){S.wrong=[];persist();home();return}
-  L={m:{title:"Review mistakes",stage:"Review",src:[]},steps:items.map(x=>({k:"q",q:x.q,id:qid(x.m,x.i),ord:shuffle(x.q.o.map((_,j)=>j))})),i:0,right:0,total:items.length,xp:0,mode:"review"};
+  migrateSrs();
+  const items=S.wrong.map(findQ).filter(Boolean).sort((a,b)=>String(S.srs[qid(a.m,a.i)]?.due||"").localeCompare(String(S.srs[qid(b.m,b.i)]?.due||""))).slice(0,10);
+  if(!items.length){S.wrong=[];S.srs={};persist();home();return}
+  L={m:{title:"Review mistakes",stage:"Review",src:[]},steps:items.map(x=>({k:"q",q:x.q,id:qid(x.m,x.i),ord:x.q.num?null:shuffle(x.q.o.map((_,j)=>j))})),i:0,right:0,total:items.length,xp:0,mode:"review"};
   step();window.scrollTo(0,0);
 }
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function shell(inner,foot){
   const pct=Math.round(L.i/L.steps.length*100);
   app.innerHTML=`<div class="lesson"><div class="lhead"><button class="x" id="quit" aria-label="Close lesson">×</button><div class="prog"><i style="width:${pct}%"></i></div><button class="x" id="hear" aria-label="Read aloud again"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14"/></svg></button></div>${inner}</div><div class="foot" id="foot"><div class="in">${foot}</div></div>`;
-  document.getElementById("quit").onclick=()=>{persist();home()};
+  document.getElementById("quit").onclick=()=>{if(speakCleanup)speakCleanup();persist();home()};
   document.getElementById("hear").onclick=()=>say(L.said||"",true);
 }
 function step(){
+  if(speakCleanup)speakCleanup();
   const s=L.steps[L.i];
   if(!s)return finish();
   const seen=new Set();
@@ -1138,7 +1278,39 @@ function step(){
     say(s.c.h+". "+s.c.p.join(" ")+(s.c.f?" "+s.c.f:""));
     document.getElementById("nx").onclick=()=>{L.i++;step()};
   }else if(s.k==="drill"){
-    shell(`<p class="kicker">Interview practice</p><h2>${linkify(s.q.q,seen)}</h2><p class="note">Answer out loud first, as if the interviewer is listening.</p><div id="mod"></div>`,`<span class="note">Ready?</span><button class="btn" id="show">Show model outline</button>`);
+    shell(`<p class="kicker">${esc(L.m.title)}</p><h2>${linkify(s.q.q,seen)}</h2><p class="note">Answer out loud first, as if the interviewer is listening. Aim for 90 seconds.</p>
+    <div class="speak"><div class="tm" id="dtm">1:30</div><div class="btns"><button class="btn ghost" id="dt">Start timer</button><button class="btn ghost" id="dtr">Reset</button><button class="btn ghost" id="drec">● Record</button></div><audio id="dau" controls hidden></audio><p class="note" id="dmsg">Recording stays on this device and is never uploaded.</p></div><div id="mod"></div>`,`<span class="note">Ready?</span><button class="btn" id="show">Show model outline</button>`);
+    {
+      let left=90,timer=null,rec=null,stream=null,chunks=[],url=null;
+      const tm=document.getElementById("dtm"),dt=document.getElementById("dt"),drec=document.getElementById("drec"),dau=document.getElementById("dau"),dmsg=document.getElementById("dmsg");
+      const fmt=()=>{tm.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0")};
+      const stopTimer=()=>{if(timer){clearInterval(timer);timer=null}dt.textContent=left>0&&left<90?"Resume timer":"Start timer"};
+      const stopRec=()=>{if(rec&&rec.state!=="inactive")rec.stop()};
+      speakCleanup=()=>{stopTimer();stopRec();if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;if(url)URL.revokeObjectURL(url);url=null;speakCleanup=null};
+      dt.onclick=()=>{
+        if(timer){stopTimer();return}
+        if(left<=0)left=90;
+        dt.textContent="Pause timer";hush();
+        timer=setInterval(()=>{left--;fmt();if(left<=0){left=0;fmt();stopTimer();stopRec();snd("done");dmsg.textContent="Time. Wrap up with your result and why this company."}},1000);
+      };
+      document.getElementById("dtr").onclick=()=>{stopTimer();left=90;fmt();dt.textContent="Start timer"};
+      drec.onclick=async()=>{
+        if(rec&&rec.state==="recording"){stopRec();return}
+        if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==="undefined"){dmsg.textContent="Recording isn't available in this browser. The timer still works: answer out loud.";return}
+        try{
+          stream=await navigator.mediaDevices.getUserMedia({audio:true});
+          chunks=[];rec=new MediaRecorder(stream);
+          rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+          rec.onstop=()=>{
+            if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
+            drec.textContent="● Record again";
+            if(chunks.length){if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType||"audio/webm"}));dau.src=url;dau.hidden=false;dmsg.textContent="Listen back: did you use STAR and end with a real number?"}
+          };
+          rec.start();drec.textContent="■ Stop recording";dmsg.textContent="Recording… speak your answer.";
+          if(!timer&&left===90)dt.click();
+        }catch(e){dmsg.textContent="Microphone permission was denied or unavailable. The timer still works: answer out loud."}
+      };
+    }
     say("Interview question. "+s.q.q+" Answer out loud, then open the model outline.");
     document.getElementById("show").onclick=()=>{
       say("Model outline. "+s.q.m.join(" ")+" Tip: "+s.q.t);
@@ -1149,20 +1321,24 @@ function step(){
     };
   }else{
     let sel=null;
-    shell(`<p class="kicker">${L.mode==="review"?"Review":"Quiz"} · ${esc(L.m.title)}</p><h2>${linkify(s.q.q,seen)}</h2><div class="opts">${s.ord.map(j=>`<button class="opt" data-j="${j}">${s.q.o[j]}</button>`).join("")}</div>`,`<span class="note">Pick an answer</span><button class="btn" id="chk" disabled>Check</button>`);
+    const isNum=!!s.q.num;
+    shell(`<p class="kicker">${L.mode==="review"?"Review":"Quiz"} · ${esc(L.m.title)}</p><h2>${linkify(s.q.q,seen)}</h2>${isNum?`<div class="numin"><input id="numin" type="number" inputmode="decimal" step="any" aria-label="Your answer"><span>${s.q.unit||""}</span></div><p class="note" style="margin-top:10px">Work it out, then type the number.</p>`:`<div class="opts">${s.ord.map(j=>`<button class="opt" data-j="${j}">${s.q.o[j]}</button>`).join("")}</div>`}`,`<span class="note">${isNum?"Type your answer":"Pick an answer"}</span><button class="btn" id="chk" disabled>Check</button>`);
     say(s.q.q);
-    const opts=[...document.querySelectorAll(".opt")],chk=document.getElementById("chk");
+    const opts=[...document.querySelectorAll(".opt")],chk=document.getElementById("chk"),numin=document.getElementById("numin");
+    const answerText=isNum?(s.q.ans+(s.q.unit||"")):s.q.o[s.q.a];
     opts.forEach(b=>b.onclick=()=>{if(sel==="locked")return;opts.forEach(o=>o.classList.remove("sel"));b.classList.add("sel");sel=+b.dataset.j;chk.disabled=false});
+    if(numin){numin.oninput=()=>{sel=numin.value.trim()===""?null:parseFloat(numin.value.replace(",","."));chk.disabled=sel===null||Number.isNaN(sel)};numin.onkeydown=e=>{if(e.key==="Enter"&&!chk.disabled)chk.click()};setTimeout(()=>numin.focus(),50)}
     chk.onclick=()=>{
       if(sel===null||sel==="locked")return;
-      const ok=sel===s.q.a;
-      opts.forEach(o=>{const j=+o.dataset.j;if(j===s.q.a)o.classList.add("ok");else if(j===sel)o.classList.add("no")});
-      sel="locked";snd(ok?"ok":"bad");hush();const cur=L;setTimeout(()=>L===cur&&L.steps[L.i]===s&&say((ok?"Correct! ":"Not quite. The answer is: "+s.q.o[s.q.a]+". ")+s.q.e),450);
-      if(ok){L.right++;addXp(10);L.xp+=10;if(L.mode==="review"&&S.wrong.includes(s.id)){S.fixed=(S.fixed||0)+1;bump("fixed")}S.wrong=S.wrong.filter(x=>x!==s.id)}
-      else if(!S.wrong.includes(s.id))S.wrong.push(s.id);
+      const ok=isNum?Math.abs(sel-s.q.ans)<=(s.q.tol??.5):sel===s.q.a;
+      if(isNum){numin.disabled=true;numin.classList.add(ok?"ok":"no")}
+      else opts.forEach(o=>{const j=+o.dataset.j;if(j===s.q.a)o.classList.add("ok");else if(j===sel)o.classList.add("no")});
+      sel="locked";snd(ok?"ok":"bad");hush();const cur=L;setTimeout(()=>L===cur&&L.steps[L.i]===s&&say((ok?"Correct! ":"Not quite. The answer is: "+answerText+". ")+s.q.e),450);
+      if(ok){L.right++;addXp(10);L.xp+=10}
+      const srsNote=srsAnswer(s.id,ok,L.mode==="review");
       persist();
       const f=document.getElementById("foot");f.classList.add(ok?"good":"bad");
-      f.querySelector(".in").innerHTML=`<div class="fb"><b>${ok?"Correct! +10 XP":"Not quite"}</b><p>${ok?"":"Answer: "+s.q.o[s.q.a]+". "}${linkify(s.q.e,seen)}</p></div><button class="btn" id="nx">Continue</button>`;
+      f.querySelector(".in").innerHTML=`<div class="fb"><b>${ok?"Correct! +10 XP":"Not quite"}</b><p>${ok?"":"Answer: "+answerText+". "}${linkify(s.q.e,seen)}${srsNote?" "+srsNote:""}</p></div><button class="btn" id="nx">Continue</button>`;
       const nx=document.getElementById("nx");nx.focus();nx.onclick=()=>{L.i++;step()};
     };
   }
@@ -1185,7 +1361,7 @@ function finish(){
   const src=L.m.src||[];
   app.innerHTML=`<div class="lesson end"><p class="kicker">${{review:"Review complete",daily:"Daily challenge complete",speed:"Time's up!"}[L.mode]||"Lesson complete"}</p><div class="big">+${L.xp} XP</div>
   <h2 style="margin-top:14px">${L.mode==="speed"?"Score: "+L.right+(L.right>=(S.speedBest||0)&&L.right>0?" · new best!":" · best "+S.speedBest):pct===100?"Perfect round":pct>=70?"Well done":"Good effort: review the misses"}</h2>
-  <div class="list"><div>${L.m.drill?"Answers you nailed":"Correct answers"}: <b>${L.right} of ${L.total}</b> (${pct}%)</div><div>Streak: <b>${streakNow()} day${streakNow()===1?"":"s"}</b> · Today: <b>${Math.min(todayXp(),GOAL)}/${GOAL} XP</b>${todayXp()>=GOAL?" · daily goal reached":""}</div>${S.wrong.length?`<div>${S.wrong.length} question${S.wrong.length===1?"":"s"} saved for review</div>`:""}</div>
+  <div class="list"><div>${L.m.drill?"Answers you nailed":"Correct answers"}: <b>${L.right} of ${L.total}</b> (${pct}%)</div><div>Streak: <b>${streakNow()} day${streakNow()===1?"":"s"}</b> · Today: <b>${todayXp()}/${GOAL} XP</b>${todayXp()>=GOAL?" · daily goal reached":""}</div>${S.wrong.length?`<div>Review due: <b>${srsDue()}</b> · ${S.wrong.length} question${S.wrong.length===1?"":"s"} in your review schedule</div>`:""}</div>
   ${src.length?`<div class="src"><b>Read more</b><ul>${src.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join("")}</ul></div>`:""}
   ${L.mode==="lesson"?vblock(L.m.id):""}
   <div style="margin-top:18px">${nextHtml()}</div>
