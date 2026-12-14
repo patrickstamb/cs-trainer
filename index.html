@@ -240,6 +240,25 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gd);outline-offset:
 .numin input.ok{border-color:var(--g);background:var(--mist)}
 .numin input.no{border-color:var(--bad);background:var(--badbg)}
 .numin span{font:700 20px "Space Grotesk",sans-serif;color:var(--soft)}
+.c4{background:#0d7680}.c5{background:#b8860b}.c6{background:#7a3b8f}.c7{background:#c2410c}.c8{background:#2563eb}.c9{background:#be123c}
+.rub{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:10px;margin:8px 0}
+.rub>span{font-weight:600}
+.scorebtns{display:flex;gap:6px;flex-wrap:wrap}
+.scorebtns .chip{min-width:44px;min-height:44px}
+.flip{all:unset;cursor:pointer;display:grid;gap:12px;width:100%;background:var(--mist);border:2px solid var(--line);border-radius:20px;padding:22px;min-height:280px;align-content:start;text-align:left}
+.flip:focus-visible{outline:3px solid var(--gd);outline-offset:2px}
+.fk{color:var(--gd);font-weight:600;font-size:14px}
+.fq{font:700 clamp(22px,5vw,30px)/1.2 "Space Grotesk",sans-serif}
+.fl{display:block;font-size:16px}
+.dd{margin:6px 0 12px;padding-left:20px}
+.dd li{margin-bottom:6px}
+details.scen summary{cursor:pointer;list-style:none}
+details.scen summary::-webkit-details-marker{display:none}
+details.scen summary b{font:700 18px "Space Grotesk",sans-serif;display:block}
+details.scen summary span{color:var(--soft);font-size:15px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;accent-color:var(--g);margin-top:2px}
+[dir=rtl]{text-align:right;font-size:18px;line-height:1.7}
 @media(max-width:600px){.top .in{grid-template-columns:minmax(0,1fr)}.st{min-width:0;flex:1 1 40%}.st b{font-size:22px}}
 </style>
 </head>
@@ -704,6 +723,15 @@ function home(){
    <button class="cc c2" id="cSpeed"><span class="ci">${svg("bolt")}</span><b>Speed round</b><span>60 seconds, as many as you can</span><em>Best: ${S.speedBest||0}</em></button>
    <button class="cc c3" id="cSims"><span class="ci">${svg("compass")}</span><b>Customer simulations</b><span>Real situations, your decisions</span><em>Best outcome: ${SIMS.filter(x=>(S.sims||{})[x.id]>=7).length}/${SIMS.length}</em></button>
   </div>
+  <h3 style="margin:14px 0 0">Interview toolkit</h3>
+  <div class="chal">
+   <button class="cc c4" id="tkMock"><span class="ci">${svg("mic")}</span><b>Mock interview</b><span>Full timed interview per company, scored by you</span><em>8 questions · up to +60 XP</em></button>
+   <button class="cc c5" id="tkNeg"><span class="ci">${svg("deal")}</span><b>Salary negotiation</b><span>Scripts, anchors per company, what never to say</span><em>Current pay stays confidential</em></button>
+   <button class="cc c6" id="tkLang"><span class="ci">${svg("chat")}</span><b>Hebrew &amp; Spanish</b><span>60-second pitch and likely questions, with audio</span><em>עברית · Español</em></button>
+   <button class="cc c7" id="tkCards"><span class="ci">${svg("layers")}</span><b>Objection flashcards</b><span>The hard questions, model answers, swipe deck</span><em>Stuck cards go to Review</em></button>
+   <button class="cc c8" id="tkCalc"><span class="ci">${svg("chart")}</span><b>Metrics &amp; 30-60-90</b><span>GRR/NRR calculator, plan builder, questions to ask</span><em>Copy-ready plan</em></button>
+   <button class="cc c9" id="tkCram"><span class="ci">${svg("fire")}</span><b>Interview tomorrow</b><span>Guided 20-minute cram for one company</span><em>Checklist + timer</em></button>
+  </div>
   ${nextHtml()}
   <p class="note">Tap any station to open it. Progress is saved on this device.</p>
   <div class="route" id="route"><svg id="rsvg" aria-hidden="true"></svg>
@@ -731,6 +759,8 @@ function home(){
   document.getElementById("bdg").onclick=badges;
   document.getElementById("vds").onclick=videos;
   document.getElementById("cDaily").onclick=daily;document.getElementById("cSpeed").onclick=speed;document.getElementById("cSims").onclick=sims;
+  document.getElementById("tkMock").onclick=mockHome;document.getElementById("tkNeg").onclick=negotiation;document.getElementById("tkLang").onclick=languageHome;
+  document.getElementById("tkCards").onclick=flashcards;document.getElementById("tkCalc").onclick=metricsPage;document.getElementById("tkCram").onclick=cramHome;
   questCheck();
   {const nb=checkBadges();if(nb.length)setTimeout(()=>award(nb),400)}
 }
@@ -1252,9 +1282,9 @@ function start(m){
 function review(){
   if(ro){ro.disconnect();ro=null}
   migrateSrs();
-  const items=S.wrong.map(findQ).filter(Boolean).sort((a,b)=>String(S.srs[qid(a.m,a.i)]?.due||"").localeCompare(String(S.srs[qid(b.m,b.i)]?.due||""))).slice(0,10);
-  if(!items.length){S.wrong=[];S.srs={};persist();home();return}
-  L={m:{title:"Review mistakes",stage:"Review",src:[]},steps:items.map(x=>({k:"q",q:x.q,id:qid(x.m,x.i),ord:x.q.num?null:shuffle(x.q.o.map((_,j)=>j))})),i:0,right:0,total:items.length,xp:0,mode:"review"};
+  const items=S.wrong.map(id=>{const f=findQ(id);if(f)return{k:"q",q:f.q,id,ord:f.q.num?null:shuffle(f.q.o.map((_,j)=>j))};const t=TKQ[id];return t?{k:"tk",q:t,id}:null}).filter(Boolean).sort((a,b)=>String(S.srs[a.id]?.due||"").localeCompare(String(S.srs[b.id]?.due||""))).slice(0,10);
+  if(!items.length){home();return}
+  L={m:{title:"Review mistakes",stage:"Review",src:[]},steps:items,i:0,right:0,total:items.length,xp:0,mode:"review"};
   step();window.scrollTo(0,0);
 }
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1319,6 +1349,23 @@ function step(){
       const rate=n=>{snd("ok");addXp(n);L.xp+=n;if(n===10)L.right++;persist();L.i++;step()};
       document.getElementById("r1").onclick=()=>rate(5);document.getElementById("r2").onclick=()=>rate(10);
     };
+  }else if(s.k==="tk"){
+    shell(`<p class="kicker">Review · interview question</p><h2>${esc(s.q.q)}</h2><p class="note">Answer out loud first, as if the interviewer is listening.</p>
+    ${speakHtml(90)}<div id="mod"></div>`,`<span class="note">Ready?</span><button class="btn" id="show">Show model outline</button>`);
+    wireSpeak(90);
+    say("Review question. "+s.q.q+" Answer out loud, then open the model outline.");
+    document.getElementById("show").onclick=()=>{
+      document.getElementById("mod").innerHTML=`<div class="model"><h3>Model outline</h3><ul>${s.q.m.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${s.q.t?`<p class="tip">${esc(s.q.t)}</p>`:""}</div>`;
+      document.querySelector("#foot .in").innerHTML=`<button class="btn ghost" id="r1">Still stuck (+2 XP)</button><button class="btn" id="r2">Got it (+10 XP)</button>`;
+      const rate=ok=>{
+        snd(ok?"ok":"bad");
+        if(ok){L.right++;addXp(10);L.xp+=10}else{addXp(2);L.xp+=2}
+        srsAnswer(s.id,ok,true);
+        persist();L.i++;step();
+      };
+      document.getElementById("r1").onclick=()=>rate(false);
+      document.getElementById("r2").onclick=()=>rate(true);
+    };
   }else{
     let sel=null;
     const isNum=!!s.q.num;
@@ -1369,6 +1416,526 @@ function finish(){
   document.getElementById("back").onclick=home;
   if(nbF.length){const c2=L;setTimeout(()=>{if(L===c2)award(nbF)},2300)}
 }
+
+/* ===== Interview toolkit (round 3) ===== */
+const tkState=()=>{if(!S.tk||typeof S.tk!=="object")S.tk={};return S.tk};
+const tkDailyXp=(key,xp)=>{const t=tkState();if(t[key]===day())return 0;t[key]=day();addXp(xp);questCheck();persist();return xp};
+const tkLeave=fn=>()=>{if(speakCleanup)speakCleanup();hush();if(TMR){clearInterval(TMR);TMR=null}(fn||home)()};
+function tkPage(title,inner,wide){
+  if(ro){ro.disconnect();ro=null}
+  if(speakCleanup)speakCleanup();
+  inSet=false;L=null;hush();
+  app.innerHTML=`<div class="lesson"${wide?' style="max-width:900px"':""}><div class="lhead"><button class="x" id="quit" aria-label="Back">×</button><h2 style="margin:0">${title}</h2></div>${inner}</div>`;
+  document.getElementById("quit").onclick=tkLeave(home);
+  window.scrollTo(0,0);
+}
+const speakHtml=(secs,label)=>`<div class="speak"><div class="tm" id="sp-tm">${Math.floor(secs/60)}:${String(secs%60).padStart(2,"0")}</div><div class="btns"><button class="btn ghost" id="sp-t">Start timer</button><button class="btn ghost" id="sp-r">Reset</button><button class="btn ghost" id="sp-rec">● Record</button></div><audio id="sp-au" controls hidden></audio><p class="note" id="sp-msg">${label||"Recording stays on this device and is never uploaded."}</p></div>`;
+function wireSpeak(total){
+  let left=total,timer=null,rec=null,stream=null,chunks=[],url=null;
+  const tm=document.getElementById("sp-tm"),bt=document.getElementById("sp-t"),br=document.getElementById("sp-rec"),au=document.getElementById("sp-au"),msg=document.getElementById("sp-msg");
+  if(!tm)return;
+  const fmt=()=>{tm.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0")};
+  const stopTimer=()=>{if(timer){clearInterval(timer);timer=null}bt.textContent=left>0&&left<total?"Resume timer":"Start timer"};
+  const stopRec=()=>{if(rec&&rec.state!=="inactive")rec.stop()};
+  speakCleanup=()=>{stopTimer();stopRec();if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;if(url)URL.revokeObjectURL(url);url=null;speakCleanup=null};
+  bt.onclick=()=>{
+    if(timer){stopTimer();return}
+    if(left<=0)left=total;
+    bt.textContent="Pause timer";hush();
+    timer=setInterval(()=>{left--;fmt();if(left<=0){left=0;fmt();stopTimer();stopRec();snd("done");msg.textContent="Time. Land the plane: result first, then why this company."}},1000);
+  };
+  document.getElementById("sp-r").onclick=()=>{stopTimer();left=total;fmt();bt.textContent="Start timer"};
+  br.onclick=async()=>{
+    if(rec&&rec.state==="recording"){stopRec();return}
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==="undefined"){msg.textContent="Recording isn't available in this browser. The timer still works: answer out loud.";return}
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      chunks=[];rec=new MediaRecorder(stream);
+      rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+      rec.onstop=()=>{
+        if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
+        br.textContent="● Record again";
+        if(chunks.length){if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType||"audio/webm"}));au.src=url;au.hidden=false;msg.textContent="Listen back: structure, a real number, and a clean ending?"}
+      };
+      rec.start();br.textContent="■ Stop recording";msg.textContent="Recording… speak your answer.";
+      if(!timer&&left===total)bt.click();
+    }catch(e){msg.textContent="Microphone permission was denied or unavailable. The timer still works: answer out loud."}
+  };
+}
+const sayLang=(txt,lang)=>{
+  hush();
+  try{
+    if(!window.speechSynthesis)return;
+    const u=new SpeechSynthesisUtterance(plain(txt));
+    u.lang=lang;
+    const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.toLowerCase().startsWith(lang.slice(0,2)));
+    if(v)u.voice=v;
+    u.rate=.92;
+    speechSynthesis.speak(u);
+  }catch(e){}
+};
+const COMPANIES=[
+{id:"generic",name:"Generic CSM",role:"Customer Success Manager",lesson:null,type:"ic",band:"Ask for the band first",anchor:"No band yet: ask what range is budgeted for the role, then anchor inside it based on scope (book size, segment, languages).",
+qs:[
+["Opener","Tell me about yourself. Why move from support to Customer Success?",["doTERRA since Mar 2022, promoted twice in 18 months, team lead since Sep 2023; 17 people, five markets.","Many contacts were preventable — you want to work ahead of the problem, on outcomes.","Bloomberg analyst past, MBA, native PT / fluent EN+HE / excellent ES. End on why this company."],90],
+["Behavioural","Tell me about a time you turned an unhappy customer around.",["STAR with a real escalated case you can describe in detail.","Root cause, plan with dates and owners, follow-up until closed.","Result with [your real number]. Never invent one."],120],
+["Situational","A customer's usage dropped 40% in a month. What do you do?",["Check the data: which users, features, since when. Rule out seasonality and tracking bugs.","Call the champion; discovery before prescription.","Recovery plan with owners and dates; update health; follow up until usage recovers."],90],
+["Metrics","Which metrics would you track, and how is NRR calculated?",["GRR and NRR, logo and revenue churn, health signals, time to value.","NRR = (starting ARR − churn − downgrades + expansion) ÷ starting ARR.","Bridge honestly: you run a team on quality/service routines today; CS metrics are your deliberate next step."],90],
+["Objection","You have never owned a book of business. Why should we hire you?",["Name it first — no SaaS book, no renewal quota. Don't bluff.","Transferable proof: 17 people, five markets, 30+ onboarded, escalations, process building.","Your ramp: shadow the book, learn the product, own a small segment with clear targets."],90],
+["Situational","How would you prioritise a book of 100 accounts?",["Segment by ARR and complexity; red health and renewals inside 90 days first.","Playbooks and 1:many for healthy smaller accounts.","Block proactive time weekly. Link to planning coverage across five markets."],90],
+["Behavioural","Tell me about improving the customer experience with other teams.",["Recurring issue across markets; brought data to Quality/Training/WFM.","Agreed a change with owners; measured the effect.","Result: [your real figure] fewer repeat contacts or escalations."],120],
+["Closer","Why us, and what questions do you have for me?",["One specific thing about their customers/product you genuinely like.","Your fit in one line: multi-market ownership, languages, builder.","Ask: book size and segment, what great looks like in 6 months, why the role is open."],90]]},
+{id:"cerby",name:"Cerby",role:"Customer Success Manager, Remote EMEA",lesson:"j1",type:"ic",band:"Unknown — ask for the band",anchor:"Cerby's band is unknown. Teach yourself the move: ask what range is budgeted for the role before naming a number. If pressed, give a range anchored on EMEA CSM scope and your Hebrew premium, and say the final number depends on total package.",
+qs:[
+["Opener","Tell me about yourself — and why Cerby?",["Hebrew/Israel team led continuously since Sep 2023: your longest team, deepest know-how.","17 people, five markets, 30+ onboarded. Native PT, fluent EN+HE, excellent ES.","Cerby = identity and access: trust, precision, calm under security pressure. That's your escalation world."],90],
+["Company","What do you understand about identity and access management, and why does it matter to customers?",["Who can access what: provisioning, deprovisioning, orphaned/over-privileged access risk.","Access problems are trust problems: wrong person in, or right person locked out.","CS value: adoption of access policies, fast time-to-value in onboarding, renewal readiness through trust."],90],
+["Situational","A customer reports a former employee still has access to a sensitive app. What do you do?",["Contain first: help revoke access now, escalate to the right owners, document everything.","Communicate early and clearly: what happened, what you're doing, next update time.","Afterwards: root cause, prevention, follow-up until the customer confirms closure."],90],
+["Behavioural","Tell me about leading the Israeli market in Hebrew.",["Since Sep 2023 without interruption; cultural fluency, not just language.","Coaching rhythms, quality sampling, escalation ownership in Hebrew.","Result: where you are most valued at doTERRA. [Your real number: team size/quality trend.]"],120],
+["Metrics","How would you measure success in your first two quarters?",["Onboarding time-to-value, adoption of key access workflows, health signals.","GRR/NRR awareness; renewal readiness tracked early, not at the deadline.","Honest bridge: you run quality/service routines today; you'll learn their book metrics fast."],90],
+["Objection","You have no SaaS CS book. Convince me.",["Say it before they do: customer care leadership, not a SaaS book.","What transfers: multi-market customer ownership, onboarding at scale, escalations, Israeli customers in Hebrew daily.","Ramp plan: product certification, shadow calls, small segment first with clear targets."],90],
+["Situational","Israeli customers work Sundays. How do you feel about that coverage?",["Answer clearly and honestly about your real availability — no vague promises.","Frame it as part of serving the market you already lead.","Ask how the team shares Sunday coverage today."],60],
+["Closer","Why should we pick you over a CSM with five years of SaaS books?",["Rare combination: fluent Hebrew + multi-market leadership + builder.","They can teach you the playbook; Hebrew-market trust takes years to build.","Ask: book composition IL vs Europe, success criteria at 6 months, team structure."],90]]},
+{id:"n8n",name:"n8n",role:"Manager, Customer Success, Remote EMEA",lesson:"j2",type:"manager",band:"You declared €80–100k total OTE",anchor:"Stay consistent with your application: €80–100k total OTE. Clarify the base/variable split and what the variable depends on before agreeing to any number.",
+qs:[
+["Opener","Tell me about yourself. Why lead CS at n8n?",["People leadership is your proven core: 17 people, five markets, 30+ hired and onboarded.","Promoted twice in 18 months; you know the frontline work you'd manage.","n8n: automation + AI agents; you use AI daily and run QA/coaching loops — supervising AI work is the same discipline."],90],
+["Company","Have you used n8n? What do you think of the product?",["Honest: not yet — as declared. Never bluff.","You understand triggers, nodes, human-in-the-loop; self-hosting/data control is the differentiator.","Concrete ramp: build your first workflows before day one. (Actually do this.)"],90],
+["Leadership","How would you hire your first CSMs in 2027?",["Profile from the book's needs: segment, technical depth, languages.","Structured interviews + work sample (mock QBR or account plan).","Onboarding with 30-60-90 outcomes; buddying and quality checks — your 30+ onboardings are the proof."],120],
+["Leadership","A CSM on your team has red accounts and hides it. What do you do?",["Coaching conversation first: curiosity, not blame. Joint account review.","Clear next steps, support, and a check-in cadence; inspect the work, not the person.","If it repeats: performance plan with documented expectations."],90],
+["Metrics","Which CS metrics would you run the EMEA team on?",["GRR/NRR by segment, health coverage, time-to-value, renewal forecast accuracy.","Leading indicators: adoption, executive engagement, support sentiment.","Honest: you run quality/service routines today; SaaS CS metrics are the deliberate move."],90],
+["Objection","You've never managed a SaaS CS team or owned renewals. Why you?",["Name it. Then: 17-person multi-market customer operation, hired 30+, built the routines.","The leadership half is proven; the SaaS playbook is what you're moving into, with their team.","Ask what support exists: RevOps, CS leadership above you, existing playbooks."],90],
+["Situational","How do you run a remote team across cultures and time zones?",["Clear rhythms: weekly 1:1s, team standup, written updates, quality sampling.","Coaching cadence and escalation paths that don't depend on you being awake.","Your five-market answer, with a real example."],90],
+["Closer","What would your first 90 days look like?",["Listen: customers, team, data. No reorg in week one.","Then: priorities, operating rhythms, hiring plan for 2027.","Ask: team size today, book per CSM, what great looks like in a year."],90]]},
+{id:"tremendous",name:"Tremendous",role:"Senior CSM, International (remote from Spain)",lesson:"j3",type:"ic",band:"€85–140k (Spain band)",anchor:"Anchor inside their advertised Spain band (€85–140k). Senior title + international book + languages justify the upper half; tie your number to scope and total package, not to your current pay.",
+qs:[
+["Opener","Tell me about yourself. Why Tremendous, why Spain?",["International by default: five markets, native PT, fluent EN+HE, excellent ES.","Bloomberg analyst 2019–2022: financially literate, demanding professional clients.","Spain is the plan: wife is Spanish, relocation path clear, Hungarian permit to 2031."],90],
+["Company","Why payouts and rewards? What makes this space hard?",["Money movement = trust + operations: accuracy, compliance, clear comms when delayed.","Global payouts add currencies, rails, and local expectations.","Your escalation discipline maps directly: facts, ownership, timeline, follow-up."],90],
+["Situational","A payout fails for a key customer before a big campaign. Walk me through your response.",["Verify facts first: what failed, who is affected, ETA.","Proactive comms with timeline and owner; coordinate internally; workaround if possible.","Follow up until resolved, then prevention so it doesn't recur."],90],
+["Behavioural","Tell me about a demanding stakeholder you won over.",["Bloomberg or escalation story, STAR shape.","Data, clarity, calm under pressure.","Result with [your real number]."],120],
+["Metrics","How do you think about retention and expansion in a payouts book?",["GRR/NRR, volume growth per account, adoption of new payout methods/countries.","Health: send volume trends, failed-payout rate, stakeholder engagement.","Honest bridge from quality/service routines to commercial metrics."],90],
+["Objection","No CS portfolio, no payments background. Why senior level?",["Name it, then the senior proof: 17 people, five markets, 30+ onboarded, Bloomberg rigour.","Senior = judgement, stakeholder orchestration, calm in money-adjacent incidents.","Ramp: product + compliance basics fast, shadow top CSMs."],90],
+["Situational","Your book spans many countries and time zones. How do you prioritise?",["Segment by value and risk; renewals and red health first.","Async-first comms, clear written updates, regional rhythms.","Link to leading teams across five markets today."],90],
+["Closer","What questions do you have for us?",["Book: size, segment, countries, average ARR.","What separates top CSMs here? Why is the role open?","Spain logistics: entity/EOR, start date expectations, travel rhythm."],90]]},
+{id:"formbricks",name:"Formbricks",role:"Founding Customer Success Manager, Remote Europe",lesson:"j4",type:"founding",band:"€90–110k + equity",anchor:"You already stated ~€95–100k base within the €90–110k band plus equity. Stay consistent; negotiate on equity terms (options, vesting, cliff, strike) and scope, not by moving your base number around.",
+qs:[
+["Opener","Tell me about yourself. Why a founding CS role?",["Building functions is your story: onboarding, quality, coaching, escalation routines across five markets.","Rio 2016 operations: deadline-driven, multi-stakeholder delivery.","MBA + Bocconi: you can talk strategy with a CEO, not only tickets."],90],
+["Company","What is experience management, and where does Formbricks win?",["Surveys/feedback, open-source and self-hostable: privacy and data control.","CS value: customers actually act on feedback, not just collect it.","Honest: no Qualtrics/Medallia. Voice-of-customer via escalations and quality routines; fast ramp."],90],
+["Situational","First 90 days as founding CSM. Go.",["Talk to every customer; map onboarding, health signals, renewal dates.","Playbook v1: onboarding checklist, health score, QBR rhythm, escalation path.","Weekly reporting to the CEO: risks, wins, product feedback themes."],90],
+["Behavioural","Tell me about building a process from scratch.",["STAR: five-market onboarding/quality/coaching routines you built and run.","Stakeholders you aligned; how you measured it worked.","Result with [your real number]."],120],
+["Metrics","Which metrics would you put on the founding CS dashboard?",["Time-to-value, adoption, GRR/NRR, logo churn, support sentiment.","Start simple and manual; automate after the definitions are stable.","Say one formula correctly — it signals homework done."],90],
+["Objection","Under 3 years of enterprise SaaS CS, no XM, no German. Why you?",["Consistent with your form answers — no new claims.","They're hiring a builder and leader: people leadership, stakeholder orchestration, customer ownership.","Ramp on XM/technical rollouts (APIs, SSO, webhooks) with engineering; never bluff."],90],
+["Situational","A big customer wants a feature that doesn't exist and threatens to churn.",["Understand the job behind the request; check workarounds.","Align internally on roadmap honesty; give a clear answer with dates or a no.","Protect trust either way; document the feedback theme for Product."],90],
+["Closer","What do you need from us to succeed?",["Access to customers and data from day one; clear mandate vs Support/Sales.","Success criteria at 6 months; budget for tools when the playbook needs them.","Equity basics: type, vesting, cliff — ask calmly and precisely."],90]]},
+{id:"npaw",name:"NPAW",role:"Customer Success Manager, hybrid Barcelona/Madrid",lesson:"j5",type:"ic",band:"You declared €70–90k",anchor:"Stay consistent with your declared €70–90k gross/year. If the band allows, anchor toward the top with scope (book size, hybrid city costs, languages) and ask about variable/benefits on top.",
+qs:[
+["Opener","Tell me about yourself. Why NPAW, why Spain?",["Data-driven customer work: Bloomberg past, quality/service routines today.","Spain is the plan: wife Spanish, excellent Spanish, you already lead a Spanish-market team (~1 year).","NPAW: video analytics for streaming — data customers respect."],90],
+["Company","What does video analytics do for a streaming service?",["Quality of experience, audience behaviour, performance data.","CS value: fewer buffering complaints, better retention decisions, proof for advertisers.","Honest on media: no media SaaS; Esporte Interativo + Rio 2016 are media-adjacent."],90],
+["Situational","A customer's QoE metrics dip before a major live event. What do you do?",["Verify data and scope; proactive outreach before they escalate.","Joint plan with their ops team; clear owners and update cadence.","Post-event review: causes, prevention, value recap."],90],
+["Behavioural","How do you run a QBR with data?",["Goals recap, results vs goals, risks, next plan. Customer talks half the time.","One story per chart; end with agreed actions and dates.","Your Advanced 3 lesson — use its structure out loud."],90],
+["Metrics","Which metrics matter for your book here?",["GRR/NRR, adoption of analytics modules, stakeholder engagement.","Customer-side: QoE trends, audience retention — tie your work to their numbers.","Honest bridge from service routines to commercial metrics."],90],
+["Objection","No SaaS renewals, no media industry. Convince me.",["Name both gaps; bridge with ownership, onboarding, escalations, quality routines.","Data rigour from Bloomberg; deadline operations from Rio 2016.","Ramp: product + streaming basics fast, shadow QBRs."],90],
+["Situational","Barcelona or Madrid — and hybrid: how does that work for you?",["You selected both; have a real preference and reasons ready.","Relocation is committed, not a maybe: Spanish wife, EU family-member route, 30-day notice.","Ask team rhythm: which days in office, travel to customers."],60],
+["Closer","What questions do you have for us?",["Book size/segment, top customer types, renewal cycle.","What does great look like in 6 months? Why is the role open?","Team structure and who you'd learn the product from."],90]]},
+{id:"satriocs",name:"SatrioCS",role:"CSM, EMEA (recruiter round, construction tech)",lesson:"j6",type:"ic",band:"Expected €75–85k (recruiter est. €75–90k)",anchor:"Hold your declared line: current salary confidential, expected €75–85k, negotiation based on the employer's confirmed band. The €75–90k is a recruiter estimate — verify employer, contract location and band before final stages.",
+qs:[
+["Opener","Walk me through your background in two minutes.",["doTERRA since 2022, team lead Sep 2023, 17 people, five markets, 30+ onboarded.","Bloomberg analyst before that; MBA. Languages: PT native, EN+HE fluent, ES excellent.","Moving deliberately into Customer Success; EMEA scope fits your profile."],90],
+["Company","What do you know about the employer and the role?",["Be honest: unnamed employer, construction/infrastructure tech, EMEA CSM.","Turn it around: ask sector, book size, segment, why the role is open.","A recruiter call is two-way diligence — enthusiasm yes, blind commitment no."],90],
+["Situational","Construction customers are on sites, not desks. How would you drive adoption?",["Mobilisation, onboarding and training across countries is literally your current job.","Meet users where they are: short sessions, champions per site, simple playbooks.","Measure adoption per site/team, not just logins."],90],
+["Behavioural","Tell me about onboarding people at scale.",["30+ hired and onboarded across markets and languages, STAR shape.","Structured ramp, buddying, quality checks, coaching plans.","Result with [your real number: ramp time or quality after onboarding]."],120],
+["Metrics","How would you measure customer success in this role?",["Adoption by site/team, time-to-value, GRR/NRR, renewal readiness.","Health signals: usage, training completion, support sentiment.","Honest about no SaaS book yet; clear on the playbook you'd run."],90],
+["Objection","No construction tech, no CS book. Why put you forward?",["Name it; bridge: complex operations (Rio 2016), multi-site stakeholders, five-market ownership.","Language profile for EMEA is rare and real.","Easy to put forward: clear story, clear numbers, clear availability."],90],
+["Logistics","Salary, notice period, work authorisation?",["Current salary: confidential. Expected: €75–85k, based on the role's band.","Notice: 30 days. Hungarian residence permit to 2031; Spanish wife, EU family-member route.","Ask them to confirm employer, contract location and band in writing."],60],
+["Closer","What else do you need from me?",["Offer references and a one-page summary the recruiter can forward.","Ask timeline, interview stages, who decides.","End warm and precise: you're easy to place."],60]]}];
+const OBJ=[
+{id:"book",q:"You've never owned a CS book of business. Why should we hire you?",a:["Name it first: \"Correct — my background is customer care leadership, not a SaaS book. I won't pretend otherwise.\"","Bridge with proof: 17 people, five markets, 30+ onboarded, escalations and process building.","Ramp plan: learn the product, shadow top CSMs, own a small segment first with clear targets."],t:"Transparency plus transferable proof beats bluffing every time."},
+{id:"leave",q:"Why leave support? Isn't this just a title change?",a:["Support reacts after the problem; CS works ahead of it, on outcomes.","You saw preventable contacts for years — you want to prevent them and grow accounts.","Deliberate move: you've studied CS metrics, playbooks and tools to make it."],t:"Show the pull toward CS, not a push away from support."},
+{id:"tools",q:"You've never used Salesforce or Gainsight.",a:["Honest: \"Correct. I've worked in service tooling (Genesys) and run quality/coaching routines.\"","CS platforms are workflows plus data discipline — both are your daily work.","Ramp: certifications and shadowing in the first weeks; you learn tools fast (AI daily)."],t:"Never claim tool experience you don't have. Sell the underlying discipline."},
+{id:"nrr",q:"Have you ever owned renewals or an NRR target?",a:["\"No — no renewal quota yet. That's exactly the step I'm taking.\"","You know the mechanics: GRR/NRR formulas, health signals, renewal readiness from day one.","Your retention-adjacent proof: escalations owned, customers kept. [Your real number.]"],t:"Say the formula correctly; it signals homework done."},
+{id:"whycs",q:"Why Customer Success, and why now?",a:["Career logic: outcomes, relationships and commercial impact compound; support caps out.","Timing: team-lead maturity plus Bloomberg data rigour plus languages = ready now.","You've prepared deliberately: this app, job-specific prep, honest applications."],t:"Confident and specific beats vague passion."},
+{id:"ic",q:"This is a manager role / an IC role — are you sure you want it?",a:["Manager (n8n): people leadership is your proven core — 17 people, 30+ hired.","IC: you want account ownership first-hand before leading CS teams; frontline credibility matters.","Either way: you know the work from the inside, promoted twice in 18 months."],t:"Match the answer to the role in the room."},
+{id:"founding",q:"Founding CSM with no playbook — isn't that too much, too soon?",a:["Building is your story: onboarding, quality, coaching and escalation routines across five markets.","First 90 days: every customer, health signals, playbook v1, weekly CEO reporting.","You know your gaps (XM, technical rollouts) and your ramp plan for each."],t:"Founders hire builders. Show the builder evidence."},
+{id:"spain",q:"Relocating to Spain — is that real? Can you legally work there?",a:["\"Yes. My wife is Spanish; relocating is our plan, not a maybe.\"","Hungarian residence permit valid until 2031; EU family-member route for Spain, no sponsorship needed.","Notice period 30 days; timeline is clean and predictable."],t:"Simple, warm, factual. Commitment removes their risk."},
+{id:"notice",q:"When can you start? What's your notice period?",a:["\"30 days from signing.\" Say it plainly, no hedging.","Offer a clean handover plan for your 17-person team — it signals professionalism.","Ask their ideal start date and work backwards together."],t:"Predictability is a feature. Sell it."},
+{id:"salary",q:"What are your salary expectations? What do you earn now?",a:["Current salary: \"That's confidential — I'd rather anchor on the role's band and scope.\"","Give your range for this role (see the negotiation module) tied to total package.","Ask what range is budgeted if they haven't shared one."],t:"Never disclose or inflate current pay. Anchor on their band."},
+{id:"french",q:"How is your French? Could you run French accounts?",a:["Honest: \"Conversational, but not negotiation-level. I wouldn't run French commercial accounts.\"","Your working languages: native PT, fluent EN+HE, excellent ES.","Offer what you can do: PT/ES/EN/HE coverage from day one."],t:"Language honesty builds trust for every other claim."},
+{id:"ai",q:"How do you actually use AI — or is that just CV decoration?",a:["Daily at work: drafting/refining comms, summarising cases and meetings, coaching material.","Rule: AI drafts, you decide. Check numbers, protect confidential data.","CS use: account briefings, call summaries to CRM, risk signals, QBR first drafts. [Your real time saved.]"],t:"One concrete example with a real number wins this."}];
+const TKQ={};
+OBJ.forEach(o=>TKQ["tk:obj-"+o.id]={q:o.q,m:o.a,t:o.t});
+COMPANIES.forEach(c=>c.qs.forEach((x,i)=>TKQ["tk:mock-"+c.id+"-"+i]={q:x[1]+" ("+c.name+" mock)",m:x[2],t:"Re-practise out loud, then score yourself again."}));
+const RUBRIC=["Structure","Evidence","Metrics","Concision"];
+const mockReport=scores=>{
+  const dimAvg=RUBRIC.map((_,d)=>scores.reduce((s,x)=>s+x[d],0)/scores.length);
+  const perQ=scores.map(x=>x.reduce((a,b)=>a+b,0)/4);
+  const overall=perQ.reduce((a,b)=>a+b,0)/perQ.length;
+  const weakestDims=dimAvg.map((v,d)=>[v,RUBRIC[d]]).sort((a,b)=>a[0]-b[0]).filter(x=>x[0]<3.5).map(x=>x[1]);
+  const weakIdx=perQ.map((v,i)=>[v,i]).sort((a,b)=>a[0]-b[0]).filter(x=>x[0]<=3).slice(0,3).map(x=>x[1]);
+  return{dimAvg,perQ,overall,weakestDims,weakIdx};
+};
+function mockHome(){
+  const best=(tkState().mockBest||{});
+  tkPage("Mock interview",`<p class="note" style="margin-bottom:14px">A full timed interview: 8 questions, spoken answers, honest self-scoring. Weak answers go into your review schedule automatically.</p>
+  <div class="slist">${COMPANIES.map(c=>`<button class="si" data-co="${c.id}"><b>${c.name}</b><span>${c.role}</span><em>${best[c.id]?"Best average: "+best[c.id].toFixed(1)+"/5":"Not attempted yet"} · ~15 min · up to +60 XP</em></button>`).join("")}</div>`);
+  document.querySelectorAll("[data-co]").forEach(b=>b.onclick=()=>mockStart(COMPANIES.find(c=>c.id===b.dataset.co)));
+}
+function mockStart(co){
+  if(ro){ro.disconnect();ro=null}
+  L={mode:"mock",co,i:0,scores:[],xp:0,steps:co.qs,m:{title:co.name+" mock interview",stage:"Mock",src:[]}};
+  mockQ();window.scrollTo(0,0);
+}
+function mockQ(){
+  if(speakCleanup)speakCleanup();
+  const co=L.co,x=co.qs[L.i];
+  L.said="Interview question. "+x[1];
+  shell(`<p class="kicker">${esc(co.name)} mock · ${x[0]} · question ${L.i+1} of ${co.qs.length}</p><h2>${esc(x[1])}</h2>
+  <p class="note">Answer out loud, as if the interviewer is listening. Aim for ${x[3]} seconds.</p>
+  ${speakHtml(x[3])}<div id="mod"></div>`,
+  `<span class="note">Answered?</span><button class="btn" id="show">Score my answer</button>`);
+  say(L.said);
+  wireSpeak(x[3]);
+  document.getElementById("show").onclick=()=>{
+    const cur=[0,0,0,0];
+    document.getElementById("mod").innerHTML=`<div class="model"><h3>Model outline</h3><ul>${x[2].map(s=>`<li>${esc(s)}</li>`).join("")}</ul></div>
+    <h3 style="margin:18px 0 6px">Score yourself honestly (1–5)</h3>
+    ${RUBRIC.map((r,d)=>`<div class="rub"><span>${r}</span><div class="scorebtns" data-d="${d}">${[1,2,3,4,5].map(n=>`<button class="chip" data-n="${n}" aria-label="${r} ${n} of 5">${n}</button>`).join("")}</div></div>`).join("")}`;
+    document.querySelector("#foot .in").innerHTML=`<span class="note" id="scnote">Score all four to continue</span><button class="btn" id="nx" disabled>${L.i+1<co.qs.length?"Next question":"Finish interview"}</button>`;
+    document.querySelectorAll(".scorebtns").forEach(g=>g.onclick=e=>{
+      const b=e.target.closest("[data-n]");if(!b)return;
+      cur[+g.dataset.d]=+b.dataset.n;
+      g.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",+c.dataset.n===cur[+g.dataset.d]));
+      const done=cur.every(v=>v>0);
+      document.getElementById("nx").disabled=!done;
+      document.getElementById("scnote").textContent=done?"Average "+(cur.reduce((a,b)=>a+b,0)/4).toFixed(1)+"/5":"Score all four to continue";
+    });
+    document.getElementById("nx").onclick=()=>{
+      L.scores.push(cur.slice());
+      if(L.i+1<co.qs.length){L.i++;mockQ();window.scrollTo(0,0)}else mockEnd();
+    };
+    document.getElementById("mod").scrollIntoView({behavior:"smooth",block:"start"});
+  };
+}
+function mockEnd(){
+  if(speakCleanup)speakCleanup();
+  const co=L.co,rep=mockReport(L.scores);
+  const gain=30+Math.round(rep.overall/5*30);
+  addXp(gain);L.xp=gain;
+  const t=tkState();t.mockBest=t.mockBest||{};t.mockBest[co.id]=Math.max(rep.overall,t.mockBest[co.id]||0);t.mocks=(t.mocks||0)+1;
+  rep.weakIdx.forEach(i=>srsAnswer("tk:mock-"+co.id+"-"+i,false));
+  questCheck();persist();snd("done");
+  const nbF=checkBadges();
+  app.innerHTML=`<div class="lesson end"><p class="kicker">${esc(co.name)} mock complete</p><div class="big">${rep.overall.toFixed(1)}/5</div>
+  <h2 style="margin-top:14px">${rep.overall>=4?"Interview-ready. Sharpen the edges.":rep.overall>=3?"Solid base. Fix the weak spots below.":"Good reps. The review queue has your homework."}</h2>
+  <div class="list">
+  <div>XP earned: <b>+${gain}</b> · Best for ${esc(co.name)}: <b>${t.mockBest[co.id].toFixed(1)}/5</b></div>
+  ${RUBRIC.map((r,d)=>`<div>${r}: <b>${rep.dimAvg[d].toFixed(1)}/5</b>${rep.weakestDims.includes(r)?" — focus here":""}</div>`).join("")}
+  ${rep.weakIdx.length?`<div>Added to your review schedule (due tomorrow): ${rep.weakIdx.map(i=>"<b>"+esc(co.qs[i][0])+"</b>").join(", ")}</div>`:`<div>No question scored 3 or below — nothing added to review.</div>`}
+  </div>
+  <h3 style="margin:20px 0 8px;text-align:left">Per question</h3>
+  <div class="list">${co.qs.map((x,i)=>`<div><b>${rep.perQ[i].toFixed(1)}/5</b> · ${x[0]} — ${esc(x[1])}</div>`).join("")}</div>
+  <p style="margin-top:22px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn ghost" id="again">Run it again</button><button class="btn ghost" id="cards">Objection flashcards</button><button class="btn" id="back">Back home</button></p></div>`;
+  const cur=L;setTimeout(()=>L===cur&&say("Mock interview complete. You averaged "+rep.overall.toFixed(1)+" out of 5 and earned "+gain+" XP."),700);
+  document.getElementById("again").onclick=()=>mockStart(co);
+  document.getElementById("cards").onclick=flashcards;
+  document.getElementById("back").onclick=tkLeave(home);
+  if(nbF.length)setTimeout(()=>{if(L===cur)award(nbF)},2200);
+  window.scrollTo(0,0);
+}
+const NEG=[
+{id:"current",title:"\"What are you currently earning?\"",them:"They ask for your current salary, early, casually.",
+say:"\"I'd rather keep my current compensation confidential — it isn't a good guide here, because this role has a different scope and market. What range have you budgeted for the role? I'm happy to tell you if we're aligned.\"",
+do:["Deflect warmly, once, without apologising.","Turn it around: ask for their budgeted band.","Anchor on scope: book, segment, languages, location."],
+dont:["Never disclose your current salary. It is confidential.","Never inflate it. A lie here can cost the offer at background-check stage.","Don't give a number before you know their band, if you can avoid it."]},
+{id:"anchor",title:"Anchoring your number",them:"\"What are your salary expectations?\"",
+say:"\"Based on the scope — [book/segment/languages] — and the market for this role, I'm looking at [your range] base, depending on the total package. How does that sit against your band?\"",
+do:["Use the per-company anchors below; stay consistent with what you already declared.","Give a range whose bottom you would genuinely accept.","Tie the number to scope and value, never to personal need."],
+dont:["Don't anchor below their band to seem 'easy'. It reads as junior.","Don't move your number between rounds without new information.","Don't negotiate against yourself in silence — ask, then wait."]},
+{id:"package",title:"Base vs OTE vs equity: questions to ask",them:"An offer or band is on the table, but the structure is fuzzy.",
+say:"\"Help me understand the full package: what's the base, what's variable and what does it depend on, how is equity structured — options or RSUs, vesting and cliff — and what benefits sit on top?\"",
+do:["Separate base (certain) from OTE (conditional) from equity (speculative).","Ask what % of CSMs hit the variable target last year.","For equity: type, amount, vesting, cliff, strike price, exercise window."],
+dont:["Don't compare one company's OTE with another's base.","Don't value startup equity as salary. It's upside, not rent money.","Don't accept 'we'll figure it out later' on variable mechanics."]},
+{id:"relocation",title:"Spain relocation package asks",them:"The role means moving to Spain (Tremendous, NPAW) or remote-from-Spain.",
+say:"\"We're committed to the move. To make the timeline clean, could the package include relocation support — moving costs, temporary housing for the first weeks, and help with local registration? Even a fixed relocation allowance helps.\"",
+do:["Ask for: moving costs, 2–4 weeks temporary housing, registration/tax admin help.","Confirm contract entity (Spanish entity vs EOR) and start-date flexibility.","Frame it as de-risking their hire: clean move, fast ramp."],
+dont:["Don't present relocation as a favour you're begging for — it's standard.","Don't forget the boring bits: health insurance start, pension, holidays.","Don't sign before the entity and gross/net basis are clear."]},
+{id:"lowball",title:"Responding to a low offer",them:"The offer lands below your range or below their own band.",
+say:"\"Thank you — I'm genuinely excited about the role. The number is below where I need to be: based on the scope and the band we discussed, I was expecting [your range]. Is there flexibility to get closer? I'm ready to sign if we can land there.\"",
+do:["Thank, reaffirm enthusiasm, then name the gap precisely.","Trade, don't just ask: start date, scope, review at 6 months in writing.","Give them an easy yes: 'at X, I sign this week.'"],
+dont:["Don't bluff with fake competing offers.","Don't accept on the spot under pressure. 'Let me review the full package tonight.'","Don't burn the bridge — recruiters remember, and roles reopen."]},
+{id:"writing",title:"Getting it in writing + deadline pressure",them:"\"We need your answer by tomorrow.\" Verbal numbers, shifting details.",
+say:"\"I'm keen to move fast. Please send the full offer in writing — base, variable mechanics, equity, start date, location — and I'll review and respond by [specific day]. I want to say yes to the real document, not a summary.\"",
+do:["Everything that matters goes in the written offer or contract.","A short, specific deadline you set beats their artificial urgency.","Check: title, entity, gross basis, notice period, probation, remote terms."],
+dont:["Don't resign from doTERRA on a verbal offer. Ever.","Don't let a deadline stop you reading the contract.","Don't assume verbal promises survive a change of manager."]}];
+function negotiation(){
+  tkPage("Salary negotiation",`
+  <div class="brief"><b>Your one rule:</b> your current salary is confidential. Never disclose it, never inflate it. Every number you say anchors on the role's band and scope.</div>
+  <h3 style="margin:20px 0 10px">Your anchors, per company</h3>
+  <div class="kt">${COMPANIES.filter(c=>c.id!=="generic").map(c=>`<div><b>${c.name} — ${c.band}</b><span>${c.anchor}</span></div>`).join("")}</div>
+  <h3 style="margin:22px 0 10px">Scenarios: what they say, what you say</h3>
+  <div class="gl">${NEG.map(n=>`<details class="gi scen"><summary><b>${n.title}</b><span>${n.them}</span></summary>
+    <p class="ptxt" style="margin-top:10px">${esc(n.say)}</p>
+    <p style="margin-top:10px"><b>Do</b></p><ul class="dd">${n.do.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+    <p><b>Don't</b></p><ul class="dd">${n.dont.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`).join("")}</div>
+  <h3 style="margin:22px 0 8px">Say it out loud</h3>
+  <p class="note">The recruiter asks: <b>"So, what are you currently earning?"</b> Answer in under 60 seconds: deflect, ask for their band, anchor on scope.</p>
+  ${speakHtml(60)}
+  <p style="margin-top:14px"><button class="btn" id="negdone">I practised it out loud (+15 XP, once a day)</button></p>`);
+  wireSpeak(60);
+  document.getElementById("negdone").onclick=e=>{
+    const xp=tkDailyXp("negDay",15);
+    e.target.disabled=true;
+    e.target.textContent=xp?"Done — +15 XP. Keep the line: confidential, band first.":"Already claimed today. Practise again anyway.";
+    snd("ok");
+  };
+}
+const LANGS={
+he:{name:"Hebrew",lang:"he-IL",dir:"rtl",forWhat:"Geared to Cerby: Israeli customers, in Hebrew, from day one.",
+pitch:"שלום, שמי פטריק סטמבובסקי. אני מוביל צוות שירות לקוחות בחברת doTERRA בבודפשט, ומנהל 17 עובדים בחמישה שווקים. את הצוות הישראלי אני מוביל ברציפות מאז ספטמבר 2023, וזה התחום שבו הניסיון שלי הוא העמוק ביותר. לפני כן עבדתי כאנליסט בשוקי ההון הבינלאומיים בבלומברג, ויש לי תואר שני במנהל עסקים. הפורטוגזית היא שפת האם שלי, אני שולט באנגלית ובעברית, והספרדית שלי מצוינת לעבודה. אני עובר כעת לתחום הצלחת הלקוח, כי אני רוצה לעבוד על התוצאות של הלקוחות לפני שהבעיות מופיעות, ולא רק להגיב אליהן.",
+qs:[
+["ספר לי על עצמך.","מבנה: תפקיד נוכחי, 17 עובדים, חמישה שווקים. הצוות הישראלי מאז ספטמבר 2023. בלומברג ותואר שני. סיים ב״למה Cerby״."],
+["למה אתה עובר משירות לקוחות להצלחת לקוח?","שירות מגיב לבעיות; הצלחת לקוח עובדת לפניהן, על תוצאות. ראית שנים של פניות שאפשר היה למנוע."],
+["איך תנהל לקוחות ישראלים ואירופיים במקביל?","קצב עבודה ברור, עדכונים כתובים, הבנה תרבותית. אתה כבר עושה את זה היום בחמישה שווקים."],
+["ספר על מקרה שבו טיפלת בלקוח לא מרוצה.","STAR: מצב, משימה, פעולה, תוצאה. מקרה אמיתי, עם מספר אמיתי שלך."],
+["איך תזהה לקוח שנמצא בסיכון לנטוש?","ירידה בשימוש, שינוי באיש הקשר, פניות חוזרות. שיחה מוקדמת ותוכנית פעולה עם תאריכים."],
+["מה תעשה ב־90 הימים הראשונים בתפקיד?","להכיר כל לקוח, ללמוד את המוצר, לבנות שגרת מעקב אחרי הטמעה ובריאות הלקוח."],
+["איך אתה משתמש בבינה מלאכותית בעבודה?","כל יום: ניסוח הודעות, סיכום מקרים ופגישות, חומרי הדרכה. הכלל: הבינה מנסחת, אתה מחליט."],
+["למה דווקא Cerby?","ניהול זהויות וגישה הוא עניין של אמון ודיוק. הניסיון שלך עם לקוחות ישראלים בעברית הוא בדיוק מה שהתפקיד צריך."]]},
+es:{name:"Spanish",lang:"es-ES",dir:"ltr",forWhat:"Geared to NPAW and Spain roles. Excellent Spanish, honestly stated — not native, and that's fine.",
+pitch:"Hola, soy Patrick Stambowsky. Lidero un equipo de atención al cliente en doTERRA, en Budapest: 17 personas en cinco mercados. Llevo el equipo de Israel, en hebreo, de forma continua desde septiembre de 2023, y también lidero el equipo español desde hace aproximadamente un año. Antes trabajé como analista de mercados financieros internacionales en Bloomberg y tengo un MBA. Mi lengua materna es el portugués, hablo inglés y hebreo con fluidez y mi español es excelente para trabajar, aunque no es mi lengua materna. Ahora quiero dar el paso a Customer Success: trabajar en los resultados del cliente antes de que aparezcan los problemas. Además, quiero mudarme a España: mi mujer es española.",
+qs:[
+["Cuéntame tu trayectoria.","doTERRA desde 2022, dos ascensos en 18 meses, team lead desde septiembre de 2023. Bloomberg antes. Termina con por qué esta empresa."],
+["¿Por qué Customer Success, y por qué ahora?","Atención al cliente reacciona; Customer Success trabaja antes del problema, sobre resultados. Es un paso deliberado y preparado."],
+["¿Cómo priorizarías una cartera de clientes?","Por valor y riesgo: salud en rojo y renovaciones en 90 días primero. Playbooks para cuentas sanas y pequeñas."],
+["Cuéntame un caso con un cliente enfadado.","STAR con un caso real: causa raíz, plan con fechas y responsables, seguimiento hasta cerrar. Resultado con tu número real."],
+["El uso de un cliente cae un 40% en un mes. ¿Qué haces?","Revisar los datos, hablar con el champion, encontrar la causa, acordar un plan de recuperación con fechas."],
+["¿Qué métricas seguirías como CSM?","GRR y NRR, churn de logos e ingresos, salud de la cuenta y tiempo hasta el primer valor. Di una fórmula correctamente."],
+["¿Qué harías en tus primeros 90 días?","Conocer a cada cliente, aprender el producto, mapear la adopción y los riesgos de renovación, ritmo de QBR."],
+["¿Por qué España y por qué NPAW?","Mi mujer es española y mudarnos es el plan. NPAW: datos de vídeo, clientes internacionales, un producto donde el análisis importa."]]}}
+;
+function languageHome(){
+  tkPage("Hebrew & Spanish",`<p class="note" style="margin-bottom:14px">Your languages are the differentiator. Practise the pitch and the likely questions in the language of the interview, with audio and recording.</p>
+  <div class="slist">
+  <button class="si" data-lang="he"><b>עברית · Hebrew</b><span>For Cerby: 60-second pitch + 8 questions</span><em>Fluent — prove it out loud</em></button>
+  <button class="si" data-lang="es"><b>Español · Spanish</b><span>For NPAW and Spain roles: 60-second pitch + 8 questions</span><em>Excellent for work — honestly stated</em></button>
+  </div>`);
+  document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>languagePage(b.dataset.lang));
+}
+function languagePage(k){
+  const Lx=LANGS[k],rtl=Lx.dir==="rtl";
+  const tx=(t,cls)=>`<div ${rtl?'dir="rtl" lang="he"':''} class="${cls||""}">${esc(t)}</div>`;
+  tkPage(Lx.name+" interview training",`
+  <p class="note" style="margin-bottom:14px">${Lx.forWhat}</p>
+  <h3 style="margin:0 0 10px">Your 60-second pitch</h3>
+  <div class="concept">${tx(Lx.pitch)}</div>
+  <p style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="hearPitch">▶ Listen to the pitch</button></p>
+  ${speakHtml(60,"Record your pitch. It stays on this device.")}
+  <h3 style="margin:22px 0 10px">Likely questions</h3>
+  <div class="gl">${Lx.qs.map((x,i)=>`<details class="gi scen"><summary>${tx(x[0])}</summary>
+    <div style="margin-top:10px">${tx(x[1])}</div>
+    <p style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" data-hear="${i}">▶ Listen</button><button class="btn ghost" data-prac="${i}">Practise this one</button></p></details>`).join("")}</div>
+  <p style="margin-top:16px"><button class="btn" id="langdone">I practised out loud (+15 XP, once a day)</button></p>`);
+  wireSpeak(60);
+  document.getElementById("hearPitch").onclick=()=>sayLang(Lx.pitch,Lx.lang);
+  document.querySelectorAll("[data-hear]").forEach(b=>b.onclick=()=>sayLang(Lx.qs[+b.dataset.hear][0]+". "+Lx.qs[+b.dataset.hear][1],Lx.lang));
+  document.querySelectorAll("[data-prac]").forEach(b=>b.onclick=()=>{
+    const msg=document.getElementById("sp-msg");
+    msg.textContent="Practise: "+Lx.qs[+b.dataset.prac][0];
+    document.querySelector(".speak").scrollIntoView({behavior:"smooth",block:"center"});
+    sayLang(Lx.qs[+b.dataset.prac][0],Lx.lang);
+  });
+  document.getElementById("langdone").onclick=e=>{
+    const xp=tkDailyXp("langDay"+k,15);
+    e.target.disabled=true;
+    e.target.textContent=xp?"Done — +15 XP. Same time tomorrow.":"Already claimed today. Keep practising anyway.";
+    snd("ok");
+  };
+}
+function flashcards(){
+  if(ro){ro.disconnect();ro=null}
+  if(speakCleanup)speakCleanup();
+  inSet=false;L=null;hush();
+  const deck=shuffle(OBJ);
+  let i=0,flipped=false,stuck=0,nailed=0;
+  const draw=()=>{
+    if(i>=deck.length){
+      const t=tkState();
+      app.innerHTML=`<div class="lesson end"><p class="kicker">Objection flashcards</p><div class="big">${nailed}/${deck.length}</div>
+      <h2 style="margin-top:14px">${stuck?"The stuck ones are in your review schedule.":"Clean sweep. These objections can't hurt you."}</h2>
+      <div class="list"><div>Nailed: <b>${nailed}</b> · Got stuck: <b>${stuck}</b>${stuck?" (due for review tomorrow)":""}</div></div>
+      <p style="margin-top:22px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn ghost" id="again">Shuffle and go again</button><button class="btn" id="back">Back home</button></p></div>`;
+      document.getElementById("again").onclick=flashcards;
+      document.getElementById("back").onclick=tkLeave(home);
+      snd("done");window.scrollTo(0,0);return;
+    }
+    const c=deck[i];
+    app.innerHTML=`<div class="lesson"><div class="lhead"><button class="x" id="quit" aria-label="Back">×</button><div class="prog"><i style="width:${Math.round(i/deck.length*100)}%"></i></div><span class="score">${i+1}/${deck.length}</span></div>
+    <p class="kicker">Objection flashcards · answer out loud first</p>
+    <button class="flip" id="flip" aria-label="Flip card">
+      ${flipped?`<span class="fk">Model answer</span>${c.a.map(s=>`<span class="fl">${esc(s)}</span>`).join("")}<span class="tip" style="display:block">${esc(c.t)}</span>`
+      :`<span class="fk">The interviewer asks</span><span class="fq">${esc(c.q)}</span><span class="note">Tap to flip · swipe right if you nailed it, left if you got stuck</span>`}
+    </button>
+    <div class="btns" style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+      <button class="btn ghost" id="stuck" ${flipped?"":"disabled"}>I got stuck</button>
+      <button class="btn" id="nailed" ${flipped?"":"disabled"}>Nailed it</button>
+    </div></div>`;
+    document.getElementById("quit").onclick=tkLeave(home);
+    const flipEl=document.getElementById("flip");
+    flipEl.onclick=()=>{if(!flipped){flipped=true;draw()}};
+    let tx0=null;
+    flipEl.addEventListener("touchstart",e=>{tx0=e.changedTouches[0].clientX},{passive:true});
+    flipEl.addEventListener("touchend",e=>{
+      if(tx0===null||!flipped)return;
+      const dx=e.changedTouches[0].clientX-tx0;tx0=null;
+      if(dx>60)mark(true);else if(dx<-60)mark(false);
+    },{passive:true});
+    const mark=ok=>{
+      const id="tk:obj-"+c.id,t=tkState();
+      if(t.cardDay!==day()){t.cardDay=day();t.cardCount=0}
+      const canXp=(t.cardCount||0)<12;
+      if(ok){nailed++;if(S.wrong.includes(id))srsAnswer(id,true,false);if(canXp){addXp(5);t.cardCount++}}
+      else{stuck++;srsAnswer(id,false);if(canXp){addXp(2);t.cardCount++}}
+      questCheck();persist();snd(ok?"ok":"bad");
+      i++;flipped=false;draw();window.scrollTo(0,0);
+    };
+    document.getElementById("stuck").onclick=()=>mark(false);
+    document.getElementById("nailed").onclick=()=>mark(true);
+  };
+  draw();window.scrollTo(0,0);
+}
+const calcMetrics=({start,churn,down,exp,target,logosStart,logosLost})=>{
+  const s=Math.max(1,start),retained=s-churn-down;
+  const grr=retained/s*100,nrr=(retained+exp)/s*100;
+  const neededExp=Math.max(0,target/100*s-retained-exp);
+  const logoChurn=logosStart>0?logosLost/logosStart*100:0;
+  return{grr,nrr,logoChurn,neededExp,neededPct:neededExp/s*100,retained};
+};
+const PLAN={
+founding:{label:"Founding CSM",phases:[
+["Days 1–30 · Listen and map",["Talk to every customer; learn why they bought and what success means to them","Map onboarding steps, time-to-value, and where customers stall","Inventory renewal dates, health signals and support pain","Weekly update to the CEO: risks, wins, feedback themes"]],
+["Days 31–60 · Playbook v1",["Onboarding checklist and success-plan template live","Health score v1 (simple, manual is fine) and red-account routine","QBR rhythm for top accounts; escalation path agreed with Support/Product","Renewal tracker with 90-day lookahead"]],
+["Days 61–90 · Prove and scale",["First renewal/expansion motions run from the playbook","Dashboard: time-to-value, adoption, GRR/NRR, logo churn","Hiring/tooling case based on real book data","Playbook v2 priorities agreed with the CEO"]]]},
+manager:{label:"CS Manager",phases:[
+["Days 1–30 · Listen and diagnose",["1:1s with every CSM; shadow customer calls across segments","Audit book segmentation, health coverage and renewal forecast","Learn the product and the top 20 accounts personally","No reorg. Write down what you see and share it"]],
+["Days 31–60 · Rhythms and coaching",["Operating cadence: team standup, account reviews, forecast call","Coaching plans per CSM; quality sampling of calls and QBRs","Red-account and renewal playbooks agreed with the team","Hiring profile and interview loop for the next CSMs"]],
+["Days 61–90 · Raise the bar",["Forecast accuracy and health coverage trending up, visibly","First hires onboarded with 30-60-90 outcomes","Cross-functional asks (Product, Support, Sales) with data","Team goals for next quarter, tied to GRR/NRR"]]]},
+ic:{label:"IC CSM",phases:[
+["Days 1–30 · Learn the book",["Product certification; shadow top CSMs' calls and QBRs","Meet every account; map stakeholders, goals, renewal dates","Flag red health and renewals inside 90 days immediately","Success plans drafted for top accounts"]],
+["Days 31–60 · Own the rhythm",["QBRs and check-ins running on cadence; CRM hygiene clean","Adoption pushes where usage lags the success plan","Expansion signals logged and qualified with Sales","First save plays on at-risk accounts, with owners and dates"]],
+["Days 61–90 · Deliver outcomes",["Renewals closed or firmly on track; forecast you can defend","One expansion or multi-thread win per key account","Value recaps customers could forward to their boss","Your book review: GRR/NRR, health, next-quarter plan"]]]}};
+const ASK={
+"Recruiter screen":["What is the budgeted salary band for this role, and how is it split base/variable?","Book size, segment and average ARR per CSM?","Why is the role open — growth, backfill, or new function?","What does the interview process look like, and who decides?","Contract entity and location terms (remote/hybrid, travel)?"],
+"Hiring manager":["What does great look like in this role at 6 months?","Where does CS sit vs Support and Sales — who owns renewals and expansion?","What are the team's GRR/NRR today, and the biggest churn drivers?","How is health measured, and what tooling exists (CRM, CS platform)?","What would my first 90 days need to prove to you?"],
+"Exec / founder":["Where does CS fit in the company's growth plan this year?","What customer outcome keeps you up at night?","How do Product and CS work together on feedback and roadmap?","What would make you say this hire was a home run in a year?"]};
+const ASK_TWIST={cerby:"Cerby twist: how is the book split between Israeli and European customers, and how is Sunday coverage shared?",n8n:"n8n twist: team size today, hiring plan for 2027, and how CS partners with Solutions/Community.",tremendous:"Tremendous twist: which countries/currencies dominate the book, and how are payout incidents escalated to CS?",formbricks:"Formbricks twist: mandate vs Support/Sales, budget for CS tooling, and equity structure in plain terms.",npaw:"NPAW twist: Barcelona vs Madrid team rhythm, top streaming customer types, QBR cadence.",satriocs:"SatrioCS twist: employer name, contract location and confirmed band — in writing before final stages."};
+function metricsPage(){
+  tkPage("Metrics & 30-60-90",`
+  <h3 style="margin:0 0 6px">Retention calculator</h3>
+  <p class="note" style="margin-bottom:12px">Move the sliders. GRR is what you keep without expansion; NRR adds expansion. Say these formulas out loud until they're automatic.</p>
+  <div class="set" id="calc">
+   ${[["start","Starting ARR (€k)",100,2000,500],["churn","Churned ARR (€k)",0,600,60],["down","Downgrades (€k)",0,400,40],["exp","Expansion ARR (€k)",0,800,150],["target","Target NRR (%)",90,140,110],["logosStart","Starting logos",10,500,100],["logosLost","Logos lost",0,200,8]].map(([k,lab,mn,mx,v])=>`
+   <div class="row"><div class="sw"><label for="c-${k}">${lab}</label><span class="val" id="v-${k}">${v}</span></div>
+   <input type="range" id="c-${k}" min="${mn}" max="${mx}" value="${v}"></div>`).join("")}
+  </div>
+  <div class="list" id="calcOut" style="margin-top:16px"></div>
+  <h3 style="margin:26px 0 10px">30-60-90 plan builder</h3>
+  <div class="chips" id="planChips">${Object.keys(PLAN).map(k=>`<button class="chip" data-plan="${k}">${PLAN[k].label}</button>`).join("")}</div>
+  <div id="planOut"></div>
+  <h3 style="margin:26px 0 10px">Questions to ask them</h3>
+  ${Object.keys(ASK).map(g=>`<div class="gi" style="margin-bottom:12px"><h3>${g}</h3><ul class="dd">${ASK[g].map(q=>`<li>${esc(q)}</li>`).join("")}</ul></div>`).join("")}
+  <div class="kt">${Object.keys(ASK_TWIST).map(k=>`<div><b>${COMPANIES.find(c=>c.id===k).name}</b><span>${ASK_TWIST[k]}</span></div>`).join("")}</div>`,true);
+  const keys=["start","churn","down","exp","target","logosStart","logosLost"];
+  const drawCalc=()=>{
+    const v={};keys.forEach(k=>{v[k]=+document.getElementById("c-"+k).value;document.getElementById("v-"+k).textContent=v[k]});
+    const r=calcMetrics(v);
+    const verdict=r.nrr>=110?"Excellent: the book grows even before new logos.":r.nrr>=100?"Healthy: expansion covers churn. Protect GRR to go higher.":r.grr>=90?"Leaky but fixable: expansion isn't covering churn yet.":"Alarm: churn is eating the book. Saves and onboarding first.";
+    document.getElementById("calcOut").innerHTML=`
+    <div>GRR: <b>${r.grr.toFixed(1)}%</b> · NRR: <b>${r.nrr.toFixed(1)}%</b> · Logo churn: <b>${r.logoChurn.toFixed(1)}%</b></div>
+    <div>To hit <b>${v.target}% NRR</b> you need <b>€${Math.round(r.neededExp)}k more expansion</b> (${r.neededPct.toFixed(1)}% of starting ARR)${r.neededExp===0?" — current expansion already gets you there.":"." }</div>
+    <div>${verdict}</div>`;
+  };
+  keys.forEach(k=>document.getElementById("c-"+k).oninput=drawCalc);
+  drawCalc();
+  let planKey="ic";
+  const drawPlan=()=>{
+    document.querySelectorAll("[data-plan]").forEach(b=>b.classList.toggle("on",b.dataset.plan===planKey));
+    const p=PLAN[planKey];
+    document.getElementById("planOut").innerHTML=p.phases.map(([h,items],pi)=>`
+      <div class="gi" style="margin-bottom:12px"><h3>${h}</h3>
+      ${items.map((it,ii)=>`<label class="chk"><input type="checkbox" data-ph="${pi}" data-it="${ii}"> <span>${esc(it)}</span></label>`).join("")}</div>`).join("")+
+      `<p><button class="btn" id="copyPlan">Copy this 30-60-90 as text</button></p>`;
+    document.getElementById("copyPlan").onclick=e=>{
+      const txt="My 30-60-90 as "+p.label+"\n\n"+p.phases.map(([h,items])=>h+"\n"+items.map(x=>"- "+x).join("\n")).join("\n\n");
+      copyText(txt).then(()=>{e.target.textContent="Copied ✓";snd("ok");setTimeout(()=>e.target.textContent="Copy this 30-60-90 as text",1800)})
+      .catch(()=>{e.target.textContent="Copy failed — screenshot it instead"});
+    };
+  };
+  document.getElementById("planChips").onclick=e=>{const b=e.target.closest("[data-plan]");if(!b)return;planKey=b.dataset.plan;drawPlan()};
+  drawPlan();
+}
+const CRAM_STAR={cerby:[0,3,2],n8n:[1,2,6],tremendous:[4,7,3],formbricks:[5,1,2],npaw:[4,7,3],satriocs:[1,2,7],generic:[2,3,1]};
+const CRAM_OBJ={cerby:"book",n8n:"ic",tremendous:"book",formbricks:"founding",npaw:"spain",satriocs:"salary",generic:"whycs"};
+const cramPlan=co=>{
+  const steps=[];
+  const lesson=co.lesson?M.find(m=>m.id===co.lesson):null;
+  if(lesson)steps.push({mins:5,title:"Job-prep highlights: "+co.name,body:lesson.cards.map(c=>"<b>"+esc(c.h)+"</b><br>"+c.p.map(x=>esc(plain(x))).join("<br>")).join("<br><br>")});
+  else steps.push({mins:5,title:"Your opener, out loud",body:"Tell me about yourself in 90 seconds: doTERRA since 2022, promoted twice, 17 people, five markets, Bloomberg, MBA, languages. End on why this company."});
+  const star=M.find(m=>m.id==="star");
+  (CRAM_STAR[co.id]||CRAM_STAR.generic).forEach(i=>{
+    const q=star.qs[i];
+    steps.push({mins:3,title:"STAR story",body:"<b>"+esc(q.q)+"</b><br>"+q.m.map(esc).join("<br>")+"<br><i>"+esc(q.t)+"</i>"});
+  });
+  ["book","salary",CRAM_OBJ[co.id]].filter((v,i,a)=>a.indexOf(v)===i).forEach(id=>{
+    const o=OBJ.find(x=>x.id===id);
+    steps.push({mins:2,title:"Objection drill",body:"<b>"+esc(o.q)+"</b><br>"+o.a.map(esc).join("<br>")});
+  });
+  steps.push({mins:2,title:"Salary anchor + your questions",body:"<b>"+esc(co.name)+": "+esc(co.band)+"</b><br>"+esc(co.anchor)+"<br>"+(ASK_TWIST[co.id]?esc(ASK_TWIST[co.id])+"<br>":"")+"Current salary stays confidential. Notice: 30 days."});
+  return steps;
+};
+function cramHome(){
+  tkPage("Interview tomorrow",`<p class="note" style="margin-bottom:14px">A guided 20-minute session for one company: job-prep highlights, your 3 best STAR stories, the objections that will come, and your salary anchor. Checklist plus timer — just follow it.</p>
+  <div class="slist">${COMPANIES.map(c=>`<button class="si" data-cram="${c.id}"><b>${c.name}</b><span>${c.role}</span><em>~20 min · +25 XP once a day</em></button>`).join("")}</div>`);
+  document.querySelectorAll("[data-cram]").forEach(b=>b.onclick=()=>cramStart(COMPANIES.find(c=>c.id===b.dataset.cram)));
+}
+function cramStart(co){
+  if(ro){ro.disconnect();ro=null}
+  if(speakCleanup)speakCleanup();
+  inSet=false;hush();
+  const steps=cramPlan(co);
+  L={mode:"cram",co,steps,i:0,xp:0,m:{title:co.name+" cram",stage:"Cram",src:[]}};
+  let left=20*60;
+  if(TMR)clearInterval(TMR);
+  TMR=setInterval(()=>{
+    left=Math.max(0,left-1);
+    const t=document.getElementById("cramTm");
+    if(t)t.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
+    if(left<=0){clearInterval(TMR);TMR=null;snd("done")}
+  },1000);
+  const draw=()=>{
+    const done=L.i>=steps.length;
+    app.innerHTML=`<div class="lesson"><div class="lhead"><button class="x" id="quit" aria-label="Back">×</button><div class="prog"><i style="width:${Math.round(Math.min(L.i,steps.length)/steps.length*100)}%"></i></div><span class="timer" id="cramTm">${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}</span></div>
+    <p class="kicker">Interview tomorrow · ${esc(co.name)}</p>
+    ${done?`<div class="end"><div class="big">Ready.</div><h2 style="margin-top:12px">You know your stories, your objections and your number.</h2>
+      <p class="note" style="margin-top:10px">Sleep well. Tomorrow: result first, real numbers, honest gaps.</p>
+      <p style="margin-top:20px"><button class="btn" id="back">Back home</button></p></div>`
+    :steps.map((s,i)=>`<div class="gi" style="margin-bottom:12px;${i<L.i?"opacity:.55":""}">
+      <label class="chk"><input type="checkbox" data-step="${i}" ${i<L.i?"checked":""}> <span><b>${esc(s.title)}</b> · ~${s.mins} min</span></label>
+      ${i===L.i?`<div style="margin-top:10px">${s.body}</div>
+      ${speakHtml(s.mins*60,"Practise this step out loud. Recording stays on this device.")}
+      <p style="margin-top:12px"><button class="btn" id="cramNext">${i+1<steps.length?"Done — next step":"Done — finish"}</button></p>`:""}
+      </div>`).join("")}
+    </div>`;
+    document.getElementById("quit").onclick=tkLeave(home);
+    if(done){
+      document.getElementById("back").onclick=tkLeave(home);
+      const xp=tkDailyXp("cramDay",25);
+      if(xp)snd("done");
+      return;
+    }
+    wireSpeak(steps[L.i].mins*60);
+    document.getElementById("cramNext").onclick=()=>{if(speakCleanup)speakCleanup();L.i++;draw();window.scrollTo(0,0)};
+    document.querySelectorAll("[data-step]").forEach(cb=>cb.onchange=()=>{L.i=+cb.dataset.step+(cb.checked?1:0);if(speakCleanup)speakCleanup();draw();window.scrollTo(0,0)});
+  };
+  draw();window.scrollTo(0,0);
+}
+window.__tk={calcMetrics,mockReport,cramPlan,OBJ,COMPANIES,TKQ,srsAnswer,state:()=>S,lessons:()=>M.length};
+
 home();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
 }
