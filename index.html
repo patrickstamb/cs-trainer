@@ -171,6 +171,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gd);outline-offset:
 .timer{font:700 22px "Space Grotesk",sans-serif;color:var(--coral);min-width:56px;text-align:right;white-space:nowrap}
 .score{font:700 15px Inter,sans-serif;color:var(--gd);white-space:nowrap}
 .brief{background:var(--mist);border-left:5px solid var(--g);border-radius:14px;padding:16px 18px;font-size:17px}
+.card{border:2px solid var(--line);background:var(--card);border-radius:16px;padding:16px;box-shadow:0 4px 0 var(--line)}
 .opt.mid{border-color:#d9a400;background:light-dark(#fff6d6,#2b2408)}
 .foot.mid{background:#fff6d6;border-color:#d9a400}
 .foot.mid .fb b{color:#8a6a00}
@@ -749,6 +750,7 @@ const TK_STATIONS=[
 {id:"cards",after:"star",stage:"Interview · Practice",title:"Objection flashcards",ico:"layers",open:()=>flashcards()},
 {id:"hebrew",after:"star",stage:"Interview · Hebrew",title:"Hebrew interview",ico:"chat",open:()=>languagePage("he")},
 {id:"spanish",after:"star",stage:"Interview · Spanish",title:"Spanish interview",ico:"chat",open:()=>languagePage("es")},
+{id:"cases",after:"star",stage:"Interview · Cases",title:"Case practice",ico:"compass",open:()=>caseHome()},
 {id:"mock",after:"star",stage:"Interview · Practice",title:"Mock interview",ico:"mic",open:()=>mockHome()},
 {id:"negotiation",after:"star",stage:"Interview · Practice",title:"Salary negotiation",ico:"deal",open:()=>negotiation()},
 {id:"plan",after:"star",stage:"Interview · Practice",title:"30-60-90 & questions",ico:"present",open:()=>metricsPage("plan")},
@@ -761,6 +763,7 @@ const stationDone=id=>{
     case "cards":return (t.cardsMarked||0)>=6;
     case "hebrew":return langDone(t,"he");
     case "spanish":return langDone(t,"es");
+    case "cases":return (t.casesDone||[]).length>=4;
     case "mock":return (t.mocks||0)>=1||Object.keys(t.mockBest||{}).length>0;
     case "negotiation":return !!(t.negPractised||t.negDay||(t.negOpened||[]).length>=6);
     case "plan":return !!t.planUsed;
@@ -774,6 +777,7 @@ const stationDetail=id=>{
   switch(id){
     case "cards":return (t.cardsMarked||0)?" · "+Math.min(t.cardsMarked,6)+"/6 cards marked":"";
     case "hebrew":case "spanish":{const l=(t.lang||{})[id==="hebrew"?"he":"es"]||{};return (l.qs||[]).length?" · "+Math.min(l.qs.length,3)+"/3 questions":""}
+    case "cases":return (t.casesDone||[]).length?" · "+Math.min(t.casesDone.length,4)+"/4 cases":"";
     case "negotiation":return (t.negOpened||[]).length?" · "+Math.min(t.negOpened.length,6)+"/6 scenarios":"";
   }
   return "";
@@ -1556,6 +1560,84 @@ function tkPage(title,inner,wide){
   app.innerHTML=`<div class="lesson"${wide?' style="max-width:900px"':""}><div class="lhead"><button class="x" id="quit" aria-label="Back">×</button><h2 style="margin:0">${title}</h2></div>${inner}</div>`;
   document.getElementById("quit").onclick=tkLeave(home);
   window.scrollTo(0,0);
+}
+/* ===== Case practice (round 6) =====
+   Four scored scenarios with fictional customers only. Each scenario has
+   three decisions scored 2/1/0, rubric feedback per decision, and a
+   model-answer breakdown at the end. */
+const CASES=[
+{id:"book",title:"Prioritise a customer book",ico:"layers",
+ setup:"<b>Fictional book, 40 accounts.</b> You inherit it on Monday. Three accounts need attention: <b>Alpha Retail</b> (€120k ARR, renewal in 45 days, usage down 30%, champion just left), <b>Beta Health</b> (€25k ARR, renewal in 10 days, happy users, procurement asking for a discount), and <b>Gamma Logistics</b> (€80k ARR, renewal in 8 months, usage up 40%, asking about a second team). Your manager asks: where do you start?",
+ qs:[
+  {q:"First move on Monday?",o:[["Segment the book by renewal date, ARR at risk and health signal, then rank",2,"Exactly the interview answer: triage by value × risk × time before touching anyone. Alpha is the biggest at-risk renewal; Beta is urgent but small and healthy; Gamma is expansion, not firefighting."],["Start with Beta because its renewal is closest",1,"Time matters, but €25k healthy beats neither €120k at risk nor a departed champion. Urgency alone is not prioritisation."],["Book intro calls with all 40 accounts this week",0,"Unfocused. Interviewers want to hear segmentation first, then depth where the money and risk are."]]},
+  {q:"Alpha Retail: champion gone, usage −30%, renewal in 45 days. Your first week?",o:[["Map the org, find the economic buyer and a new champion, and get a value review booked before talking renewal",2,"Right: rebuild the relationship and the value story first. A renewal conversation with no champion and falling usage is a churn conversation."],["Send the renewal quote early with a discount to lock them in",0,"Discounting into silence trains the customer and skips the real problem: nobody inside owns the value anymore."],["Ask Support to check if there are open tickets",1,"Useful signal, but secondary. Tickets don't replace a champion or an executive value story."]]},
+  {q:"How do you handle Gamma's expansion signal while Alpha is at risk?",o:[["Log it, send a short value summary to the sponsor, and schedule the expansion conversation after Alpha's save plan is moving",2,"Balanced: expansion is real revenue, but sequencing protects the renewal first. Naming the trade-off out loud is what managers want to hear."],["Drop everything and chase the expansion — growth beats retention",0,"Losing €120k to chase maybe-€30k is bad maths and a red flag in a CS interview."],["Ignore Gamma until its renewal in 8 months",1,"Too passive. A light-touch acknowledgement keeps the sponsor warm without stealing Alpha time."]]}],
+ rubric:["Segmentation before action (value × risk × time)","Champion/economic-buyer mapping on the at-risk account","Explicit sequencing of retention vs expansion"],
+ model:"<b>Model breakdown:</b> “First I'd segment the book by ARR, renewal date and health. Alpha is my priority: biggest ARR, renewal in 45 days, usage down and no champion — that's a save play starting with stakeholder mapping and a value review. Beta renews sooner but is small and healthy, so it gets a fast, clean renewal path and a firm line on discount tied to term. Gamma is expansion: I'd acknowledge the second-team interest, share a value summary, and sequence the commercial conversation once Alpha's plan is in motion. Then I'd report the ranking and the trade-offs to my manager weekly.”"},
+{id:"risk",title:"Spot the renewal risk",ico:"chart",
+ setup:"<b>Fictional account: Delta Finance</b>, €95k ARR, renewal in 90 days. Health score says green. But: logins flat, two power users left the company, support tickets doubled, the sponsor hasn't joined the last two check-ins, and finance asked for the contract's termination clause. Your predecessor's notes say “all good”.",
+ qs:[
+  {q:"What is the real risk picture?",o:[["High risk despite the green score: sponsor disengaged, users churned, termination clause requested",2,"Yes — leading indicators beat the composite score. A termination-clause request plus an absent sponsor is a classic pre-churn pattern."],["Low risk: the health score is green and logins are flat, not falling",0,"Trusting the score over five human signals is exactly how renewals get lost."],["Medium risk: only the ticket volume matters",1,"Tickets are one signal. The stakeholder signals are the dangerous ones here."]]},
+  {q:"Your next step this week?",o:[["Multi-thread: reach the sponsor with a value recap, find new power users, and ask directly about the termination-clause request",2,"Direct and multi-threaded. Naming the signal politely (“I saw finance asked about terms — help me understand”) surfaces the real objection early."],["Wait for the next quarterly check-in to raise it",0,"90 days becomes 60 fast. Silence from the sponsor is the problem, not the solution."],["Send a product newsletter with new features",1,"Noise. Feature spam doesn't fix a disengaged sponsor or a missing value story."]]},
+  {q:"How do you report this internally?",o:[["Flag it red with the evidence, a save plan, owners and dates — 90 days out, while there's time to act",2,"Early, evidence-based escalation is a strength. Managers punish surprises, not early warnings."],["Keep it green until the customer says they're leaving",0,"By then it's a post-mortem, not a save play."],["Mention it casually in the team standup",1,"Better than nothing, but at-risk €95k needs a written plan, not a chat mention."]]}],
+ rubric:["Reads leading indicators over the health score","Multi-threads and names the signal directly","Escalates early with evidence and a plan"],
+ model:"<b>Model breakdown:</b> “I'd call Delta high risk whatever the score says: sponsor absent twice, power users gone, tickets doubling and finance asking about termination. This week I'd multi-thread — value recap to the sponsor, identify new users, and ask finance directly what's driving the contract question. Internally I'd flag it red now, at 90 days, with the evidence and a dated save plan, because that's when a save is still possible.”"},
+{id:"save",title:"Run a save play",ico:"fire",
+ setup:"<b>Fictional account: Epsilon Media</b>, €60k ARR, renewal in 30 days. The new VP says: “We're cutting tools. Your platform is on the list — usage is low and the team says it's complicated.” Usage data shows one department uses it daily and loves it; three departments never onboarded.",
+ qs:[
+  {q:"How do you open the save conversation?",o:[["Acknowledge the cut, then reframe with their own data: one department's daily usage and outcomes, and the un-onboarded departments as the gap",2,"Empathy plus evidence. You agree the rollout failed, not the product — and you bring receipts from their happiest team."],["Defend the product and list all its features",0,"Feature defence against a cost-cutting VP loses. Outcomes win, features don't."],["Offer 30% off immediately to stay on the list",1,"Price may come later, but leading with discount concedes the value argument before you've made it."]]},
+  {q:"What save plan do you propose?",o:[["A 60-day success plan: onboard the three departments with named owners, weekly check-ins, and a success criterion agreed with the VP before renewal terms",2,"Concrete, owned, measurable. Tying renewal to an agreed criterion de-risks the VP's decision."],["Promise the team will 'try harder' and check in at renewal",0,"Vague effort with no owners or criteria is how saves die."],["Ask for a multi-year deal at a discount",1,"Locking in an unhappy customer at a discount usually just delays churn and burns trust."]]},
+  {q:"The VP still wants a smaller contract. Your move?",o:[["Accept a right-sized renewal for the active department with an expansion path and a review date, rather than lose the logo",2,"Saving the logo and the champion department keeps GRR alive and leaves expansion open. Partial save beats total churn."],["Refuse: full renewal or nothing",0,"Ultimatums to a cost-cutting VP end in churn."],["Escalate to your CEO to call their CEO",1,"Executive escalation has a place, but not before you've run the play yourself."]]}],
+ rubric:["Empathy + customer-data reframe, not feature defence","Dated success plan with owners and agreed criterion","Right-sizing to save the logo when needed"],
+ model:"<b>Model breakdown:</b> “I'd agree with the VP that the rollout underdelivered, then show their own data: one department uses it daily with clear outcomes; three never onboarded. I'd propose a 60-day success plan — named owners per department, weekly check-ins, and a success criterion we agree now. If budget still forces a cut, I'd right-size to the active department with an expansion path and review date. Saving the logo beats losing it over contract size.”"},
+{id:"qbr",title:"Tell a QBR story",ico:"present",
+ setup:"<b>Fictional account: Zeta Travel</b>, €150k ARR. QBR with the COO next week. Data: adoption up from 40% to 75% of seats, support tickets down 35%, one workflow saved an estimated 10 hours/week, but one region still barely uses the platform and the COO cares about cost per booking, not logins.",
+ qs:[
+  {q:"How do you open the QBR?",o:[["With the business outcome: cost-per-booking impact and hours saved, then the adoption story behind it",2,"Executives buy outcomes. Lead with their metric, then show the usage that produced it."],["With a tour of new product features",0,"A feature tour is a vendor meeting, not a business review."],["With login charts and seat counts",1,"Adoption supports the story; it isn't the story for a COO."]]},
+  {q:"How do you handle the low-usage region?",o:[["Name it yourself, show the gap, and propose a joint plan with an owner and a target for next quarter",2,"Owning the gap builds credibility. Executives trust CSMs who surface problems with plans."],["Skip that slide and hope nobody asks",0,"They will ask, and hiding it costs more trust than the gap itself."],["Blame the region's manager in the meeting",1,"Public blame poisons the relationship you need for the fix."]]},
+  {q:"How do you close?",o:[["Agree next quarter's goals, owners and dates, and confirm the renewal/expansion path tied to those goals",2,"A QBR ends in commitments: goals, owners, dates — and the commercial path follows the value plan."],["Thank everyone and send the deck afterwards",1,"Polite but weightless. No commitments means no momentum."],["Pitch the premium tier hard while you have the COO",0,"Selling before agreeing value goals makes the whole meeting feel like a setup."]]}],
+ rubric:["Opens with the customer's business metric","Owns the gap with a joint plan","Closes with goals, owners, dates"],
+ model:"<b>Model breakdown:</b> “I'd open on the COO's metric — cost per booking — with the hours saved and ticket reduction as evidence, then show adoption rising 40% to 75% as the engine. I'd name the low-usage region myself and propose a joint plan with an owner and target. We'd close by agreeing next quarter's goals and dates, with renewal and expansion tied to hitting them.”"}];
+function caseHome(){
+  const t=tkState();t.caseBest=t.caseBest||{};
+  const done=(t.casesDone||[]).length;
+  tkPage("Case practice",`<p class="note" style="margin-bottom:14px">Four scored interview cases with fictional customers. Each has three decisions (2/1/0 points), rubric feedback, and a model-answer breakdown. ${done}/4 completed.</p>
+  <div class="chal">${CASES.map(c=>`<button class="cc c3" data-case="${c.id}"><span class="ci">${svg(c.ico)}</span><b>${c.title}</b><span>${(t.casesDone||[]).includes(c.id)?"Completed · best "+(t.caseBest[c.id]||0)+"/6":"3 decisions · rubric + model answer"}</span><em>${(t.casesDone||[]).includes(c.id)?"Replay to improve":"Start case"}</em></button>`).join("")}</div>`);
+  document.querySelectorAll("[data-case]").forEach(b=>b.onclick=()=>caseRun(b.dataset.case));
+}
+function caseRun(id){
+  const c=CASES.find(x=>x.id===id);let step=0,score=0;const picks=[];
+  const render=()=>{
+    if(step>=c.qs.length)return caseEnd(c,score,picks);
+    const q=c.qs[step];
+    tkPage(c.title,`<p class="note">Decision ${step+1} of ${c.qs.length} · score so far ${score}/${step*2}</p>
+    <div class="card" style="margin:12px 0"><p style="margin:0">${step===0?c.setup:q.q}</p>${step===0?`<p style="margin:10px 0 0"><b>${q.q}</b></p>`:""}</div>
+    <div class="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}">${o[0]}</button>`).join("")}</div>
+    <div id="caseFb"></div>`);
+    document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+      const o=q.o[+b.dataset.i];score+=o[1];picks.push(o[1]);
+      document.querySelectorAll(".opt").forEach(x=>x.disabled=true);
+      b.classList.add(o[1]===2?"ok":o[1]===1?"mid":"no");
+      document.getElementById("caseFb").innerHTML=`<div class="card" style="margin-top:14px"><p style="margin:0"><b>${o[1]===2?"Strong move (+2)":o[1]===1?"Partial (+1)":"Weak move (+0)"}.</b> ${o[2]}</p><p class="note" style="margin:8px 0 0">Rubric: ${c.rubric[step]}</p></div>
+      <button class="btn" id="caseNext" style="margin-top:14px">${step+1<c.qs.length?"Next decision":"See rubric & model answer"}</button>`;
+      document.getElementById("caseNext").onclick=()=>{step++;render()};
+    });
+  };
+  render();
+}
+function caseEnd(c,score,picks){
+  const t=tkState();t.casesDone=t.casesDone||[];t.caseBest=t.caseBest||{};
+  if(!t.casesDone.includes(c.id))t.casesDone.push(c.id);
+  t.caseBest[c.id]=Math.max(t.caseBest[c.id]||0,score);
+  const xp=tkDailyXp("caseDay"+c.id,15);awardStations();persist();
+  const verdict=score>=5?"Interview-ready. Say it out loud once and it's yours.":score>=3?"Solid base — tighten the weak decision and replay.":"Good reps. Read the model, then replay and beat your score.";
+  tkPage(c.title+" — result",`<div class="card"><p style="margin:0;font-size:20px"><b>${score}/6</b> · ${verdict}</p>
+  <p class="note" style="margin:8px 0 0">Decisions: ${picks.map(p=>p+"/2").join(" · ")}${xp?" · +"+xp+" XP":""}</p></div>
+  <h3 style="margin:16px 0 6px">Rubric</h3><ul>${c.rubric.map((r,i)=>`<li>${r} — <b>${picks[i]}/2</b></li>`).join("")}</ul>
+  <div class="card" style="margin-top:12px"><p style="margin:0">${c.model}</p></div>
+  <div class="btns" style="margin-top:16px"><button class="btn" id="caseAgain">Replay case</button><button class="btn ghost" id="caseBack">All cases</button></div>`);
+  document.getElementById("caseAgain").onclick=()=>caseRun(c.id);
+  document.getElementById("caseBack").onclick=caseHome;
 }
 const speakHtml=(secs,label)=>`<div class="speak"><div class="tm" id="sp-tm">${Math.floor(secs/60)}:${String(secs%60).padStart(2,"0")}</div><div class="btns"><button class="btn ghost" id="sp-t">Start timer</button><button class="btn ghost" id="sp-r">Reset</button><button class="btn ghost" id="sp-rec">● Record</button></div><audio id="sp-au" controls hidden></audio><p class="note" id="sp-msg">${label||"Recording stays on this device and is never uploaded."}</p></div>`;
 function wireSpeak(total){
