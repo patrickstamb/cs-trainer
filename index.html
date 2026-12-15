@@ -166,6 +166,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gd);outline-offset:
 .cc .ci svg{width:30px;height:30px}
 .cc b{font:700 19px/1.15 "Space Grotesk",sans-serif}
 .cc span{font-size:14px;opacity:.95}
+.podcard{display:block;border-radius:18px;padding:16px;color:#fff;background:#6d4bd8;box-shadow:0 5px 0 rgba(0,0,0,.18);margin-bottom:12px}.podcard b{display:block;font:700 19px/1.2 "Space Grotesk",sans-serif;margin:8px 0 4px}.podcard span{display:block;font-size:14px;opacity:.95}.podcard .ci{width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.2);display:grid;place-items:center}.podcard .ci svg{width:30px;height:30px}.podcard em{font-style:normal;font-size:13px;font-weight:600;opacity:.9}
 .cc em{font-style:normal;font-size:13px;font-weight:600;background:rgba(255,255,255,.22);border-radius:99px;padding:2px 10px;justify-self:start}
 .c1{background:#ff5a36}.c2{background:#0d7680}.c3{background:#6b4fd8}
 .timer{font:700 22px "Space Grotesk",sans-serif;color:var(--coral);min-width:56px;text-align:right;white-space:nowrap}
@@ -1591,14 +1592,16 @@ function podcastHome(){
     const done=t.podcastDone.length;
     tkPage("Daily CS podcast",`<p class="note" style="margin-bottom:14px">Um episódio novo todo dia às 7h30 (5–8 min), em <b>português, inglês, espanhol e hebraico</b>. Toque no idioma e ele toca aqui mesmo. ${done} episódio(s) ouvido(s) · estação completa com 3.</p>
     <div id="podPlayer"></div>
-    <div class="chal">${PODCAST_EPS.map(e=>{const ok=avail.includes(e.n);return `<div class="cc c3" style="cursor:default"><span class="ci">${svg("mic")}</span><b>Ep. ${e.n} · ${e.title}</b><span>${e.desc}</span>${ok?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${[["pt","▶ PT"],["en","▶ EN"],["es","▶ ES"],["he","▶ עברית"]].map(l=>`<button class="btn" data-play="${e.n}" data-lang="${l[0]}" style="flex:1;min-width:64px">${l[1]}</button>`).join("")}</div><button class="btn ghost" data-pod="${e.id}" style="margin-top:6px">${t.podcastDone.includes(e.id)?"✓ Ouvido":"Marcar como ouvido (+10 XP)"}</button>`:`<em>Chega em breve, 7h30</em>`}</div>`}).join("")}</div>
+    <div>${PODCAST_EPS.map(e=>{const ok=avail.includes(e.n);return `<div class="podcard"><span class="ci">${svg("mic")}</span><b>Ep. ${e.n} · ${e.title}</b><span>${e.desc}</span>${ok?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${[["pt","▶ PT"],["en","▶ EN"],["es","▶ ES"],["he","▶ עברית"]].map(l=>`<button class="btn" data-play="${e.n}" data-lang="${l[0]}" style="flex:1;min-width:64px">${l[1]}</button>`).join("")}</div><button class="btn ghost" data-pod="${e.id}" style="margin-top:6px">${t.podcastDone.includes(e.id)?"✓ Ouvido":"Marcar como ouvido (+10 XP)"}</button>`:`<em>Chega em breve, 7h30</em>`}</div>`}).join("")}</div>
     <p class="note" style="margin-top:14px">Depois do episódio 14, a série continua com temas mais profundos, sem repetir.</p>`);
     document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{
       const n=b.dataset.play,lang=b.dataset.lang||"pt",ep=PODCAST_EPS.find(e=>e.n==n);
       const box=document.getElementById("podPlayer");
       box.innerHTML=`<div class="card" style="margin-bottom:14px"><b>▶ Ep. ${ep.n} · ${ep.title} (${lang.toUpperCase()})</b><audio controls autoplay style="width:100%;margin-top:10px" src="podcasts/ep${ep.n}-${lang}.mp3"></audio></div>`;
       const au=box.querySelector("audio");
-      au.onended=()=>{const tt=tkState();tt.podcastDone=tt.podcastDone||[];if(!tt.podcastDone.includes(ep.id)){tt.podcastDone.push(ep.id);addXp(10);questCheck();persist();awardStations();toast("Episódio ouvido! +10 XP","","done")}};
+      const markHeard=()=>{const tt=tkState();tt.podcastDone=tt.podcastDone||[];if(!tt.podcastDone.includes(ep.id)){tt.podcastDone.push(ep.id);addXp(10);questCheck();persist();awardStations();toast("Episódio ouvido! +10 XP","","done");const mb=document.querySelector('[data-pod="'+ep.id+'"]');if(mb)mb.textContent="✓ Ouvido"}};
+      au.onended=markHeard;
+      au.ontimeupdate=()=>{if(au.duration&&au.currentTime/au.duration>=0.8)markHeard()};
       box.scrollIntoView({behavior:"smooth"});
     });
     document.querySelectorAll("[data-pod]").forEach(b=>b.onclick=()=>{
@@ -1609,7 +1612,7 @@ function podcastHome(){
     });
   };
   render();
-  fetch("podcasts/episodes.json?t="+Date.now()).then(r=>r.json()).then(j=>{if(j&&Array.isArray(j.available)){POD_AVAIL=j.available;render()}}).catch(()=>{});
+  fetch("podcasts/episodes.json?t="+Date.now()).then(r=>r.json()).then(j=>{if(j&&Array.isArray(j.available)&&JSON.stringify(j.available)!==JSON.stringify(POD_AVAIL||[1])){POD_AVAIL=j.available;if(!document.querySelector("#podPlayer audio"))render()}}).catch(()=>{});
 }
 /* ===== Case practice (round 6) =====
    Four scored scenarios with fictional customers only. Each scenario has
