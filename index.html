@@ -746,6 +746,7 @@ const shuffle=a=>{const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.f
    No locking: like lessons, every station is tappable; "next" is simply the
    first incomplete station on the trail. Home cards remain as shortcuts. */
 const TK_STATIONS=[
+{id:"podcast",after:"m1",stage:"Daily · Listen",title:"Daily CS podcast",ico:"mic",open:()=>podcastHome()},
 {id:"calc",after:"m2",stage:"Measure · Practice",title:"Retention calculator",ico:"chart",open:()=>metricsPage("calc")},
 {id:"cards",after:"star",stage:"Interview · Practice",title:"Objection flashcards",ico:"layers",open:()=>flashcards()},
 {id:"hebrew",after:"star",stage:"Interview · Hebrew",title:"Hebrew interview",ico:"chat",open:()=>languagePage("he")},
@@ -759,7 +760,9 @@ const langDone=(t,k)=>{const l=(t.lang||{})[k]||{};return !!(l.pitch||(l.qs||[])
 const stationDone=id=>{
   const t=S.tk||{};
   switch(id){
+    case "podcast":return (t.podcastDone||[]).length>=3;
     case "calc":return !!t.calcUsed;
+    case "podcast":return (t.podcastDone||[]).length?" · "+(t.podcastDone||[]).length+" listened":" · new episode daily 07:30";
     case "cards":return (t.cardsMarked||0)>=6;
     case "hebrew":return langDone(t,"he");
     case "spanish":return langDone(t,"es");
@@ -1560,6 +1563,38 @@ function tkPage(title,inner,wide){
   app.innerHTML=`<div class="lesson"${wide?' style="max-width:900px"':""}><div class="lhead"><button class="x" id="quit" aria-label="Back">×</button><h2 style="margin:0">${title}</h2></div>${inner}</div>`;
   document.getElementById("quit").onclick=tkLeave(home);
   window.scrollTo(0,0);
+}
+
+/* ===== Daily CS podcast (round 7) =====
+   A new Portuguese episode arrives in chat every morning at 07:30.
+   This station is the listening trail: syllabus, mark-as-listened, XP. */
+const PODCAST_EPS=[
+{id:"ep1",n:1,title:"O que é Customer Success, de verdade",desc:"CS vs suporte, carteira de clientes, health score, GRR e NRR."},
+{id:"ep2",n:2,title:"Onboarding: os primeiros 90 dias",desc:"Kickoff, success plan e time-to-value."},
+{id:"ep3",n:3,title:"Health score e sinais de risco",desc:"Ler a saúde da conta antes do cancelamento."},
+{id:"ep4",n:4,title:"Save play: salvando uma conta em risco",desc:"O plano passo a passo quando o cliente quer sair."},
+{id:"ep5",n:5,title:"QBR: contando a história de valor",desc:"Reunião trimestral que executivo respeita."},
+{id:"ep6",n:6,title:"Renovação e expansão",desc:"Proteger a receita e crescer a conta."},
+{id:"ep7",n:7,title:"Stakeholders e multithreading",desc:"Champion, economic buyer e mapa da conta."},
+{id:"ep8",n:8,title:"Métricas sem medo",desc:"GRR, NRR, churn e logo retention na ponta da língua."},
+{id:"ep9",n:9,title:"Ferramentas de CS",desc:"CRM, Gainsight/Totango e dashboards de saúde."},
+{id:"ep10",n:10,title:"CS em escala (scaled/digital)",desc:"Carteiras grandes e cobertura pooled."},
+{id:"ep11",n:11,title:"Sua experiência na linguagem de CS",desc:"Traduzir liderança de suporte sem inventar nada."},
+{id:"ep12",n:12,title:"Conversas comerciais",desc:"Negociação e objeções com calma."},
+{id:"ep13",n:13,title:"Case de entrevista",desc:"Priorizar carteira e defender suas escolhas."},
+{id:"ep14",n:14,title:"Seu plano 30-60-90",desc:"Como começar num cargo de CSM."}];
+function podcastHome(){
+  const t=tkState();t.podcastDone=t.podcastDone||[];
+  const done=t.podcastDone.length;
+  tkPage("Daily CS podcast",`<p class="note" style="margin-bottom:14px">Um episódio novo em português chega no seu chat <b>todo dia às 7h30</b> (5–8 min). Ouça no caminho do trabalho e marque aqui. ${done} episódio(s) ouvido(s) · estação completa com 3.</p>
+  <div class="chal">${PODCAST_EPS.map(e=>`<button class="cc c3" data-pod="${e.id}"><span class="ci">${svg("mic")}</span><b>Ep. ${e.n} · ${e.title}</b><span>${e.desc}</span><em>${t.podcastDone.includes(e.id)?"✓ Ouvido — toque para desmarcar":"Marcar como ouvido (+10 XP)"}</em></button>`).join("")}</div>
+  <p class="note" style="margin-top:14px">Depois do episódio 14, a série continua com temas mais profundos, sem repetir.</p>`);
+  document.querySelectorAll("[data-pod]").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.pod,tt=tkState();tt.podcastDone=tt.podcastDone||[];
+    if(tt.podcastDone.includes(id)){tt.podcastDone=tt.podcastDone.filter(x=>x!==id)}
+    else{tt.podcastDone.push(id);addXp(10);questCheck();toast("Episódio ouvido! +10 XP","","done")}
+    persist();awardStations();podcastHome();
+  });
 }
 /* ===== Case practice (round 6) =====
    Four scored scenarios with fictional customers only. Each scenario has
