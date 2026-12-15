@@ -1583,18 +1583,33 @@ const PODCAST_EPS=[
 {id:"ep12",n:12,title:"Conversas comerciais",desc:"Negociação e objeções com calma."},
 {id:"ep13",n:13,title:"Case de entrevista",desc:"Priorizar carteira e defender suas escolhas."},
 {id:"ep14",n:14,title:"Seu plano 30-60-90",desc:"Como começar num cargo de CSM."}];
+let POD_AVAIL=null;
 function podcastHome(){
   const t=tkState();t.podcastDone=t.podcastDone||[];
-  const done=t.podcastDone.length;
-  tkPage("Daily CS podcast",`<p class="note" style="margin-bottom:14px">Um episódio novo em português chega no seu chat <b>todo dia às 7h30</b> (5–8 min). Ouça no caminho do trabalho e marque aqui. ${done} episódio(s) ouvido(s) · estação completa com 3.</p>
-  <div class="chal">${PODCAST_EPS.map(e=>`<button class="cc c3" data-pod="${e.id}"><span class="ci">${svg("mic")}</span><b>Ep. ${e.n} · ${e.title}</b><span>${e.desc}</span><em>${t.podcastDone.includes(e.id)?"✓ Ouvido — toque para desmarcar":"Marcar como ouvido (+10 XP)"}</em></button>`).join("")}</div>
-  <p class="note" style="margin-top:14px">Depois do episódio 14, a série continua com temas mais profundos, sem repetir.</p>`);
-  document.querySelectorAll("[data-pod]").forEach(b=>b.onclick=()=>{
-    const id=b.dataset.pod,tt=tkState();tt.podcastDone=tt.podcastDone||[];
-    if(tt.podcastDone.includes(id)){tt.podcastDone=tt.podcastDone.filter(x=>x!==id)}
-    else{tt.podcastDone.push(id);addXp(10);questCheck();toast("Episódio ouvido! +10 XP","","done")}
-    persist();awardStations();podcastHome();
-  });
+  const render=()=>{
+    const avail=POD_AVAIL||[1];
+    const done=t.podcastDone.length;
+    tkPage("Daily CS podcast",`<p class="note" style="margin-bottom:14px">Um episódio novo em português todo dia às 7h30 (5–8 min). Toque em <b>▶ Ouvir</b> e ele toca aqui mesmo. ${done} episódio(s) ouvido(s) · estação completa com 3.</p>
+    <div id="podPlayer"></div>
+    <div class="chal">${PODCAST_EPS.map(e=>{const ok=avail.includes(e.n);return `<div class="cc c3" style="cursor:default"><span class="ci">${svg("mic")}</span><b>Ep. ${e.n} · ${e.title}</b><span>${e.desc}</span>${ok?`<button class="btn" data-play="${e.n}" style="margin-top:8px">▶ Ouvir</button><button class="btn ghost" data-pod="${e.id}" style="margin-top:6px">${t.podcastDone.includes(e.id)?"✓ Ouvido":"Marcar como ouvido (+10 XP)"}</button>`:`<em>Chega em breve, 7h30</em>`}</div>`}).join("")}</div>
+    <p class="note" style="margin-top:14px">Depois do episódio 14, a série continua com temas mais profundos, sem repetir.</p>`);
+    document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{
+      const n=b.dataset.play,ep=PODCAST_EPS.find(e=>e.n==n);
+      const box=document.getElementById("podPlayer");
+      box.innerHTML=`<div class="card" style="margin-bottom:14px"><b>▶ Ep. ${ep.n} · ${ep.title}</b><audio controls autoplay style="width:100%;margin-top:10px" src="podcasts/ep${ep.n}.mp3"></audio></div>`;
+      const au=box.querySelector("audio");
+      au.onended=()=>{const tt=tkState();tt.podcastDone=tt.podcastDone||[];if(!tt.podcastDone.includes(ep.id)){tt.podcastDone.push(ep.id);addXp(10);questCheck();persist();awardStations();toast("Episódio ouvido! +10 XP","","done")}};
+      box.scrollIntoView({behavior:"smooth"});
+    });
+    document.querySelectorAll("[data-pod]").forEach(b=>b.onclick=()=>{
+      const id=b.dataset.pod,tt=tkState();tt.podcastDone=tt.podcastDone||[];
+      if(tt.podcastDone.includes(id)){tt.podcastDone=tt.podcastDone.filter(x=>x!==id)}
+      else{tt.podcastDone.push(id);addXp(10);questCheck();toast("Episódio ouvido! +10 XP","","done")}
+      persist();awardStations();podcastHome();
+    });
+  };
+  render();
+  fetch("podcasts/episodes.json?t="+Date.now()).then(r=>r.json()).then(j=>{if(j&&Array.isArray(j.available)){POD_AVAIL=j.available;render()}}).catch(()=>{});
 }
 /* ===== Case practice (round 6) =====
    Four scored scenarios with fictional customers only. Each scenario has
