@@ -761,9 +761,9 @@ const langDone=(t,k)=>{const l=(t.lang||{})[k]||{};return !!(l.pitch||(l.qs||[])
 const stationDone=id=>{
   const t=S.tk||{};
   switch(id){
-    case "podcast":return (t.podcastDone||[]).length>=3;
+    case "podcast":return new Set((t.podcastDone||[]).map(x=>x.split(":")[0])).size>=3;
     case "calc":return !!t.calcUsed;
-    case "podcast":return (t.podcastDone||[]).length?" · "+(t.podcastDone||[]).length+" listened":" · new episode daily 07:30";
+    case "podcast":return (t.podcastDone||[]).length?" · "+(t.podcastDone||[]).length+" listens":" · new episode daily 07:30";
     case "cards":return (t.cardsMarked||0)>=6;
     case "hebrew":return langDone(t,"he");
     case "spanish":return langDone(t,"es");
@@ -1590,16 +1590,16 @@ function podcastHome(){
   const render=()=>{
     const avail=POD_AVAIL||[1];
     const done=t.podcastDone.length;
-    tkPage("Daily CS podcast",`<p class="note" style="margin-bottom:14px">Um episódio novo todo dia às 7h30 (5–8 min), em <b>português, inglês, espanhol e hebraico</b>. Toque no idioma e ele toca aqui mesmo. ${done} episódio(s) ouvido(s) · estação completa com 3.</p>
+    tkPage("Daily CS podcast",`<p class="note" style="margin-bottom:14px">Um episódio novo todo dia às 7h30 (5–8 min), em <b>português, inglês, espanhol e hebraico</b>. Toque no idioma e ele toca aqui mesmo. <b>Desafio poliglota:</b> ouça em português pra entender, depois em inglês pra entrevista, e espanhol/hebraico pros seus mercados — <b>+10 XP por idioma</b>, até 40 XP por episódio! ${done} escuta(s) registrada(s) · estação completa com 3 episódios.</p>
     <div id="podPlayer"></div>
-    <div>${PODCAST_EPS.map(e=>{const ok=avail.includes(e.n);return `<div class="podcard"><span class="ci">${svg("mic")}</span><b>Ep. ${e.n} · ${e.title}</b><span>${e.desc}</span>${ok?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${[["pt","▶ PT"],["en","▶ EN"],["es","▶ ES"],["he","▶ עברית"]].map(l=>`<button class="btn" data-play="${e.n}" data-lang="${l[0]}" style="flex:1;min-width:64px">${l[1]}</button>`).join("")}</div><button class="btn ghost" data-pod="${e.id}" style="margin-top:6px">${t.podcastDone.includes(e.id)?"✓ Ouvido":"Marcar como ouvido (+10 XP)"}</button>`:`<em>Chega em breve, 7h30</em>`}</div>`}).join("")}</div>
+    <div>${PODCAST_EPS.map(e=>{const ok=avail.includes(e.n);return `<div class="podcard"><span class="ci">${svg("mic")}</span><b>Ep. ${e.n} · ${e.title}</b><span>${e.desc}</span>${ok?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${[["pt","▶ PT"],["en","▶ EN"],["es","▶ ES"],["he","▶ עברית"]].map(l=>`<button class="btn" data-play="${e.n}" data-lang="${l[0]}" style="flex:1;min-width:64px">${t.podcastDone.includes(e.id+":"+l[0])||t.podcastDone.includes(e.id)&&l[0]==="pt"?"✓ ":""}${l[1]}</button>`).join("")}</div><button class="btn ghost" data-pod="${e.id}" style="margin-top:6px">${t.podcastDone.includes(e.id)?"✓ Ouvido":"Marcar como ouvido (+10 XP)"}</button>`:`<em>Chega em breve, 7h30</em>`}</div>`}).join("")}</div>
     <p class="note" style="margin-top:14px">Depois do episódio 14, a série continua com temas mais profundos, sem repetir.</p>`);
     document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{
       const n=b.dataset.play,lang=b.dataset.lang||"pt",ep=PODCAST_EPS.find(e=>e.n==n);
       const box=document.getElementById("podPlayer");
       box.innerHTML=`<div class="card" style="margin-bottom:14px"><b>▶ Ep. ${ep.n} · ${ep.title} (${lang.toUpperCase()})</b><audio controls autoplay style="width:100%;margin-top:10px" src="podcasts/ep${ep.n}-${lang}.mp3"></audio></div>`;
       const au=box.querySelector("audio");
-      const markHeard=()=>{const tt=tkState();tt.podcastDone=tt.podcastDone||[];if(!tt.podcastDone.includes(ep.id)){tt.podcastDone.push(ep.id);addXp(10);questCheck();persist();awardStations();toast("Episódio ouvido! +10 XP","","done");const mb=document.querySelector('[data-pod="'+ep.id+'"]');if(mb)mb.textContent="✓ Ouvido"}};
+      const markHeard=()=>{const tt=tkState();tt.podcastDone=tt.podcastDone||[];const key=ep.id+":"+lang;if(!tt.podcastDone.includes(key)){tt.podcastDone.push(key);addXp(10);questCheck();persist();awardStations();const langsHeard=new Set(tt.podcastDone.filter(x=>x.startsWith(ep.id)).map(x=>x.split(":")[1]||"pt")).size;toast("Ouvido em "+lang.toUpperCase()+"! +10 XP",langsHeard>=4?"Episódio completo nos 4 idiomas! 🏆":"Já são "+langsHeard+"/4 idiomas neste episódio","done");const pb=document.querySelector('[data-play="'+ep.n+'"][data-lang="'+lang+'"]');if(pb&&!pb.textContent.startsWith("✓"))pb.textContent="✓ "+pb.textContent;const mb=document.querySelector('[data-pod="'+ep.id+'"]');if(mb)mb.textContent="✓ Ouvido"}};
       au.onended=markHeard;
       au.ontimeupdate=()=>{if(au.duration&&au.currentTime/au.duration>=0.8)markHeard()};
       box.scrollIntoView({behavior:"smooth"});
