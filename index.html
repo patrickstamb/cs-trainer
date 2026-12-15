@@ -1570,36 +1570,36 @@ function tkPage(title,inner,wide){
    A new Portuguese episode arrives in chat every morning at 07:30.
    This station is the listening trail: syllabus, mark-as-listened, XP. */
 const PODCAST_EPS=[
-{id:"ep1",n:1,title:"O que é Customer Success, de verdade",desc:"CS vs suporte, carteira de clientes, health score, GRR e NRR."},
-{id:"ep2",n:2,title:"Onboarding: os primeiros 90 dias",desc:"Kickoff, success plan e time-to-value."},
-{id:"ep3",n:3,title:"Health score e sinais de risco",desc:"Ler a saúde da conta antes do cancelamento."},
-{id:"ep4",n:4,title:"Save play: salvando uma conta em risco",desc:"O plano passo a passo quando o cliente quer sair."},
-{id:"ep5",n:5,title:"QBR: contando a história de valor",desc:"Reunião trimestral que executivo respeita."},
-{id:"ep6",n:6,title:"Renovação e expansão",desc:"Proteger a receita e crescer a conta."},
-{id:"ep7",n:7,title:"Stakeholders e multithreading",desc:"Champion, economic buyer e mapa da conta."},
-{id:"ep8",n:8,title:"Métricas sem medo",desc:"GRR, NRR, churn e logo retention na ponta da língua."},
-{id:"ep9",n:9,title:"Ferramentas de CS",desc:"CRM, Gainsight/Totango e dashboards de saúde."},
-{id:"ep10",n:10,title:"CS em escala (scaled/digital)",desc:"Carteiras grandes e cobertura pooled."},
-{id:"ep11",n:11,title:"Sua experiência na linguagem de CS",desc:"Traduzir liderança de suporte sem inventar nada."},
-{id:"ep12",n:12,title:"Conversas comerciais",desc:"Negociação e objeções com calma."},
-{id:"ep13",n:13,title:"Case de entrevista",desc:"Priorizar carteira e defender suas escolhas."},
-{id:"ep14",n:14,title:"Seu plano 30-60-90",desc:"Como começar num cargo de CSM."}];
+{id:"ep1",n:1,title:"What Customer Success really is",desc:"CS vs support, book of business, health score, GRR and NRR."},
+{id:"ep2",n:2,title:"Onboarding: the first 90 days",desc:"Kickoff, success plan and time-to-value."},
+{id:"ep3",n:3,title:"Health scores and risk signals",desc:"Reading account health before churn happens."},
+{id:"ep4",n:4,title:"Save play: rescuing an account at risk",desc:"The step-by-step plan when a customer wants to leave."},
+{id:"ep5",n:5,title:"QBR: telling the value story",desc:"A quarterly review executives respect."},
+{id:"ep6",n:6,title:"Renewals and expansion",desc:"Protecting revenue and growing the account."},
+{id:"ep7",n:7,title:"Stakeholders and multithreading",desc:"Champion, economic buyer and account mapping."},
+{id:"ep8",n:8,title:"Metrics without fear",desc:"GRR, NRR, churn and logo retention, fluent."},
+{id:"ep9",n:9,title:"CS tools",desc:"CRM, Gainsight/Totango and health dashboards."},
+{id:"ep10",n:10,title:"Scaled / digital CS",desc:"Large books and pooled coverage."},
+{id:"ep11",n:11,title:"Your experience in CS language",desc:"Translating support leadership, honestly."},
+{id:"ep12",n:12,title:"Commercial conversations",desc:"Negotiation and objections, calmly."},
+{id:"ep13",n:13,title:"Interview case practice",desc:"Prioritising a book and defending your choices."},
+{id:"ep14",n:14,title:"Your 30-60-90 plan",desc:"How to start in a CSM role."}];
 let POD_AVAIL=null;
 function podcastHome(){
   const t=tkState();t.podcastDone=t.podcastDone||[];
   const render=()=>{
     const avail=POD_AVAIL||[1];
     const done=t.podcastDone.length;
-    tkPage("Daily CS podcast",`<p class="note" style="margin-bottom:14px">Um episódio novo todo dia às 7h30 (5–8 min), em <b>português, inglês, espanhol e hebraico</b>. Toque no idioma e ele toca aqui mesmo. <b>Desafio poliglota:</b> ouça em português pra entender, depois em inglês pra entrevista, e espanhol/hebraico pros seus mercados — <b>+10 XP por idioma</b>, até 40 XP por episódio! ${done} escuta(s) registrada(s) · estação completa com 3 episódios.</p>
+    tkPage("Daily CS podcast",`<p class="note" style="margin-bottom:14px">A new episode every day at 7:30 (5–8 min), in <b>English, Spanish, Hebrew and Portuguese</b>. Tap a language and it plays right here. <b>Polyglot challenge:</b> English for the interview, Spanish and Hebrew for your markets, Portuguese only if you need a safety net — <b>+10 XP per language</b>, up to 40 XP per episode! ${done} listen(s) recorded · station complete at 3 episodes.</p>
     <div id="podPlayer"></div>
-    <div>${PODCAST_EPS.map(e=>{const ok=avail.includes(e.n);return `<div class="podcard"><span class="ci">${svg("mic")}</span><b>Ep. ${e.n} · ${e.title}</b><span>${e.desc}</span>${ok?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${[["pt","▶ PT"],["en","▶ EN"],["es","▶ ES"],["he","▶ עברית"]].map(l=>`<button class="btn" data-play="${e.n}" data-lang="${l[0]}" style="flex:1;min-width:64px">${t.podcastDone.includes(e.id+":"+l[0])||t.podcastDone.includes(e.id)&&l[0]==="pt"?"✓ ":""}${l[1]}</button>`).join("")}</div><button class="btn ghost" data-pod="${e.id}" style="margin-top:6px">${t.podcastDone.includes(e.id)?"✓ Ouvido":"Marcar como ouvido (+10 XP)"}</button>`:`<em>Chega em breve, 7h30</em>`}</div>`}).join("")}</div>
-    <p class="note" style="margin-top:14px">Depois do episódio 14, a série continua com temas mais profundos, sem repetir.</p>`);
+    <div>${PODCAST_EPS.map(e=>{const ok=avail.includes(e.n);return `<div class="podcard"><span class="ci">${svg("mic")}</span><b>Ep. ${e.n} · ${e.title}</b><span>${e.desc}</span>${ok?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${[["en","▶ EN"],["es","▶ ES"],["he","▶ עברית"],["pt","▶ PT"]].map(l=>`<button class="btn" data-play="${e.n}" data-lang="${l[0]}" style="flex:1;min-width:64px">${t.podcastDone.includes(e.id+":"+l[0])||t.podcastDone.includes(e.id)&&l[0]==="pt"?"✓ ":""}${l[1]}</button>`).join("")}</div><button class="btn ghost" data-pod="${e.id}" style="margin-top:6px">${t.podcastDone.includes(e.id)?"✓ Heard":"Mark as heard (+10 XP)"}</button>`:`<em>Coming soon, 7:30</em>`}</div>`}).join("")}</div>
+    <p class="note" style="margin-top:14px">After episode 14, the series continues with deeper topics, no repeats.</p>`);
     document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{
       const n=b.dataset.play,lang=b.dataset.lang||"pt",ep=PODCAST_EPS.find(e=>e.n==n);
       const box=document.getElementById("podPlayer");
       box.innerHTML=`<div class="card" style="margin-bottom:14px"><b>▶ Ep. ${ep.n} · ${ep.title} (${lang.toUpperCase()})</b><audio controls autoplay style="width:100%;margin-top:10px" src="podcasts/ep${ep.n}-${lang}.mp3"></audio></div>`;
       const au=box.querySelector("audio");
-      const markHeard=()=>{const tt=tkState();tt.podcastDone=tt.podcastDone||[];const key=ep.id+":"+lang;if(!tt.podcastDone.includes(key)){tt.podcastDone.push(key);addXp(10);questCheck();persist();awardStations();const langsHeard=new Set(tt.podcastDone.filter(x=>x.startsWith(ep.id)).map(x=>x.split(":")[1]||"pt")).size;toast("Ouvido em "+lang.toUpperCase()+"! +10 XP",langsHeard>=4?"Episódio completo nos 4 idiomas! 🏆":"Já são "+langsHeard+"/4 idiomas neste episódio","done");const pb=document.querySelector('[data-play="'+ep.n+'"][data-lang="'+lang+'"]');if(pb&&!pb.textContent.startsWith("✓"))pb.textContent="✓ "+pb.textContent;const mb=document.querySelector('[data-pod="'+ep.id+'"]');if(mb)mb.textContent="✓ Ouvido"}};
+      const markHeard=()=>{const tt=tkState();tt.podcastDone=tt.podcastDone||[];const key=ep.id+":"+lang;if(!tt.podcastDone.includes(key)){tt.podcastDone.push(key);addXp(10);questCheck();persist();awardStations();const langsHeard=new Set(tt.podcastDone.filter(x=>x.startsWith(ep.id)).map(x=>x.split(":")[1]||"pt")).size;toast("Heard in "+lang.toUpperCase()+"! +10 XP",langsHeard>=4?"Episode complete in all 4 languages! 🏆":langsHeard+"/4 languages on this episode","done");const pb=document.querySelector('[data-play="'+ep.n+'"][data-lang="'+lang+'"]');if(pb&&!pb.textContent.startsWith("✓"))pb.textContent="✓ "+pb.textContent;const mb=document.querySelector('[data-pod="'+ep.id+'"]');if(mb)mb.textContent="✓ Heard"}};
       au.onended=markHeard;
       au.ontimeupdate=()=>{if(au.duration&&au.currentTime/au.duration>=0.8)markHeard()};
       box.scrollIntoView({behavior:"smooth"});
@@ -1607,7 +1607,7 @@ function podcastHome(){
     document.querySelectorAll("[data-pod]").forEach(b=>b.onclick=()=>{
       const id=b.dataset.pod,tt=tkState();tt.podcastDone=tt.podcastDone||[];
       if(tt.podcastDone.includes(id)){tt.podcastDone=tt.podcastDone.filter(x=>x!==id)}
-      else{tt.podcastDone.push(id);addXp(10);questCheck();toast("Episódio ouvido! +10 XP","","done")}
+      else{tt.podcastDone.push(id);addXp(10);questCheck();toast("Episode heard! +10 XP","","done")}
       persist();awardStations();podcastHome();
     });
   };
