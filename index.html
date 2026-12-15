@@ -794,6 +794,7 @@ const trailItems=()=>{
   });
   return items;
 };
+const podcastCaughtUp=()=>{const t=S.tk||{};const avail=t.podAvail&&t.podAvail.length?t.podAvail:[1];const heard=new Set((t.podcastDone||[]).map(x=>x.split(":")[0]));return avail.every(n=>heard.has("ep"+n))};
 const routeTotal=M.length+TK_STATIONS.length;
 const routeDoneCount=()=>trailItems().filter(i=>i.done).length;
 /* +20 XP once per toolkit station when its completion criterion is first met
@@ -816,8 +817,9 @@ function home(){
   L=null;inSet=false;hush();
   const lvl=Math.floor(S.xp/100)+1,into=S.xp%100,st=streakNow(),tx=todayXp();
   awardStations();
+  fetch("podcasts/episodes.json?t="+Date.now()).then(r=>r.json()).then(j=>{if(j&&Array.isArray(j.available)){const t=tkState();if(JSON.stringify(t.podAvail||[])!==JSON.stringify(j.available)){t.podAvail=j.available;persist();if(!L&&!inSet)home()}}}).catch(()=>{});
   const trail=trailItems();
-  const nextItem=trail.find(i=>!i.done);
+  const nextItem=trail.find(i=>!i.done&&!(i.id==="podcast"&&podcastCaughtUp()));
   const nextTitle=nextItem?(nextItem.kind==="lesson"?nextItem.m.title:nextItem.s.title):null;
   app.innerHTML=`<header class="band top"><div class="in">
   <div><h1>Customer Success trainer</h1><p>Short lessons, quick quizzes and interview practice for your move from support to CSM.</p></div>
@@ -1612,7 +1614,7 @@ function podcastHome(){
     });
   };
   render();
-  fetch("podcasts/episodes.json?t="+Date.now()).then(r=>r.json()).then(j=>{if(j&&Array.isArray(j.available)&&JSON.stringify(j.available)!==JSON.stringify(POD_AVAIL||[1])){POD_AVAIL=j.available;if(!document.querySelector("#podPlayer audio"))render()}}).catch(()=>{});
+  fetch("podcasts/episodes.json?t="+Date.now()).then(r=>r.json()).then(j=>{if(j&&Array.isArray(j.available)&&JSON.stringify(j.available)!==JSON.stringify(POD_AVAIL||[1])){POD_AVAIL=j.available;const tt=tkState();tt.podAvail=j.available;persist();if(!document.querySelector("#podPlayer audio"))render()}}).catch(()=>{});
 }
 /* ===== Case practice (round 6) =====
    Four scored scenarios with fictional customers only. Each scenario has
