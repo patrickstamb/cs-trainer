@@ -1589,14 +1589,14 @@ function podcastHome(){
   const render=()=>{
     const avail=POD_AVAIL||[1];
     const done=t.podcastDone.length;
-    tkPage("Daily CS podcast",`<p class="note" style="margin-bottom:14px">Um episódio novo em português todo dia às 7h30 (5–8 min). Toque em <b>▶ Ouvir</b> e ele toca aqui mesmo. ${done} episódio(s) ouvido(s) · estação completa com 3.</p>
+    tkPage("Daily CS podcast",`<p class="note" style="margin-bottom:14px">Um episódio novo todo dia às 7h30 (5–8 min), em <b>português, inglês, espanhol e hebraico</b>. Toque no idioma e ele toca aqui mesmo. ${done} episódio(s) ouvido(s) · estação completa com 3.</p>
     <div id="podPlayer"></div>
-    <div class="chal">${PODCAST_EPS.map(e=>{const ok=avail.includes(e.n);return `<div class="cc c3" style="cursor:default"><span class="ci">${svg("mic")}</span><b>Ep. ${e.n} · ${e.title}</b><span>${e.desc}</span>${ok?`<button class="btn" data-play="${e.n}" style="margin-top:8px">▶ Ouvir</button><button class="btn ghost" data-pod="${e.id}" style="margin-top:6px">${t.podcastDone.includes(e.id)?"✓ Ouvido":"Marcar como ouvido (+10 XP)"}</button>`:`<em>Chega em breve, 7h30</em>`}</div>`}).join("")}</div>
+    <div class="chal">${PODCAST_EPS.map(e=>{const ok=avail.includes(e.n);return `<div class="cc c3" style="cursor:default"><span class="ci">${svg("mic")}</span><b>Ep. ${e.n} · ${e.title}</b><span>${e.desc}</span>${ok?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${[["pt","▶ PT"],["en","▶ EN"],["es","▶ ES"],["he","▶ עברית"]].map(l=>`<button class="btn" data-play="${e.n}" data-lang="${l[0]}" style="flex:1;min-width:64px">${l[1]}</button>`).join("")}</div><button class="btn ghost" data-pod="${e.id}" style="margin-top:6px">${t.podcastDone.includes(e.id)?"✓ Ouvido":"Marcar como ouvido (+10 XP)"}</button>`:`<em>Chega em breve, 7h30</em>`}</div>`}).join("")}</div>
     <p class="note" style="margin-top:14px">Depois do episódio 14, a série continua com temas mais profundos, sem repetir.</p>`);
     document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{
-      const n=b.dataset.play,ep=PODCAST_EPS.find(e=>e.n==n);
+      const n=b.dataset.play,lang=b.dataset.lang||"pt",ep=PODCAST_EPS.find(e=>e.n==n);
       const box=document.getElementById("podPlayer");
-      box.innerHTML=`<div class="card" style="margin-bottom:14px"><b>▶ Ep. ${ep.n} · ${ep.title}</b><audio controls autoplay style="width:100%;margin-top:10px" src="podcasts/ep${ep.n}.mp3"></audio></div>`;
+      box.innerHTML=`<div class="card" style="margin-bottom:14px"><b>▶ Ep. ${ep.n} · ${ep.title} (${lang.toUpperCase()})</b><audio controls autoplay style="width:100%;margin-top:10px" src="podcasts/ep${ep.n}-${lang}.mp3"></audio></div>`;
       const au=box.querySelector("audio");
       au.onended=()=>{const tt=tkState();tt.podcastDone=tt.podcastDone||[];if(!tt.podcastDone.includes(ep.id)){tt.podcastDone.push(ep.id);addXp(10);questCheck();persist();awardStations();toast("Episódio ouvido! +10 XP","","done")}};
       box.scrollIntoView({behavior:"smooth"});
