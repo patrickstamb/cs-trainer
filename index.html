@@ -749,6 +749,7 @@ const shuffle=a=>{const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.f
 const TK_STATIONS=[
 {id:"podcast",after:"m1",stage:"Daily · Listen",title:"Daily CS podcast",ico:"mic",open:()=>podcastHome()},
 {id:"calc",after:"m2",stage:"Measure · Practice",title:"Retention calculator",ico:"chart",open:()=>metricsPage("calc")},
+{id:"drill",after:"m2",stage:"Measure · Drill",title:"GRR / NRR drill",ico:"target",open:()=>metricsDrill()},
 {id:"cards",after:"star",stage:"Interview · Practice",title:"Objection flashcards",ico:"layers",open:()=>flashcards()},
 {id:"hebrew",after:"star",stage:"Interview · Hebrew",title:"Hebrew interview",ico:"chat",open:()=>languagePage("he")},
 {id:"spanish",after:"star",stage:"Interview · Spanish",title:"Spanish interview",ico:"chat",open:()=>languagePage("es")},
@@ -763,6 +764,8 @@ const stationDone=id=>{
   switch(id){
     case "podcast":return new Set((t.podcastDone||[]).map(x=>x.split(":")[0])).size>=3;
     case "calc":return !!t.calcUsed;
+    case "drill":return (t.drillBest||0)>=5;
+    case "drill":return (t.drillBest||0)?" · best "+t.drillBest+"/5":" · 5 calculations";
     case "podcast":return (t.podcastDone||[]).length?" · "+(t.podcastDone||[]).length+" listens":" · new episode daily 07:30";
     case "cards":return (t.cardsMarked||0)>=6;
     case "hebrew":return langDone(t,"he");
@@ -2146,6 +2149,43 @@ const ASK={
 "Hiring manager":["What does great look like in this role at 6 months?","Where does CS sit vs Support and Sales — who owns renewals and expansion?","What are the team's GRR/NRR today, and the biggest churn drivers?","How is health measured, and what tooling exists (CRM, CS platform)?","What would my first 90 days need to prove to you?"],
 "Exec / founder":["Where does CS fit in the company's growth plan this year?","What customer outcome keeps you up at night?","How do Product and CS work together on feedback and roadmap?","What would make you say this hire was a home run in a year?"]};
 const ASK_TWIST={cerby:"Cerby twist: how is the book split between Israeli and European customers, and how is Sunday coverage shared?",n8n:"n8n twist: team size today, hiring plan for 2027, and how CS partners with Solutions/Community.",tremendous:"Tremendous twist: which countries/currencies dominate the book, and how are payout incidents escalated to CS?",formbricks:"Formbricks twist: mandate vs Support/Sales, budget for CS tooling, and equity structure in plain terms.",npaw:"NPAW twist: Barcelona vs Madrid team rhythm, top streaming customer types, QBR cadence.",satriocs:"SatrioCS twist: employer name, contract location and confirmed band — in writing before final stages.",ashby:"Ashby twist: pooled book size per CSM, segment criteria for named coverage, and how the first EMEA Startup CS leader will be measured in year one.",solidgate:"Solidgate twist: Iberia book size and segment today, how NRR/expansion targets and quarterly bonuses are set, and travel rhythm across Spain/Portugal.",guesty:"Guesty twist: mid-market book size and renewal cycle, upsell expectations and variable mechanics, Barcelona hybrid rhythm.",osapiens:"osapiens twist: Madrid hub structure, player-coach book split, top churn drivers, and the CSRD deadline calendar for the book."};
+
+/* ===== GRR/NRR drill: the head calculations, inside the app ===== */
+const DRILL=[
+{start:1000,churn:80,down:0,exp:150},
+{start:500,churn:50,down:20,exp:30},
+{start:2000,churn:100,down:50,exp:350},
+{start:800,churn:120,down:0,exp:40},
+{start:1200,churn:60,down:60,exp:180}];
+function metricsDrill(){
+  const t=tkState();let i=0,score=0;
+  const render=()=>{
+    if(i>=DRILL.length){
+      const best=Math.max(t.drillBest||0,score);t.drillBest=best;persist();awardStations();
+      tkPage("GRR / NRR drill",`<div class="card"><b>${score}/5 correct</b><p class="note">Best: ${best}/5. Formulas: GRR = (start − churn − downgrades) / start. NRR adds expansion. Say them out loud until automatic.</p><div class="btns"><button class="btn" id="drillAgain">Run it again</button><button class="btn ghost" id="drillHome">Back to trail</button></div></div>`);
+      document.getElementById("drillAgain").onclick=metricsDrill;
+      document.getElementById("drillHome").onclick=()=>tkLeave(home)();
+      return;
+    }
+    const d=DRILL[i];
+    tkPage("GRR / NRR drill",`<p class="note" style="margin-bottom:12px">Calculation ${i+1} of 5 · score ${score}. No calculator — interview style.</p>
+    <div class="card"><b>Book: €${d.start}k ARR</b><p>Churn €${d.churn}k · Downgrades €${d.down}k · Expansion €${d.exp}k</p>
+    <label>GRR (%) <input id="drillGrr" type="number" inputmode="decimal" style="width:90px"></label>
+    <label style="margin-left:12px">NRR (%) <input id="drillNrr" type="number" inputmode="decimal" style="width:90px"></label>
+    <div class="btns" style="margin-top:14px"><button class="btn" id="drillCheck">Check</button></div>
+    <p class="note" id="drillFb"></p></div>`);
+    document.getElementById("drillCheck").onclick=()=>{
+      const grr=(d.start-d.churn-d.down)/d.start*100, nrr=(d.start-d.churn-d.down+d.exp)/d.start*100;
+      const g=parseFloat(document.getElementById("drillGrr").value), n=parseFloat(document.getElementById("drillNrr").value);
+      const ok=Math.abs(g-grr)<=0.6&&Math.abs(n-nrr)<=0.6;
+      if(ok){score++;addXp(5);questCheck();persist()}
+      document.getElementById("drillFb").innerHTML=(ok?"✓ Correct! +5 XP. ":"✗ Not quite. ")+`GRR = (${d.start} − ${d.churn} − ${d.down}) / ${d.start} = <b>${grr.toFixed(1)}%</b>. NRR adds expansion: <b>${nrr.toFixed(1)}%</b>. <button class="btn" id="drillNext" style="margin-left:8px">${i+1>=DRILL.length?"Finish":"Next"}</button>`;
+      document.getElementById("drillCheck").disabled=true;
+      document.getElementById("drillNext").onclick=()=>{i++;render()};
+    };
+  };
+  render();
+}
 function metricsPage(section){
   tkPage("Metrics & 30-60-90",`
   <h3 id="sec-calc" style="margin:0 0 6px">Retention calculator</h3>
