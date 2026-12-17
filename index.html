@@ -754,6 +754,7 @@ const TK_STATIONS=[
 {id:"hebrew",after:"star",stage:"Interview · Hebrew",title:"Hebrew interview",ico:"chat",open:()=>languagePage("he")},
 {id:"spanish",after:"star",stage:"Interview · Spanish",title:"Spanish interview",ico:"chat",open:()=>languagePage("es")},
 {id:"cases",after:"star",stage:"Interview · Cases",title:"Case practice",ico:"compass",open:()=>caseHome()},
+{id:"aifluency",after:"star",stage:"Interview · AI fluency",title:"AI mistakes & retention",ico:"target",open:()=>aiHome()},
 {id:"mock",after:"star",stage:"Interview · Practice",title:"Mock interview",ico:"mic",open:()=>mockHome()},
 {id:"negotiation",after:"star",stage:"Interview · Practice",title:"Salary negotiation",ico:"deal",open:()=>negotiation()},
 {id:"plan",after:"star",stage:"Interview · Practice",title:"30-60-90 & questions",ico:"present",open:()=>metricsPage("plan")},
@@ -771,6 +772,7 @@ const stationDone=id=>{
     case "hebrew":return langDone(t,"he");
     case "spanish":return langDone(t,"es");
     case "cases":return (t.casesDone||[]).length>=4;
+    case "aifluency":return (t.aiDone||[]).length>=2;
     case "mock":return (t.mocks||0)>=1||Object.keys(t.mockBest||{}).length>0;
     case "negotiation":return !!(t.negPractised||t.negDay||(t.negOpened||[]).length>=6);
     case "plan":return !!t.planUsed;
@@ -784,6 +786,7 @@ const stationDetail=id=>{
   switch(id){
     case "cards":return (t.cardsMarked||0)?" · "+Math.min(t.cardsMarked,6)+"/6 cards marked":"";
     case "hebrew":case "spanish":{const l=(t.lang||{})[id==="hebrew"?"he":"es"]||{};return (l.qs||[]).length?" · "+Math.min(l.qs.length,3)+"/3 questions":""}
+    case "aifluency":return (t.aiDone||[]).length?' · '+Math.min(t.aiDone.length,2)+"/2 drills":" · 2 scored drills";
     case "cases":return (t.casesDone||[]).length?" · "+Math.min(t.casesDone.length,4)+"/4 cases":"";
     case "negotiation":return (t.negOpened||[]).length?" · "+Math.min(t.negOpened.length,6)+"/6 scenarios":"";
   }
@@ -1697,6 +1700,70 @@ function caseEnd(c,score,picks){
   document.getElementById("caseAgain").onclick=()=>caseRun(c.id);
   document.getElementById("caseBack").onclick=caseHome;
 }
+
+/* ===== AI fluency station (round 13) =====
+   Two scored drills: handling an AI tool's wrong call, and gross
+   retention vs expansion. Fictional scenarios only; prompts to adapt
+   from real daily AI use, never a fabricated personal incident. */
+const AIDRILLS=[
+{id:"wrongcall",title:"The AI made a wrong call",ico:"target",
+ setup:"<b>Interview question:</b> “Tell me about a time an AI tool got something wrong that affected a customer. What did you do?” <b>Fictional scenario:</b> an AI assistant drafting customer replies confidently invents a refund policy that does not exist, and one draft nearly goes out. Structure your answer: the workflow you owned, the failure you caught, what changed afterward.",
+ qs:[
+  {q:"How do you open the answer?",o:[["“I own the workflow where AI drafts first replies and a human approves before sending. One day I caught a draft inventing a refund policy…”",2,"Perfect structure: ownership first, then the failure. It shows judgement and accountability, not tool worship or blame."],["“The AI hallucinated, which shows you can't trust these tools.”",0,"Blaming the tool makes you sound passive. Interviewers want the human who owned the outcome."],["“That has never happened to me.”",1,"Honest but flat. Better: adapt a real near-miss from your daily AI use, or describe the guardrails you run."] ]},
+  {q:"What did you do in the moment?",o:[["Stopped the reply, corrected the customer-facing answer, and checked whether any similar drafts had already gone out",2,"Contain, correct, audit. That sequence is exactly what a CS manager wants to hear."],["Just fixed that one draft and moved on",1,"Fixing one instance without checking for others leaves the same error live elsewhere."],["Turned the AI off for the whole team permanently",0,"Overcorrection. The skill is guardrails, not abandoning a useful tool after one failure."] ]},
+  {q:"What changed afterward?",o:[["Added a verification step for policy claims, a source link requirement in drafts, and a weekly sample review — then tracked error rate",2,"Systemic fix plus measurement. That turns an anecdote into an operating improvement."],["Told the team to be more careful",1,"Vague. Carefulness is not a process; checklists and sampling are."],["Nothing — it was a one-off",0,"One-offs repeat. No change means no learning, which is the opposite of the story's point."] ]}],
+ rubric:["Opens with the workflow you owned","Contain → correct → audit in the moment","Systemic change afterward, measured"],
+ model:"<b>Model breakdown:</b> “I own a workflow where AI drafts first replies and my team approves before sending. I caught a draft inventing a refund policy that doesn't exist. I stopped it, sent the correct answer, and audited recent drafts for the same error. Afterwards I added a rule: any policy claim in a draft needs a source link, plus a weekly sample review, and we track the error rate. AI gives us speed; the verification layer is what makes it safe.” Adapt this with a real near-miss from your own daily AI use — never invent one."},
+{id:"grrvs",title:"Gross retention vs expansion",ico:"chart",
+ setup:"<b>Fictional book:</b> starts the year at €1,000k ARR. During the year: €80k churns, €20k downgrades, and existing customers expand by €150k. A colleague says: “Retention is 105%, we're growing!” Untangle it.",
+ qs:[
+  {q:"What is gross revenue retention (GRR)?",o:[["90% — (1,000 − 80 − 20) / 1,000. Expansion never counts in GRR",2,"Exactly. GRR only measures what you kept of the starting base, before any expansion."],["105% — the book grew overall",0,"That's net, not gross. Mixing them is the classic interview trap."],["92% — only churn counts, downgrades don't",1,"Downgrades (contraction) count in GRR too. Both leaks matter."] ]},
+  {q:"What is net revenue retention (NRR)?",o:[["105% — (1,000 − 80 − 20 + 150) / 1,000",2,"Right: NRR adds expansion on top of what gross retention kept."],["115% — expansion alone on the base",0,"115% ignores the €100k that leaked. NRR is net of churn and downgrades."],["90%, same as GRR",1,"No — NRR includes expansion; that's the whole distinction."] ]},
+  {q:"Why does the distinction matter in a CS interview?",o:[["GRR shows whether the core product keeps customers; NRR can hide churn behind expansion. Healthy books need both strong",2,"That's the insight: expansion masking a leaky bucket is a red flag, and saying so shows commercial maturity."],["It doesn't — only total growth matters",0,"Total growth hides whether you're filling a leaky bucket. CS leaders watch GRR precisely for that."],["GRR is for Finance, NRR is for CS",1,"Both are CS metrics. GRR is arguably the purest measure of CS keeping customers."] ]}],
+ rubric:["GRR excludes expansion, includes churn + downgrades","NRR = GRR base + expansion","Explains why expansion can mask churn"],
+ model:"<b>Model breakdown:</b> “Gross retention is what we kept: start €1,000k, lose €80k churn and €20k downgrades, so GRR is 90%. Net retention adds the €150k expansion: 105%. The distinction matters because NRR above 100% can hide a leaky bucket — if GRR is falling while expansion covers it, the core product is losing customers and growth will stall when expansion slows. I watch GRR as the health signal and NRR as the growth signal.”"}];
+function aiHome(){
+  const t=tkState();t.aiBest=t.aiBest||{};
+  const done=(t.aiDone||[]).length;
+  tkPage("AI mistakes & retention",`<p class="note" style="margin-bottom:14px">Two scored drills with fictional scenarios: answering how you handled an AI tool's wrong call, and telling gross retention apart from expansion. Each has three decisions (2/1/0), feedback, and a model-answer breakdown. ${done}/2 completed.</p>
+  <div class="chal">${AIDRILLS.map(c=>`<button class="cc c3" data-ai="${c.id}"><span class="ci">${svg(c.ico)}</span><b>${c.title}</b><span>${(t.aiDone||[]).includes(c.id)?"Completed · best "+(t.aiBest[c.id]||0)+"/6":"3 decisions · rubric + model answer"}</span><em>${(t.aiDone||[]).includes(c.id)?"Replay to improve":"Start drill"}</em></button>`).join("")}</div>`);
+  document.querySelectorAll("[data-ai]").forEach(b=>b.onclick=()=>aiRun(b.dataset.ai));
+}
+function aiRun(id){
+  const c=AIDRILLS.find(x=>x.id===id);let step=0,score=0;const picks=[];
+  const render=()=>{
+    if(step>=c.qs.length)return aiEnd(c,score,picks);
+    const q=c.qs[step];
+    tkPage(c.title,`<p class="note">Decision ${step+1} of ${c.qs.length} · score so far ${score}/${step*2}</p>
+    <div class="card" style="margin:12px 0"><p style="margin:0">${step===0?c.setup:q.q}</p>${step===0?`<p style="margin:10px 0 0"><b>${q.q}</b></p>`:""}</div>
+    <div class="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}">${o[0]}</button>`).join("")}</div>
+    <div id="aiFb"></div>`);
+    document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+      const o=q.o[+b.dataset.i];score+=o[1];picks.push(o[1]);
+      document.querySelectorAll(".opt").forEach(x=>x.disabled=true);
+      b.classList.add(o[1]===2?"ok":o[1]===1?"mid":"no");
+      document.getElementById("aiFb").innerHTML=`<div class="card" style="margin-top:14px"><p style="margin:0"><b>${o[1]===2?"Strong move (+2)":o[1]===1?"Partial (+1)":"Weak move (+0)"}.</b> ${o[2]}</p><p class="note" style="margin:8px 0 0">Rubric: ${c.rubric[step]}</p></div>
+      <button class="btn" id="aiNext" style="margin-top:14px">${step+1<c.qs.length?"Next decision":"See rubric & model answer"}</button>`;
+      document.getElementById("aiNext").onclick=()=>{step++;render()};
+    });
+  };
+  render();
+}
+function aiEnd(c,score,picks){
+  const t=tkState();t.aiDone=t.aiDone||[];t.aiBest=t.aiBest||{};
+  if(!t.aiDone.includes(c.id))t.aiDone.push(c.id);
+  t.aiBest[c.id]=Math.max(t.aiBest[c.id]||0,score);
+  const xp=tkDailyXp("aiDay"+c.id,15);awardStations();persist();
+  const verdict=score>=5?"Interview-ready. Say it out loud once and it's yours.":score>=3?"Solid base — tighten the weak decision and replay.":"Good reps. Read the model, then replay and beat your score.";
+  tkPage(c.title+" — result",`<div class="card"><p style="margin:0;font-size:20px"><b>${score}/6</b> · ${verdict}</p>
+  <p class="note" style="margin:8px 0 0">Decisions: ${picks.map(p=>p+"/2").join(" · ")}${xp?" · +"+xp+" XP":""}</p></div>
+  <h3 style="margin:16px 0 6px">Rubric</h3><ul>${c.rubric.map((r,i)=>`<li>${r} — <b>${picks[i]}/2</b></li>`).join("")}</ul>
+  <div class="card" style="margin-top:12px"><p style="margin:0">${c.model}</p></div>
+  <div class="btns" style="margin-top:16px"><button class="btn" id="aiAgain">Replay drill</button><button class="btn ghost" id="aiBack">Both drills</button></div>`);
+  document.getElementById("aiAgain").onclick=()=>aiRun(c.id);
+  document.getElementById("aiBack").onclick=aiHome;
+}
+
 const speakHtml=(secs,label)=>`<div class="speak"><div class="tm" id="sp-tm">${Math.floor(secs/60)}:${String(secs%60).padStart(2,"0")}</div><div class="btns"><button class="btn ghost" id="sp-t">Start timer</button><button class="btn ghost" id="sp-r">Reset</button><button class="btn ghost" id="sp-rec">● Record</button></div><audio id="sp-au" controls hidden></audio><p class="note" id="sp-msg">${label||"Recording stays on this device and is never uploaded."}</p></div>`;
 function wireSpeak(total){
   let left=total,timer=null,rec=null,stream=null,chunks=[],url=null;
