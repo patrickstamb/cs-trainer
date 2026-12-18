@@ -745,7 +745,8 @@ const shuffle=a=>{const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.f
 /* ===== Toolkit stations on the route (round 4) =====
    The Interview toolkit is part of the curriculum trail, in study order.
    No locking: like lessons, every station is tappable; "next" is simply the
-   first incomplete station on the trail. Home cards remain as shortcuts. */
+   first incomplete station on the trail. Challenges and toolkit live only
+   here, as trail stations — no separate card sections on home. */
 const TK_STATIONS=[
 {id:"podcast",after:"m1",stage:"Daily · Listen",title:"Daily CS podcast",ico:"mic",open:()=>podcastHome()},
 {id:"calc",after:"m2",stage:"Measure · Practice",title:"Retention calculator",ico:"chart",open:()=>metricsPage("calc")},
@@ -756,9 +757,12 @@ const TK_STATIONS=[
 {id:"cases",after:"star",stage:"Interview · Cases",title:"Case practice",ico:"compass",open:()=>caseHome()},
 {id:"aifluency",after:"star",stage:"Interview · AI fluency",title:"AI mistakes & retention",ico:"target",open:()=>aiHome()},
 {id:"resolution",after:"star",stage:"Interview · AI fluency",title:"Resolution over deflection",ico:"compass",open:()=>resHome()},
+{id:"sims",after:"star",stage:"Challenge · Simulations",title:"Customer simulations",ico:"compass",open:()=>sims()},
 {id:"mock",after:"star",stage:"Interview · Practice",title:"Mock interview",ico:"mic",open:()=>mockHome()},
 {id:"negotiation",after:"star",stage:"Interview · Practice",title:"Salary negotiation",ico:"deal",open:()=>negotiation()},
 {id:"plan",after:"star",stage:"Interview · Practice",title:"30-60-90 & questions",ico:"present",open:()=>metricsPage("plan")},
+{id:"daily",after:"star",stage:"Challenge · Daily",title:"Daily challenge",ico:"clock",open:()=>daily()},
+{id:"speed",after:"star",stage:"Challenge · Speed",title:"Speed round",ico:"bolt",open:()=>speed()},
 {id:"cram",after:"star",stage:"Capstone",title:"Interview tomorrow",ico:"fire",cap:true,open:()=>cramHome()}];
 const langDone=(t,k)=>{const l=(t.lang||{})[k]||{};return !!(l.pitch||(l.qs||[]).length>=3||t["langDay"+k])};
 const stationDone=id=>{
@@ -767,8 +771,6 @@ const stationDone=id=>{
     case "podcast":return new Set((t.podcastDone||[]).map(x=>x.split(":")[0])).size>=3;
     case "calc":return !!t.calcUsed;
     case "drill":return (t.drillBest||0)>=5;
-    case "drill":return (t.drillBest||0)?" · best "+t.drillBest+"/5":" · 5 calculations";
-    case "podcast":return (t.podcastDone||[]).length?" · "+(t.podcastDone||[]).length+" listens":" · new episode daily 07:30";
     case "cards":return (t.cardsMarked||0)>=6;
     case "hebrew":return langDone(t,"he");
     case "spanish":return langDone(t,"es");
@@ -778,12 +780,18 @@ const stationDone=id=>{
     case "mock":return (t.mocks||0)>=1||Object.keys(t.mockBest||{}).length>0;
     case "negotiation":return !!(t.negPractised||t.negDay||(t.negOpened||[]).length>=6);
     case "plan":return !!t.planUsed;
+    case "sims":return Object.keys(S.sims||{}).length>=1;
+    case "daily":return (S.dailyCount||0)>=1;
+    case "speed":return (S.speedBest||0)>=1;
     case "cram":return (t.cramDone||0)>=1||!!t.cramDay;
   }
   return false;
 };
 const stationDetail=id=>{
   const t=S.tk||{};
+  if(id==="daily")return S.dailyDate===day()?" · done today ✓":" · +30 XP bonus";
+  if(id==="speed")return " · best "+(S.speedBest||0);
+  if(id==="sims")return " · best outcome "+SIMS.filter(x=>(S.sims||{})[x.id]>=7).length+"/"+SIMS.length;
   if(stationDone(id))return " · done";
   switch(id){
     case "cards":return (t.cardsMarked||0)?" · "+Math.min(t.cardsMarked,6)+"/6 cards marked":"";
@@ -792,6 +800,8 @@ const stationDetail=id=>{
     case "resolution":return (t.resDone||[]).length?' · '+Math.min(t.resDone.length,2)+"/2 drills":" · 2 scored drills";
     case "cases":return (t.casesDone||[]).length?" · "+Math.min(t.casesDone.length,4)+"/4 cases":"";
     case "negotiation":return (t.negOpened||[]).length?" · "+Math.min(t.negOpened.length,6)+"/6 scenarios":"";
+    case "drill":return (t.drillBest||0)?" · best "+t.drillBest+"/5":" · 5 calculations";
+    case "podcast":return (t.podcastDone||[]).length?" · "+(t.podcastDone||[]).length+" listens":" · new episode daily 07:30";
   }
   return "";
 };
@@ -851,23 +861,8 @@ function home(){
    <button class="btn ghost" id="rev" ${S.wrong.length?"":"disabled"}>Review due: ${srsDue()}${S.wrong.length>srsDue()?" ("+S.wrong.length+" saved)":""}</button>
   </div>
   ${weekHtml()}
-  <h3 style="margin:14px 0 0">Challenges</h3>
-  <div class="chal">
-   <button class="cc c1" id="cDaily"><span class="ci">${svg("clock")}</span><b>Daily challenge</b><span>5 mixed questions, new every day</span><em>${doneToday()?"Done today ✓":"+30 XP bonus"}</em></button>
-   <button class="cc c2" id="cSpeed"><span class="ci">${svg("bolt")}</span><b>Speed round</b><span>60 seconds, as many as you can</span><em>Best: ${S.speedBest||0}</em></button>
-   <button class="cc c3" id="cSims"><span class="ci">${svg("compass")}</span><b>Customer simulations</b><span>Real situations, your decisions</span><em>Best outcome: ${SIMS.filter(x=>(S.sims||{})[x.id]>=7).length}/${SIMS.length}</em></button>
-  </div>
-  <h3 style="margin:14px 0 0">Interview toolkit</h3>
-  <div class="chal">
-   <button class="cc c4" id="tkMock"><span class="ci">${svg("mic")}</span><b>Mock interview</b><span>Full timed interview per company, scored by you</span><em>8 questions · up to +60 XP</em></button>
-   <button class="cc c5" id="tkNeg"><span class="ci">${svg("deal")}</span><b>Salary negotiation</b><span>Scripts, anchors per company, what never to say</span><em>Current pay stays confidential</em></button>
-   <button class="cc c6" id="tkLang"><span class="ci">${svg("chat")}</span><b>Hebrew &amp; Spanish</b><span>60-second pitch and likely questions, with audio</span><em>עברית · Español</em></button>
-   <button class="cc c7" id="tkCards"><span class="ci">${svg("layers")}</span><b>Objection flashcards</b><span>The hard questions, model answers, swipe deck</span><em>Stuck cards go to Review</em></button>
-   <button class="cc c8" id="tkCalc"><span class="ci">${svg("chart")}</span><b>Metrics &amp; 30-60-90</b><span>GRR/NRR calculator, plan builder, questions to ask</span><em>Copy-ready plan</em></button>
-   <button class="cc c9" id="tkCram"><span class="ci">${svg("fire")}</span><b>Interview tomorrow</b><span>Guided 20-minute cram for one company</span><em>Checklist + timer</em></button>
-  </div>
   ${nextHtml()}
-  <p class="note">Your route: <b>${routeDoneCount()}/${routeTotal} stations</b> (${doneCount()}/${M.length} lessons + toolkit practice). Tap any station to open it. Progress is saved on this device.</p>
+  <p class="note">Your route: <b>${routeDoneCount()}/${routeTotal} stations</b> (${doneCount()}/${M.length} lessons + ${TK_STATIONS.length} practice stations). Tap any station to open it. Progress is saved on this device.</p>
   <div class="route" id="route"><svg id="rsvg" aria-hidden="true"></svg>
   ${trail.map(item=>{
    const ms=B.find(b=>b.after===item.id);
@@ -905,9 +900,6 @@ function home(){
   document.getElementById("gls").onclick=glossary;document.getElementById("prm").onclick=prompts;
   document.getElementById("bdg").onclick=badges;
   document.getElementById("vds").onclick=videos;
-  document.getElementById("cDaily").onclick=daily;document.getElementById("cSpeed").onclick=speed;document.getElementById("cSims").onclick=sims;
-  document.getElementById("tkMock").onclick=mockHome;document.getElementById("tkNeg").onclick=negotiation;document.getElementById("tkLang").onclick=languageHome;
-  document.getElementById("tkCards").onclick=flashcards;document.getElementById("tkCalc").onclick=metricsPage;document.getElementById("tkCram").onclick=cramHome;
   questCheck();
   {const nb=checkBadges();if(nb.length)setTimeout(()=>award(nb),400)}
 }
