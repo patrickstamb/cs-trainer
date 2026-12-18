@@ -755,6 +755,7 @@ const TK_STATIONS=[
 {id:"spanish",after:"star",stage:"Interview · Spanish",title:"Spanish interview",ico:"chat",open:()=>languagePage("es")},
 {id:"cases",after:"star",stage:"Interview · Cases",title:"Case practice",ico:"compass",open:()=>caseHome()},
 {id:"aifluency",after:"star",stage:"Interview · AI fluency",title:"AI mistakes & retention",ico:"target",open:()=>aiHome()},
+{id:"resolution",after:"star",stage:"Interview · AI fluency",title:"Resolution over deflection",ico:"compass",open:()=>resHome()},
 {id:"mock",after:"star",stage:"Interview · Practice",title:"Mock interview",ico:"mic",open:()=>mockHome()},
 {id:"negotiation",after:"star",stage:"Interview · Practice",title:"Salary negotiation",ico:"deal",open:()=>negotiation()},
 {id:"plan",after:"star",stage:"Interview · Practice",title:"30-60-90 & questions",ico:"present",open:()=>metricsPage("plan")},
@@ -773,6 +774,7 @@ const stationDone=id=>{
     case "spanish":return langDone(t,"es");
     case "cases":return (t.casesDone||[]).length>=4;
     case "aifluency":return (t.aiDone||[]).length>=2;
+    case "resolution":return (t.resDone||[]).length>=2;
     case "mock":return (t.mocks||0)>=1||Object.keys(t.mockBest||{}).length>0;
     case "negotiation":return !!(t.negPractised||t.negDay||(t.negOpened||[]).length>=6);
     case "plan":return !!t.planUsed;
@@ -787,6 +789,7 @@ const stationDetail=id=>{
     case "cards":return (t.cardsMarked||0)?" · "+Math.min(t.cardsMarked,6)+"/6 cards marked":"";
     case "hebrew":case "spanish":{const l=(t.lang||{})[id==="hebrew"?"he":"es"]||{};return (l.qs||[]).length?" · "+Math.min(l.qs.length,3)+"/3 questions":""}
     case "aifluency":return (t.aiDone||[]).length?' · '+Math.min(t.aiDone.length,2)+"/2 drills":" · 2 scored drills";
+    case "resolution":return (t.resDone||[]).length?' · '+Math.min(t.resDone.length,2)+"/2 drills":" · 2 scored drills";
     case "cases":return (t.casesDone||[]).length?" · "+Math.min(t.casesDone.length,4)+"/4 cases":"";
     case "negotiation":return (t.negOpened||[]).length?" · "+Math.min(t.negOpened.length,6)+"/6 scenarios":"";
   }
@@ -1762,6 +1765,69 @@ function aiEnd(c,score,picks){
   <div class="btns" style="margin-top:16px"><button class="btn" id="aiAgain">Replay drill</button><button class="btn ghost" id="aiBack">Both drills</button></div>`);
   document.getElementById("aiAgain").onclick=()=>aiRun(c.id);
   document.getElementById("aiBack").onclick=aiHome;
+}
+
+
+/* ===== Resolution over deflection station (round 14) =====
+   Figures attributed: Salesforce adoption, Zendesk metric shift,
+   Gartner human-access expectation. Fictional scenarios only. */
+const RESDRILLS=[
+{id:"handoff",title:"Resolve it or hand it over?",ico:"compass",
+ setup:"<b>Core idea:</b> deflection counts conversations that never reached a human — even if the customer gave up. Resolution counts problems actually solved. <b>Salesforce</b> found <b>66%</b> of service organisations use an AI agent, up from <b>39%</b> a year earlier — so the interview question is no longer <i>whether</i> AI is in the flow, but how you divide the work. Decide each case.",
+ qs:[
+  {q:"A customer asks for a password reset. Identity checks pass and the steps are standard. What should the AI do?",o:[["Resolve it end to end, confirm the customer is back in, and log the verified resolution",2,"Right: low risk, verifiable outcome. That is autonomous resolution, not deflection — the problem is actually solved and confirmed."],["Send a help-centre link and close the chat to protect the deflection rate",0,"That is deflection thinking: the chat ends, but nobody knows if the customer got back in. A reopen later exposes it."],["Hand it to a human immediately, just in case",1,"Safe but wasteful. Humans should spend their time where judgement matters; routine verifiable cases are exactly what AI should resolve."] ]},
+  {q:"A long-standing customer is furious: a billing error hit their renewal, they mention cancelling, and the AI has already misunderstood them twice. What now?",o:[["Clear human exit: hand over now, with the full transcript, account context and what was already tried, so they never repeat themselves",2,"Exactly. Emotion, money, churn risk and repeated misunderstanding are handoff triggers. <b>Gartner</b> found <b>87%</b> of customers say a company using generative AI for service must offer a way to reach a human — hiding that exit is a renewal risk."],["Let the AI try once more with a more empathetic script",0,"A third failure after two misunderstandings reads as a wall, not help. The human exit must be obvious and early."],["Offer a discount code automatically to calm them down",1,"Money before understanding the problem can look like buying silence. A human should own the save conversation."] ]},
+  {q:"Your dashboard shows deflection up 20%, but repeat contacts and reopened cases are also rising. How do you read it?",o:[["Deflection is flattering us: customers are leaving unsolved and coming back. Switch the scorecard to verified resolution, reopen rate and cost per resolution",2,"That is the shift <b>Zendesk</b> reports: <b>77%</b> of business leaders say they are replacing time-based metrics with AI-quality measures such as first-contact resolution and autonomous resolution rate."],["Celebrate: fewer conversations reaching humans means the AI is working",0,"Containment without resolution is deflection debt — it returns as repeat contacts, angrier customers and churn risk."],["Add more AI containment rules so even fewer people reach humans",1,"More containment on a broken outcome measure makes the debt bigger, not smaller."] ]}],
+ rubric:["AI resolves routine, verifiable cases end to end","Clear, early human exit — with context, no repetition","Judges AI by verified resolution, not deflection"],
+ model:"<b>Model breakdown:</b> “I divide the work by risk and verifiability. AI resolves routine cases end to end and confirms the outcome. The moment there is emotion, money, churn risk or repeated misunderstanding, there is a clear human exit — <b>Gartner</b> found <b>87%</b> of customers expect a way to reach a human when a company uses generative AI for service. And I would judge the system on verified resolution and reopens, not deflection: <b>Zendesk</b> reports <b>77%</b> of leaders are replacing time-based metrics with AI-quality measures like first-contact and autonomous resolution. With <b>Salesforce</b> reporting AI-agent use at <b>66%</b> of service organisations, up from <b>39%</b>, the skill now is managing that division well.”"},
+{id:"cite",title:"Cite the numbers in an interview",ico:"chart",
+ setup:"<b>Interview question:</b> “How do you see AI changing customer service and success?” Use the figures precisely — each number has one owner and one meaning. Mixing them up is the trap.",
+ qs:[
+  {q:"Which line cites the Salesforce figure correctly?",o:[["“Salesforce found 66% of service organisations use an AI agent, up from 39% a year earlier — adoption is no longer the question; managing the human–AI division is.”",2,"Precise: <b>Salesforce, 66% vs 39%</b> is about adoption of AI agents by service organisations — not a resolution rate."],["“Salesforce says AI resolves 66% of cases, up from 39%.”",0,"Wrong meaning. The Salesforce 66% vs 39% is organisations using an AI agent. Inventing a resolution rate from it will be caught."],["“66% of customers prefer AI to humans, according to Salesforce.”",1,"Also wrong: it is service organisations adopting AI agents, not customer preference."] ]},
+  {q:"The interviewer asks how you would measure whether AI is helping. Best answer?",o:[["“Not by deflection. Zendesk reports 77% of business leaders are replacing time-based metrics with AI-quality measures like first-contact resolution and autonomous resolution rate — I would track verified resolution, reopens and cost per resolution.”",2,"Correct owner and meaning: <b>Zendesk, 77%</b> of leaders shifting from time-based metrics to AI-quality/outcome measures — and you tie it to your own scorecard."],["“By deflection rate: Zendesk says 77% of tickets should never reach a human.”",0,"Backwards. The Zendesk 77% is leaders moving <i>away</i> from proxy metrics toward resolution quality."],["“By average handle time — faster is always better.”",1,"Handle time is exactly the time-based metric leaders are replacing; speed without resolution is deflection."] ]},
+  {q:"How do you close the answer so it lands as Customer Success, not just support automation?",o:[["“And the human exit stays obvious: Gartner found 87% of customers say companies using generative AI for service must offer a way to reach a human. In CS terms, a trapped customer is a renewal risk — resolution protects revenue, deflection only hides cost.”",2,"Perfect close: <b>Gartner, 87%</b> on human access, tied to retention and revenue — the CS lens interviewers want."],["“Eventually AI will handle everything, so humans will not be needed.”",0,"That contradicts the Gartner 87% human-access expectation and sounds naive about trust and churn."],["“Customers just need to learn to use the bot better.”",1,"Blaming customers for a design problem is the opposite of a success mindset."] ]}],
+ rubric:["Salesforce 66% vs 39% = AI-agent adoption","Zendesk 77% = leaders shifting to resolution-quality metrics","Gartner 87% = customers expect a human exit; tied to renewal risk"],
+ model:"<b>Model breakdown (say it out loud):</b> “Three numbers frame it for me. <b>Salesforce</b>: <b>66%</b> of service organisations use an AI agent, up from <b>39%</b> a year earlier — adoption is settled. <b>Zendesk</b>: <b>77%</b> of business leaders are replacing time-based metrics with AI-quality measures like first-contact and autonomous resolution — so I judge AI on verified resolution and reopens, not deflection. <b>Gartner</b>: <b>87%</b> of customers say a company using generative AI for service must offer a way to reach a human — so the exit stays clear, with context passed over. That is the CS point: resolution protects renewal; deflection only hides cost.” Never present these as your own team's results — they are market figures, attributed."}];
+function resHome(){
+  const t=tkState();t.resBest=t.resBest||{};
+  const done=(t.resDone||[]).length;
+  tkPage("Resolution over deflection",`<p class="note" style="margin-bottom:14px">Deflection counts chats that never reached a human. Resolution counts problems actually solved. <b>Salesforce:</b> 66% of service organisations use an AI agent, up from 39% a year earlier. <b>Zendesk:</b> 77% of business leaders are replacing time-based metrics with AI-quality measures such as first-contact and autonomous resolution. <b>Gartner:</b> 87% of customers say a company using generative AI for service must offer a way to reach a human. Two scored drills, three decisions each (2/1/0), with rubric and model answer. ${done}/2 completed.</p>
+  <div class="chal">${RESDRILLS.map(c=>`<button class="cc c3" data-res="${c.id}"><span class="ci">${svg(c.ico)}</span><b>${c.title}</b><span>${(t.resDone||[]).includes(c.id)?"Completed · best "+(t.resBest[c.id]||0)+"/6":"3 decisions · rubric + model answer"}</span><em>${(t.resDone||[]).includes(c.id)?"Replay to improve":"Start drill"}</em></button>`).join("")}</div>`);
+  document.querySelectorAll("[data-res]").forEach(b=>b.onclick=()=>resRun(b.dataset.res));
+}
+function resRun(id){
+  const c=RESDRILLS.find(x=>x.id===id);let step=0,score=0;const picks=[];
+  const render=()=>{
+    if(step>=c.qs.length)return resEnd(c,score,picks);
+    const q=c.qs[step];
+    tkPage(c.title,`<p class="note">Decision ${step+1} of ${c.qs.length} · score so far ${score}/${step*2}</p>
+    <div class="card" style="margin:12px 0"><p style="margin:0">${step===0?c.setup:q.q}</p>${step===0?`<p style="margin:10px 0 0"><b>${q.q}</b></p>`:""}</div>
+    <div class="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}">${o[0]}</button>`).join("")}</div>
+    <div id="resFb"></div>`);
+    document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+      const o=q.o[+b.dataset.i];score+=o[1];picks.push(o[1]);
+      document.querySelectorAll(".opt").forEach(x=>x.disabled=true);
+      b.classList.add(o[1]===2?"ok":o[1]===1?"mid":"no");
+      document.getElementById("resFb").innerHTML=`<div class="card" style="margin-top:14px"><p style="margin:0"><b>${o[1]===2?"Strong move (+2)":o[1]===1?"Partial (+1)":"Weak move (+0)"}.</b> ${o[2]}</p><p class="note" style="margin:8px 0 0">Rubric: ${c.rubric[step]}</p></div>
+      <button class="btn" id="resNext" style="margin-top:14px">${step+1<c.qs.length?"Next decision":"See rubric & model answer"}</button>`;
+      document.getElementById("resNext").onclick=()=>{step++;render()};
+    });
+  };
+  render();
+}
+function resEnd(c,score,picks){
+  const t=tkState();t.resDone=t.resDone||[];t.resBest=t.resBest||{};
+  if(!t.resDone.includes(c.id))t.resDone.push(c.id);
+  t.resBest[c.id]=Math.max(t.resBest[c.id]||0,score);
+  const xp=tkDailyXp("resDay"+c.id,15);awardStations();persist();
+  const verdict=score>=5?"Interview-ready. Say the three numbers out loud once and they are yours.":score>=3?"Solid base — tighten the weak decision and replay.":"Good reps. Read the model, then replay and beat your score.";
+  tkPage(c.title+" — result",`<div class="card"><p style="margin:0;font-size:20px"><b>${score}/6</b> · ${verdict}</p>
+  <p class="note" style="margin:8px 0 0">Decisions: ${picks.map(p=>p+"/2").join(" · ")}${xp?" · +"+xp+" XP":""}</p></div>
+  <h3 style="margin:16px 0 6px">Rubric</h3><ul>${c.rubric.map((r,i)=>`<li>${r} — <b>${picks[i]}/2</b></li>`).join("")}</ul>
+  <div class="card" style="margin-top:12px"><p style="margin:0">${c.model}</p></div>
+  <div class="btns" style="margin-top:16px"><button class="btn" id="resAgain">Replay drill</button><button class="btn ghost" id="resBack">Both drills</button></div>`);
+  document.getElementById("resAgain").onclick=()=>resRun(c.id);
+  document.getElementById("resBack").onclick=resHome;
 }
 
 const speakHtml=(secs,label)=>`<div class="speak"><div class="tm" id="sp-tm">${Math.floor(secs/60)}:${String(secs%60).padStart(2,"0")}</div><div class="btns"><button class="btn ghost" id="sp-t">Start timer</button><button class="btn ghost" id="sp-r">Reset</button><button class="btn ghost" id="sp-rec">● Record</button></div><audio id="sp-au" controls hidden></audio><p class="note" id="sp-msg">${label||"Recording stays on this device and is never uploaded."}</p></div>`;
